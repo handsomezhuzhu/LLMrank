@@ -744,6 +744,7 @@ MODEL_MAPPING = {
     "MiMo V2.6 Flash": ("MiMo-V2.6-Flash", "mimo-v2-6-flash"),
     "DeepSeek V4.1 Flash": ("DeepSeek-V4.1-Flash-20260910 (Max)", "deepseek-v4-1-flash-1017"),
     "Gemini 3.5 Flash Lite": ("Gemini 3.5 Flash-Lite", "gemini-3-5-flash-lite"),
+    "Gemini 3.1 Flash-Lite Preview": ("Gemini 3.1 Flash-Lite Preview", "gemini-3-1-flash-lite-preview"),
     "Qwen3.7 Plus": ("Qwen3.7-Plus", "qwen3-7-plus"),
     "Qwen3.8 27B": ("Qwen3.8-27B", "qwen3-8-27b"),
     "Gemma 4 31B": ("Gemma 4 31B", "gemma-4-31b"),
@@ -926,9 +927,25 @@ def update_leaderboard_fields(
             new_ii = float(new_ii)
             old = m.get("ai_index")
             # The Data API rounds the index to 1 decimal while the scraped page
-            # carried full precision. A sub-0.05 wobble is rounding, not a new
-            # measurement, so keep the existing value rather than churn the
-            # history and the derived scores for it.
+            # carried full precision. Two separate artefacts follow from that:
+            #
+            #   1. a sub-0.05 wobble is rounding, not a new measurement;
+            #   2. the API value is a *truncated* view of a value we already
+            #      hold at higher precision. Overwriting it silently downgrades
+            #      the whole ranking (65 rows lost their decimals on 2026-12-12).
+            #
+            # So: if the API value is integral (1-decimal API vs. a full
+            # precision stored value) and agrees with the stored number to
+            # within one index point, keep the stored precision. The API
+            # publishes bare integers, so 61.4 vs 62 (0.6 apart) is the same
+            # number through a 1-decimal window. A real re-measurement moves the
+            # index by more than a point and still lands (Gemma 4: 16.67 -> 4).
+            if old is not None:
+                old_f = float(old)
+                api_is_rounded = abs(new_ii - round(new_ii)) < 1e-9
+                stored_is_precise = abs(old_f - round(old_f)) > 1e-9
+                if api_is_rounded and stored_is_precise and abs(new_ii - old_f) <= 1.0 + 1e-9:
+                    new_ii = old_f
             if old is not None and abs(new_ii - float(old)) < 0.05:
                 new_ii = float(old)
             elif old is None or abs(new_ii - float(old)) > 0.01:
