@@ -59,6 +59,24 @@ input 25% + output 55% + cache_read 10% + cache_write 10%
 If a component is `-1` / missing, its weight is redistributed among the present ones.  
 CNY amounts convert with `CNY_PER_USD = 7.2` before scoring.
 
+### AI Index precision
+
+The Artificial Analysis API publishes the Intelligence Index as **bare integers**.
+A row that already holds a full-precision value (from the old page scrape) must
+not be overwritten by the API's integer unless the number actually changed:
+
+```python
+api_is_rounded = api == round(api)          # API gave an integer
+stored_precise = stored != round(stored)    # we hold decimals
+if api_is_rounded and stored_precise and abs(api - stored) <= 1.0:
+    keep stored                             # same number, truncated
+```
+
+A genuine re-measurement moves the index by more than one point and still lands.
+On 2026-12-12 a plain overwrite downgraded 65 rows to integers and shifted every
+total (`gemini-4-neon` 61.4 → 62); `gemma-4-26b-a4b` 16.67 → 4.0 is the reference
+case for a **real** change.
+
 ## Daily update
 
 ```bash
