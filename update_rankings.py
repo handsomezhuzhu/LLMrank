@@ -12,11 +12,11 @@ Each model stores:
 This script:
 1. Optionally scrapes Arena / Artificial Analysis (best-effort)
 2. Optionally refreshes price from OpenRouter for mapped models
-3. Recalculates Formula v5 scores purely from models.json
+3. Recalculates Formula v6 scores purely from models.json
 4. Writes derived views (corrected_models.json for legacy) and updates index.html subheader
 5. Git commit + push
 
-index.html loads data/models.json at runtime and scores client-side with the same formulas.
+index.html loads data/models.json at runtime and renders the generated scores.
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ from __future__ import annotations
 import io
 import json
 import math
+import scoring_v6 as v6
 import os
 import re
 import subprocess
@@ -51,19 +52,13 @@ REPO = os.path.dirname(os.path.abspath(__file__))
 MODELS_JSON = os.path.join(REPO, "data", "models.json")
 LEGACY_JSON = os.path.join(REPO, "corrected_models.json")
 INDEX_HTML = os.path.join(REPO, "index.html")
-ARENA_JSON = os.path.join(REPO, "data", "arena_leaderboard_full.json")
+ARENA_JSON = os.path.join(REPO, "data", "arena_agent_capability.json")
 AA_JSON = os.path.join(REPO, "data", "aa_intelligence_index.json")
 
 # USD per CNY for price scoring when currency == CNY
 CNY_PER_USD = 7.2
 
-# How close two Arena ratings must be for one model's AI Index to stand in for
-# another's (KNN band, in Arena rating points).
-IMPUTE_ARENA_BAND = 20.0
-
-# ── Formula v5 ──────────────────────────────────────────────────────────────
-# Arena 30% + AI Index 35% + Price 10% + Multimodal 15% + Context 10%
-
+# ── Formula v6 ──────────────────────────────────────────────────────────────
 
 def lin_norm(v: float, lo: float, hi: float) -> float:
     if hi == lo:
@@ -107,7 +102,7 @@ def price_component(price: dict[str, Any], key: str) -> float | None:
     if not price:
         return None
     raw = price.get(key, -1)
-    if raw is None or raw < 0:
+    if not v6.valid(raw):
         return None
     return to_usd(float(raw), str(price.get("currency", "USD")))
 
@@ -141,14 +136,6 @@ def effective_price_usd(price: dict[str, Any] | None) -> float | None:
     return sum(parts[k] * (weights[k] / wsum) for k in parts)
 
 
-def score_price_from_effective(eff: float | None, p_ref: float = 1.0) -> int:
-    """Relative to $1/M effective. Missing/free -> low neutral 20 (not free=100)."""
-    if eff is None or eff <= 0:
-        return 20
-    multiple = max(eff / p_ref, 0.05)
-    return int(round(max(5, min(100, 100 / (1 + math.log10(multiple * 4))))))
-
-
 # Multimodal score from modality coverage: how many non-text input modalities a
 # model accepts, per OpenRouter's architecture.input_modalities. Derived data, so
 # it can never drift the way a hand-maintained tag does.
@@ -168,33 +155,6 @@ def score_multi(multi: float) -> int:
     if multi in MULTI_TIER_SCORE.values():
         return int(multi)
     return int(round(40 + (multi or 0) * 0.6))
-
-
-def total_score(
-    s_arena: float,
-    s_ai: float,
-    s_price: float,
-    s_multi: float,
-    has_arena: bool = True,
-    has_ai: bool = True,
-) -> float:
-    """Weighted total; a dimension with no observation is dropped and the rest
-    re-normalized so the weights still sum to 1 (never scored as zero)."""
-    # Formula v5: context length is still reported but no longer scored — nearly
-    # every current model sits at ~1M tokens, so it stopped separating them.
-    weights = {
-        "arena": (s_arena, 0.30, has_arena),
-        "ai": (s_ai, 0.30, has_ai),
-        "price": (s_price, 0.20, True),
-        "multi": (s_multi, 0.20, True),
-    }
-    live = [(v, w) for v, w, present in weights.values() if present and v is not None]
-    if not live:
-        return 0.0
-    total_w = sum(w for _, w in live)
-    if total_w <= 0:
-        return 0.0
-    return round(sum(v * w for v, w in live) / total_w, 1)
 
 
 # ── External data fetch ─────────────────────────────────────────────────────
@@ -234,7 +194,7 @@ def _normalize_arena_rows(rows: list[dict]) -> list[dict] | None:
         rating = r.get("rating")
         if rating is None:
             rating = r.get("score")
-        if not name or rating is None:
+        if not name or not v6.valid(rating):
             continue
         try:
             rating_f = float(rating)
@@ -245,6 +205,7 @@ def _normalize_arena_rows(rows: list[dict]) -> list[dict] | None:
                 "model": str(name),
                 "modelKey": str(r.get("modelKey") or name),
                 "rating": rating_f,
+                "publish_date": str(r.get("publish_date") or "")[:10],
                 "organization": r.get("organization") or r.get("vendor") or "",
                 "votes": int(r.get("votes") or r.get("vote_count") or 0),
             }
@@ -257,7 +218,7 @@ def _normalize_arena_rows(rows: list[dict]) -> list[dict] | None:
         prev = best.get(row["model"])
         if prev is None or row["rating"] > prev["rating"]:
             best[row["model"]] = row
-    return list(best.values())
+    return list(best.values()) if len(best) >= MIN_ARENA_ROWS else None
 
 
 def _normalize_aa_rows(rows: list[dict]) -> list[dict] | None:
@@ -296,120 +257,16 @@ def _normalize_aa_rows(rows: list[dict]) -> list[dict] | None:
     return list(best.values())
 
 
-def _parse_arena_live_page(page: str) -> list[dict] | None:
-    """Extract the current overall leaderboard from Arena's rendered Next.js payload."""
-    chunks = re.findall(r'self\.__next_f\.push\(\[1,"((?:\\.|[^"\\])*)"\]\)', page, re.S)
-    if not chunks:
-        return None
-    try:
-        text = "".join(json.loads('"' + chunk + '"') for chunk in chunks)
-    except Exception:
-        return None
-    # Arena migrated the public leaderboard view from /leaderboard to /leaderboard/text.
-    # Keep the endpoint anchored to the explicit text overall leaderboard path.
-    marker = '"id":"leaderboard-sets/public/leaderboards/text-overall-style_control/leaderboard-snapshots/latest","entries":'
-    pos = text.find(marker)
-    if pos < 0:
-        return None
-    try:
-        rows, _ = json.JSONDecoder().raw_decode(text[pos + len(marker):])
-    except Exception:
-        return None
-    if not isinstance(rows, list):
-        return None
-    normalized = []
-    for row in rows:
-        if not isinstance(row, dict):
-            continue
-        display = row.get("modelDisplayName")
-        rating = row.get("rating")
-        if not display or rating is None:
-            continue
-        normalized.append({
-            "model": str(display),
-            "modelKey": str(display),
-            "rating": float(rating),
-            "organization": row.get("modelOrganization") or "",
-            "votes": int(row.get("votes") or 0),
-            "rank": row.get("rank"),
-            "model_url": row.get("modelUrl"),
-        })
-    return normalized if len(normalized) >= MIN_ARENA_ROWS else None
-
-
-_BROWSER_FETCH_HELPER = r"""
-import sys
-from playwright.sync_api import sync_playwright
-
-out_path = sys.argv[1]
-with sync_playwright() as p:
-    browser = p.chromium.launch(
-        headless=False,
-        args=["--no-sandbox", "--disable-blink-features=AutomationControlled"],
-    )
-    ctx = browser.new_context(
-        user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                   "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-        viewport={"width": 1366, "height": 900},
-        locale="en-US",
-    )
-    page = ctx.new_page()
-    page.goto("https://arena.ai/leaderboard/text", wait_until="domcontentloaded", timeout=60000)
-    for _ in range(45):
-        title = page.title() or ""
-        if "moment" not in title.lower():
-            break
-        page.wait_for_timeout(2000)
-    page.wait_for_timeout(5000)
-    html = page.content()
-    with open(out_path, "w") as f:
-        f.write(html)
-    browser.close()
-"""
-
-
-def _fetch_arena_with_browser() -> str | None:
-    """arena.ai is behind a Cloudflare challenge that blocks plain HTTP clients.
-
-    Render the leaderboard page in a real (Xvfb-displayed) Chromium and return the HTML.
-    """
-    import subprocess
-    import tempfile
-
-    helper = tempfile.NamedTemporaryFile("w", suffix=".py", delete=False)
-    helper.write(_BROWSER_FETCH_HELPER)
-    helper.close()
-    out_path = helper.name + ".html"
-    try:
-        subprocess.run(
-            ["xvfb-run", "-a", "python3", helper.name, out_path],
-            timeout=180,
-            check=False,
-        )
-        if os.path.exists(out_path) and os.path.getsize(out_path) > 0:
-            with open(out_path) as f:
-                return f.read()
-    except Exception as e:
-        print(f"  Browser fallback failed: {e}")
-    finally:
-        for p in (helper.name, out_path):
-            try:
-                os.unlink(p)
-            except OSError:
-                pass
-    return None
-
-
 ARENA_HF_LATEST_URL = (
     "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/"
-    "resolve/main/text/latest-00000-of-00001.parquet"
+    "resolve/main/agent_capability/latest-00000-of-00001.parquet"
 )
 
 # Full history of every Arena snapshot, used only to carry forward a rating for a
 # model that has dropped off the latest board.
 ARENA_HF_FULL_URL = (
     "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/"
-    "resolve/main/text/full-00000-of-00001.parquet"
+    "resolve/main/agent_capability/full-00000-of-00001.parquet"
 )
 
 # A carried-forward Arena rating is only trustworthy for so long: Arena's scale
@@ -421,7 +278,7 @@ ARENA_STALE_DAYS = 90
 def _fetch_arena_from_hf() -> list[dict] | None:
     """Arena's site sits behind a Cloudflare bot wall that refuses every automated
     client (plain HTTP and headless/headed Chromium alike). Use Arena's own official
-    Hugging Face dataset instead: the "latest" text snapshot, overall category.
+    Hugging Face dataset instead: the "latest" agent capability snapshot, overall category.
 
     The snapshot trails the live site by a few days, which is fine for a daily job.
     Returns rows in the same shape _normalize_arena_rows accepts.
@@ -441,22 +298,27 @@ def _fetch_arena_from_hf() -> list[dict] | None:
     except ImportError as e:  # pragma: no cover - depends on the host
         raise RuntimeError("pyarrow not installed; run: pip install pyarrow") from e
     table = pq.read_table(io.BytesIO(blob))
+    return agent_rows(table.to_pylist())
+
+
+def agent_rows(records):
     rows = [
         {
             "model": r.get("model_name"),
             "modelKey": r.get("model_name"),
-            "rating": r.get("rating"),
+            "rating": r.get("index_score"),
             "organization": r.get("organization") or "",
-            "votes": r.get("vote_count") or 0,
+            "votes": r.get("session_count") or 0,
             "publish_date": r.get("leaderboard_publish_date"),
         }
-        for r in table.to_pylist()
-        if r.get("category") == "overall"
+        for r in records
+        if r.get("category") == "overall" and v6.valid(r.get("index_score"))
     ]
     if rows:
         dates = {r.get("publish_date") for r in rows if r.get("publish_date")}
-        if dates:
-            print(f"  Arena HF snapshot dated {max(dates)}")
+        if len(dates) != 1 or any(not r["publish_date"] for r in rows):
+            return None
+        print(f"  Arena Agent Capability dated {max(dates)}")
     return rows or None
 
 
@@ -491,9 +353,9 @@ def fetch_arena_history() -> dict[str, dict]:
         if r.get("category") != "overall":
             continue
         name = r.get("model_name")
-        rating = r.get("rating")
+        rating = r.get("index_score")
         raw_date = r.get("leaderboard_publish_date")
-        if not name or rating is None or raw_date is None:
+        if not name or not v6.valid(rating) or raw_date is None:
             continue
         if isinstance(raw_date, _date):
             day = raw_date
@@ -711,12 +573,24 @@ def openrouter_price_map(or_models: list[dict]) -> dict[str, dict]:
 
 
 # Explicit Arena / AA slug mapping (display name -> (arena_alias, aa_slug))
-# Arena aliases are the exact live display names from arena.ai/leaderboard/text
+# Arena aliases are the exact live display names from the Agent Capability dataset
 # (e.g. "Claude Opus 5.5 (High)"); AA slugs are Artificial Analysis model slugs.
 MODEL_MAPPING = {
+    "GPT-6.3 Astra": ("GPT-6.3 Astra (Max)", "gpt-6-3-astra"),
+    "Muse Wonder Full": ("Muse Wonder Full (Max)", "muse-wonder-full"),
+    "MiniMax M4": ("MiniMax-M4", "minimax-m4"),
+    "Qwen4 Max": ("Qwen4-Max (xHigh)", "qwen4-max"),
+    "GLM-5.4": ("GLM-5.4 (Max)", "glm-5-4"),
+    "Muse Ember 1.1": ("Muse Ember 1.1 (Max)", "muse-ember-1-1"),
+    "Amazon Ergo": ("Ergo", "amazon-ergo"),
+    "Tencent Hy4": ("Hy4", "tencent-hy4"),
+    "MiniMax M3.1 Flash": ("MiniMax-M3.1-Flash", "minimax-m3-1-flash"),
+    "Qwen3.8 Flash Next": ("Qwen3.8-Flash-Next", "qwen3-8-flash-next"),
+    "Qwen4 35B A3B": ("Qwen4-35B-A3B", "qwen4-35b-a3b"),
+    "Beam 1.0": ("Beam 1.0 501B A23B", "reflection-beam"),
     "Gemini 4 Carbon": ("Gemini 4 Carbon (High)", "gemini-4-carbon"),
     "Claude Haiku 5.5": ("Claude Haiku 5.5 (High)", "claude-haiku-5-5"),
-    "Nemotron 3 Ultra 550B": ("NVIDIA-Nemotron-3-Ultra-550B-A55B (NVFP4)", "nemotron-3-ultra-550b-a55b"),
+    "Nemotron 3 Ultra 550B": ("Nemotron 3 Ultra", "nemotron-3-ultra-550b-a55b"),
     "Nemotron 3.5 Super VL": ("NVIDIA-Nemotron-3.5-Super-VL-120B-A12B (NVFP4)", "nemotron-3-5-super-vl"),
     "Nemotron 3.5 Lightning": ("NVIDIA-Nemotron-3.5-Lightning-30B-A3B (NVFP4)", "nemotron-3-5-lightning"),
     "Command A+": ("Command A (03-2025)", "command-a-plus"),
@@ -734,7 +608,7 @@ MODEL_MAPPING = {
     "GLM-5.3 Flash": ("GLM-5.3-Flash", "glm-5-3-flash"),
     "Qwen3.8 Max": ("Qwen3.8-Max", "qwen3-8-max"),
     "Grok 4.5": ("Grok 4.5", "grok-4-5"),
-    "Claude Opus 5.5": ("Claude Opus 5.5 (High)", "claude-opus-5-5"),
+    "Claude Opus 5.5": ("Claude Opus 5.5 (Max)", "claude-opus-5-5"),
     "GPT-6 Luna": ("GPT-6 Luna (Max)", "gpt-6-luna"),
     "GPT-6 Sol": ("GPT-6 Sol (Max)", "gpt-6-sol"),
     "GPT-5.6 Luna": ("GPT-5.6 Luna (xHigh)", "gpt-5-6-luna"),
@@ -742,7 +616,7 @@ MODEL_MAPPING = {
     "Muse Spark 1.1": ("Muse Spark 1.1", "muse-spark-1-1"),
     "MiMo V2.6 Pro": ("MiMo-V2.6-Pro", "mimo-v2-6-pro"),
     "MiMo V2.6 Flash": ("MiMo-V2.6-Flash", "mimo-v2-6-flash"),
-    "DeepSeek V4.1 Flash": ("DeepSeek-V4.1-Flash-20260910 (Max)", "deepseek-v4-1-flash-1017"),
+    "DeepSeek V4.1 Flash": ("DeepSeek-V4.1-Flash-20261017 (Max)", "deepseek-v4-1-flash-1017"),
     "Gemini 3.5 Flash Lite": ("Gemini 3.5 Flash-Lite", "gemini-3-5-flash-lite"),
     "Gemini 3.1 Flash-Lite Preview": ("Gemini 3.1 Flash-Lite Preview", "gemini-3-1-flash-lite-preview"),
     "Qwen3.7 Plus": ("Qwen3.7-Plus", "qwen3-7-plus"),
@@ -776,7 +650,7 @@ MODEL_MAPPING = {
     "Muse Spark": ("Muse Spark", "muse-spark"),
     "MiMo V2.5 Pro": ("MiMo-V2.5-Pro", "mimo-v2-5-pro"),
     "GLM-5.1": ("GLM-5.1", "glm-5-1"),
-    "DeepSeek V4 Pro 0813": ("DeepSeek-V4-Pro", "deepseek-v4-pro"),
+    "DeepSeek V4 Pro 0813": ("DeepSeek-V4-Pro (High, 20260813)", "deepseek-v4-pro"),
     "GPT-5.4": ("GPT-5.4", "gpt-5-4"),
     "Grok 4.6": ("Grok 4.6 (High)", "grok-4-6"),
     "Grok 4.20": ("Grok 4.20 Beta 1", "grok-4-20"),
@@ -824,8 +698,8 @@ MODEL_MAPPING = {
     "Qwen3-235B": ("Qwen3-235B-A22B", "qwen3-235b-a22b-instruct-2507"),
     "Claude Fable 5": ("Claude Fable 5 (High)", "claude-fable-5"),
     "gpt-oss-120b": ("gpt-oss-120b", "gpt-oss-120b"),
-    "Gemini 4 Neon": ("Gemini 4 Neon (High)", "gemini-4-neon"),
-    "Gemini 4 Hydrogen": ("Gemini 4 Hydrogen (High)", "gemini-4-hydrogen"),
+    "Gemini 4 Neon": ("Gemini 4 Neon (xHigh)", "gemini-4-neon"),
+    "Gemini 4 Hydrogen": ("Gemini 4 Hydrogen (xHigh)", "gemini-4-hydrogen"),
     "GPT-5.6 Sol High": ("GPT-5.6 Sol (xHigh)", "gpt-5-6-sol"),
     "Kimi K3": ("Kimi K3 (Max)", "kimi-k3"),
     "Kimi K3.1 Pro": ("Kimi K3.1 Pro (Max)", "kimi-k3-1-pro"),
@@ -833,7 +707,7 @@ MODEL_MAPPING = {
     "Gemini 4 Argon": ("Gemini 4 Argon (High)", "gemini-4-argon"),
     "Step 5 Preview": ("Step 5 Preview", "step-5-preview"),
     "GPT-6.1 Sol": ("GPT-6.1 Sol (Max)", "gpt-6-1-sol"),
-    "Claude Sonnet 5.5": ("Claude Sonnet 5.5 (xHigh)", "claude-sonnet-5-5"),
+    "Claude Sonnet 5.5": ("Claude Sonnet 5.5 (Max)", "claude-sonnet-5-5"),
     "Claude Fable 5.2": ("Claude Fable 5.2 (Max)", "claude-fable-5-2"),
     "GPT-6.1 Terra": ("GPT-6.1 Terra (Max)", "gpt-6-1-terra"),
     "GPT-6.2 Astra": ("GPT-6.2 Astra (Max)", "gpt-6-2-astra"),
@@ -850,6 +724,8 @@ def load_doc() -> dict:
 
 
 def save_doc(doc: dict) -> None:
+    if doc.get("formula") != "v6" or not prepare(doc):
+        raise ValueError("Refusing invalid or empty v6 snapshot")
     doc["updated_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     with open_text(MODELS_JSON, "w") as f:
         json.dump(doc, f, indent=2, ensure_ascii=False)
@@ -886,6 +762,7 @@ def update_leaderboard_fields(
         slug = m.get("slug") or m.get("id") or m.get("name")
         if slug:
             aa_map[slug] = m
+            aa_map.setdefault(_aa_base_slug(slug), m)
     changes = []
     for m in models:
         name = m["name"]
@@ -900,6 +777,8 @@ def update_leaderboard_fields(
             old = m.get("arena")
             if old is None or abs(new_rating - float(old)) > 0.01:
                 changes.append(f"  {name}: Arena {old} -> {new_rating:.2f}")
+            m["arena_source"] = "agent_capability"
+            m["arena_config"] = arena_key
             m["arena"] = new_rating
             m["arena_publish_date"] = str(arena_row.get("publish_date") or "")[:10] or None
             m.pop("arena_carried_over", None)
@@ -914,6 +793,7 @@ def update_leaderboard_fields(
                     f"  {name}: Arena {old} -> {rec['rating']:.2f} "
                     f"(last published {rec['publish_date']}, {days}d ago)"
                 )
+            m["arena_source"] = "agent_capability"
             m["arena"] = rec["rating"]
             m["arena_publish_date"] = str(rec["publish_date"])
             m["arena_carried_over"] = True
@@ -922,8 +802,8 @@ def update_leaderboard_fields(
         entry = aa_map.get(aa_slug) if aa_slug else None
         new_ii = None
         if entry:
-            new_ii = entry.get("intelligence_index") or entry.get("index") or entry.get("score")
-        if new_ii is not None:
+            new_ii = entry.get("intelligence_index", entry.get("index", entry.get("score")))
+        if v6.valid(new_ii):
             new_ii = float(new_ii)
             old = m.get("ai_index")
             # The Data API rounds the index to 1 decimal while the scraped page
@@ -951,11 +831,16 @@ def update_leaderboard_fields(
             elif old is None or abs(new_ii - float(old)) > 0.01:
                 changes.append(f"  {name}: AI Index {old} -> {new_ii:.4f}")
             m["ai_index"] = new_ii
+            m.pop("ai_index_imputed", None)
         # Absent from a fresh index: keep the last known AI Index untouched.
-        if entry and new_ii is not None:
-            if isinstance(entry.get("intelligence_index_cost_per_task"), (int, float)):
+        if entry and v6.valid(new_ii):
+            if "intelligence_index_cost_per_task" in entry:
+                m.pop("aa_cost_per_task_usd", None)
+            if v6.valid(entry.get("intelligence_index_cost_per_task")):
                 m["aa_cost_per_task_usd"] = float(entry["intelligence_index_cost_per_task"])
             price = m.setdefault("price", {"currency": "USD"})
+            if price.get("currency", "USD") not in ("USD", "US$"):
+                continue
             price["currency"] = "USD"
             if not m.get("openrouter_id") and isinstance(entry.get("price_input"), (int, float)) and isinstance(entry.get("price_output"), (int, float)):
                 price.update({
@@ -1091,48 +976,6 @@ def refresh_prices_from_openrouter(
     return changes
 
 
-def impute_missing_scores(models: list[dict], band: float) -> None:
-    """Fill a missing AI Index from Arena-neighbours (KNN, +/- band points).
-
-    Only that direction: an Arena rating is a *measured* score, so models sitting
-    within a narrow Arena band are genuinely comparable, and their AA Index is
-    the best available estimate for a model AA has not published yet. The reverse
-    (guessing an Arena rating from AA) is not done — AA measures a different
-    quantity and its neighbourhoods are not interchangeable.
-
-    Sets `ai_index_imputed` (and `ai_index_neighbours`) when the value is an
-    estimate. A measured value is never overwritten.
-
-    `ai_index_spread` records how far apart the neighbours actually were. Arena
-    and AA rank different qualities, so a wide neighbourhood (e.g. 4.4..62.1)
-    means the mean says almost nothing; the spread makes that visible instead of
-    hiding a weak guess behind a tidy average.
-    """
-    measured = [
-        (float(m["arena"]), float(m["ai_index"]))
-        for m in models
-        if m.get("arena") is not None
-        and m.get("ai_index") is not None
-        and not m.get("ai_index_imputed")
-    ]
-    for m in models:
-        if m.get("ai_index") is not None or m.get("arena") is None:
-            continue
-        # A value AA measured once (and later stopped publishing) is real data,
-        # so it always wins over a guess. Rows carrying ai_index_source
-        # "aa-history" already hold such a value and are skipped above.
-        if m.get("ai_index_source") == "aa-history":
-            continue
-        arena = float(m["arena"])
-        near = [ai for a, ai in measured if abs(a - arena) <= band]
-        if not near:
-            continue  # nothing comparable: leave it unscored rather than guess
-        m["ai_index"] = round(sum(near) / len(near), 4)
-        m["ai_index_imputed"] = True
-        m["ai_index_neighbours"] = len(near)
-        m["ai_index_spread"] = round(max(near) - min(near), 2)
-
-
 def _aa_base_slug(slug: str) -> str:
     """'kimi-k3-low' -> 'kimi-k3'.
 
@@ -1182,60 +1025,38 @@ def model_status(m: dict) -> str:
     return "verified"
 
 
-def recalculate_scores(models: list[dict]) -> list[dict]:
-    """Return ranked list of score dicts; also attaches s* fields onto copies for legacy export.
+def recalculate_scores(models):
+    return v6.rank(models, percentile_scores, effective_price_usd)
 
-    A model needs at least an Arena rating to be ranked. When its AI Index is
-    missing (and could not be imputed), that dimension is dropped from the total
-    rather than scored as zero, and the row is labelled stale.
-    """
-    arenas = [float(m["arena"]) if m.get("arena") is not None else None for m in models]
-    ais = [float(m["ai_index"]) if m.get("ai_index") is not None else None for m in models]
-    valid_indices = [i for i, value in enumerate(arenas) if value is not None]
-    models = [models[i] for i in valid_indices]
-    if not models:
-        return []
-    arenas = [float(m["arena"]) for m in models]
-    ais = [float(m["ai_index"]) if m.get("ai_index") is not None else None for m in models]
-    # Percentile / linear maps are built from rows that actually have each value.
-    pA = percentile_scores(arenas)
-    ai_present = [a for a in ais if a is not None]
-    pI = percentile_scores(ai_present) if len(ai_present) > 1 else [100.0] * len(ai_present)
-    ai_rank = {round(v, 6): pI[i] for i, v in enumerate(ai_present)}
-    scored = []
-    for i, m in enumerate(models):
-        sA = round(hybrid(lin_norm(arenas[i], 1300, 1520), pA[i], 0.65))
-        if ais[i] is None:
-            sAI = None
-        else:
-            sAI = round(hybrid(lin_norm(ais[i], 0, 60), ai_rank.get(round(ais[i], 6), 50.0), 0.65), 1)
-        eff = effective_price_usd(m.get("price"))
-        sP = score_price_from_effective(eff)
-        sM = score_multi(m.get("multi", 50))
-        total = total_score(sA, sAI, sP, sM, has_ai=sAI is not None)
-        row = {
-            **m,
-            "sArena": None if sA is None else int(sA),
-            "sAI": sAI,
-            "sPrice": int(sP),
-            "sMulti": int(sM),
-            "sEco": m.get("eco", 0),
-            "effective_price_usd": None if eff is None else round(eff, 6),
-            "total": total,
-            "po": (m.get("price") or {}).get("output", -1),  # legacy field = output $/M
-            "r": m.get("region", m.get("r", "US")),
-            # Provenance, so the site can label verified / estimated / stale.
-            "status": model_status(m),
-            "ai_imputed": bool(m.get("ai_index_imputed")),
-            "ai_neighbours": m.get("ai_index_neighbours"),
-            "ai_index_spread": m.get("ai_index_spread"),
-            "arena_carried_over": bool(m.get("arena_carried_over")),
-            "arena_publish_date": m.get("arena_publish_date"),
-            "arena_age_days": m.get("arena_age_days"),
-        }
-        scored.append(row)
-    scored.sort(key=lambda x: x["total"], reverse=True)
-    return scored
+
+def prepare(doc):
+    for m in doc["models"]:
+        m["status"] = model_status(m) if v6.eligible(m) else "candidate"
+    ranked = recalculate_scores(doc["models"])
+    if len({m["id"] for m in doc["models"]}) != len(doc["models"]):
+        raise ValueError("Duplicate model id")
+    doc["scores"] = {m["id"]: {k:m[k] for k in (*v6.WEIGHTS, "total", "_rank",
+                     "effective_price_usd", "coding_index")} for m in ranked}
+    return ranked
+
+
+def refresh_coding(models):
+    """Public AA summaries are configuration-specific. Never transfer a score."""
+    from html import unescape
+    for m in models:
+        entry = m.get("coding")
+        if not entry or not re.fullmatch(r"https://artificialanalysis[.]ai/agents/coding-agents/[a-z0-9-]+", entry["source"]):
+            continue
+        try:
+            req = urllib.request.Request(entry["source"], headers=AA_FETCH_HEADERS)
+            with urllib.request.urlopen(req, timeout=15) as response:
+                page = response.read().decode("utf8", "replace")
+            plain = " ".join(unescape(re.sub(r"<[^>]+>", " ", page)).split())
+            match = re.search(re.escape(entry["label"]) + r" scores ([0-9.]+) on the Artificial Analysis Coding Agent Index", plain)
+            if match and 0 <= float(match[1]) <= 100:
+                entry.update(score=float(match[1]), checked=datetime.now(timezone.utc).date().isoformat())
+        except (OSError, ValueError):
+            print("Coding Agent refresh skipped for", m["name"])
 
 
 def export_legacy(scored: list[dict]) -> None:
@@ -1260,6 +1081,7 @@ def export_legacy(scored: list[dict]) -> None:
                 "url": m.get("url", ""),
                 "openrouter_id": m.get("openrouter_id"),
                 "sArena": m["sArena"],
+                "sCoding": m["sCoding"], "sTask": m["sTask"],
                 "sAI": m["sAI"],
                 "sPrice": m["sPrice"],
                 "sMulti": m["sMulti"],
@@ -1280,7 +1102,7 @@ def update_subheader(html_content: str, num_models: int) -> str:
 
 
 def git_commit_push(message: str) -> bool:
-    subprocess.run(["git", "add", "-A"], cwd=REPO, check=True)
+    subprocess.run(["git", "add", "--", MODELS_JSON, LEGACY_JSON, INDEX_HTML, "last_check.txt"], cwd=REPO, check=True)
     result = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=REPO)
     if result.returncode == 0:
         print("No changes to commit.")
@@ -1326,6 +1148,10 @@ def main():
     print("\n1. Fetching Arena ratings...")
     new_arena = fetch_arena_leaderboard()
     arena_fresh = bool(new_arena and ARENA_FETCHED_LIVE)
+    previous = max((m.get("arena_publish_date") or "" for m in models), default="")
+    if new_arena and max(r["publish_date"] for r in new_arena) < previous:
+        print("Refusing older Agent Capability snapshot")
+        new_arena, arena_fresh = None, False
     if new_arena:
         arena_data = new_arena
         arena_fresh = True
@@ -1394,7 +1220,7 @@ def main():
     for model in models:
         mapping = MODEL_MAPPING.get(model.get("name"))
         arena_key, aa_slug = mapping if mapping else (None, None)
-        gone = []
+        gone = [b for b in model.get("board_missing", []) if (b == "aa" and not aa_fresh) or (b == "arena" and not arena_fresh)]
         if arena_fresh and arena_key and arena_key not in live_arena_keys:
             missing_arena.append(model.get("name"))
             gone.append("arena")
@@ -1443,38 +1269,12 @@ def main():
         print("  Skipped (no OpenRouter payload)")
 
     print("\n5. Recalculating scores from models.json...")
-    # Models AA has not scored yet borrow an AI Index from Arena-nearby models
-    # so they can still be ranked (labelled `estimated`, never `verified`).
-    impute_missing_scores(models, IMPUTE_ARENA_BAND)
-    imputed_rows = [m for m in models if m.get("ai_index_imputed")]
-    if imputed_rows:
-        print(f"  Imputed AI Index for {len(imputed_rows)} model(s) "
-              f"(Arena +/-{IMPUTE_ARENA_BAND:g}, labelled estimated):")
-        for m in imputed_rows:
-            spread = m.get("ai_index_spread")
-            warn = "  <-- WIDE, weak estimate" if spread and spread > 20 else ""
-            print(f"    {m['name']}: ~{m['ai_index']} "
-                  f"(from {m.get('ai_index_neighbours')} neighbours, spread {spread}){warn}")
-    scored = recalculate_scores(models)
-    print("\n  Top 10:")
-    for i, m in enumerate(scored[:10]):
-        print(
-            f"  {i+1:2d}. {m['name']:25s} Arena={m['sArena'] if m['sArena'] is not None else '—':>3} AI={m['sAI']:4.1f} "
-            f"Price={m['sPrice']:2d} Multi={m['sMulti']:2d} "
-            f"eff$={m['effective_price_usd']} Total={m['total']:5.1f}"
-        )
+    refresh_coding(models)
+    scored = prepare(doc)
+    for m in scored[:10]:
+        print(m["name"], m["total"])
 
     print("\n6. Saving...")
-    # Record provenance on each row so the site can label verified / estimated /
-    # stale without re-deriving it (the site recomputes scores in the browser).
-    by_name = {r["name"]: r for r in scored}
-    for m in doc["models"]:
-        row = by_name.get(m.get("name"))
-        if row:
-            m["status"] = row["status"]
-        elif m.get("arena") is None and m.get("ai_index") is None:
-            m["status"] = "stale"
-    # Always re-export derived views; models.json only changes if fields changed.
     save_doc(doc)
     export_legacy(scored)
     print(f"  Saved {MODELS_JSON}")
@@ -1482,7 +1282,7 @@ def main():
 
     with open_text(INDEX_HTML) as f:
         html = f.read()
-    html = update_subheader(html, len(models))
+    html = update_subheader(html, len(scored))
     with open_text(INDEX_HTML, "w") as f:
         f.write(html)
     print(f"  Updated subheader in {INDEX_HTML}")
@@ -1512,3 +1312,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

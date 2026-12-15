@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Simon’s LLM Ranking</title>
-    <meta name="description" content="Capability-first multi-dimensional ranking of large language models. Formula v5.">
+    <meta name="description" content="Capability-first multi-dimensional ranking of large language models. Formula v6.">
     <link rel="icon" type="image/jpeg" href="https://zhuzihan.com/logo.jpg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -917,7 +917,7 @@
             }
             .m-scores {
                 display: grid;
-                grid-template-columns: repeat(5, minmax(0, 1fr));
+                grid-template-columns: repeat(3, minmax(0, 1fr));
                 gap: 4px;
                 border-top: 1px solid var(--border);
                 padding-top: 10px;
@@ -977,10 +977,13 @@
         }
 
         @media (max-width: 380px) {
-            .m-scores { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; }
+            .m-scores { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
             .m-score .v { font-size: 11px; }
             .brand { font-size: 12.5px; }
         }
+     .m-score .sub, .price-eff { white-space: normal; overflow-wrap: anywhere; }
+        .explain summary { cursor:pointer; margin:16px 0; }
+        .weight-row { flex-wrap:wrap; }
     </style>
     <script>
     (function(){
@@ -1012,18 +1015,20 @@
         <header class="hero">
             <div class="hero-kicker">
                 <span class="dot"></span>
-                Formula v5 · capability-first
+                Formula v6 · capability-first
             </div>
             <h1>Multi-dimensional LLM ranking</h1>
             <p class="hero-desc">
-                A weighted composite of human preference, automated benchmarks, pricing efficiency,
+                A weighted composite of agent capability, automated benchmarks, pricing efficiency,
                 and multimodal coverage — scored from a single canonical dataset.
             </p>
             <div class="weight-row">
-                <span class="weight-chip">Arena <b>30%</b></span>
+                <span class="weight-chip">Arena Agent <b>30%</b></span>
                 <span class="weight-chip">AI Index <b>30%</b></span>
-                <span class="weight-chip">Price <b>20%</b></span>
-                <span class="weight-chip">Multimodal <b>20%</b></span>
+                <span class="weight-chip">Coding <b>10%</b></span>
+                <span class="weight-chip">Tokens <b>10%</b></span>
+                <span class="weight-chip">Task <b>5%</b></span>
+                <span class="weight-chip">Multimodal <b>15%</b></span>
             </div>
         </header>
 
@@ -1061,15 +1066,17 @@
                                 <th class="th-model">Model</th>
                                 <th>Vendor</th>
                                 <th>
-                                    <a href="https://arena.ai/leaderboard" target="_blank" rel="noopener">Arena</a>
+                                    <a href="https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/viewer/agent_capability/latest" target="_blank" rel="noopener">Agent</a>
                                     <span class="w">30%</span>
                                 </th>
                                 <th>
                                     <a href="https://artificialanalysis.ai/leaderboards/models" target="_blank" rel="noopener">AI Index</a>
                                     <span class="w">30%</span>
                                 </th>
-                                <th>Price<span class="w">20%</span></th>
-                                <th>Multi<span class="w">20%</span></th>
+                                <th><a href="https://artificialanalysis.ai/agents/coding-agents">Coding</a><span class="w">10%</span></th>
+                                <th>Tokens<span class="w">10%</span></th>
+                                <th>Task<span class="w">5%</span></th>
+                                <th>Multi<span class="w">15%</span></th>
                                 <th class="th-total">Total</th>
                             </tr>
                         </thead>
@@ -1094,19 +1101,13 @@
                                 <td>
                                     <a class="vendor-pill" :href="vendorUrls[m.vendor] || '#'" target="_blank" rel="noopener">{{ m.vendor }}</a>
                                 </td>
-                                <td><span class="score" :class="m.sArena == null ? '' : sc(m.sArena)">{{ m.sArena == null ? '—' : m.sArena }}</span></td>
-                                <td>
-                                    <span v-if="m.sAI == null" class="score" title="AI Index not published and not estimable">—</span>
-                                    <span v-else class="score" :class="sc(m.sAI)" :title="(m.ai_imputed || m.ai_index_last_seen) ? aiImputedTitle(m) : ''">{{ m.ai_imputed ? '~†' : (m.ai_index_last_seen ? '†' : '') }}{{ m.sAI }}</span>
-                                </td>
-                                <td>
-                                    <div class="price-cell">
-                                        <span class="score" :class="sc(m.sPrice)">{{ m.sPrice }}</span>
-                                        <span class="price-eff" v-if="m.effective_price_usd != null">${{ fmtPrice(m.effective_price_usd) }}/M</span>
-                                        <span class="price-eff" v-else>—</span>
+                                <td v-for="cell in metrics(m)" :key="cell.name">
+                                    <div class="price-cell" :title="cell.title">
+                                        <span class="score" :class="sc(cell.score)">{{ cell.score ?? '—' }}</span>
+                                        <a v-if="cell.href" class="price-eff" :href="cell.href">{{ cell.note }}</a>
+                                        <span v-else class="price-eff">{{ cell.note }}</span>
                                     </div>
                                 </td>
-                                <td><span class="score" :class="sc(m.sMulti)">{{ m.sMulti }}</span></td>
                                 <td class="th-total">
                                     <div class="total-cell">
                                         <span class="total-num">{{ m.total.toFixed(1) }}</span>
@@ -1115,7 +1116,7 @@
                                 </td>
                             </tr>
                             <tr v-if="filtered.length === 0">
-                                <td colspan="8" class="status">No models match this filter.</td>
+                                <td colspan="10" class="status">No models match this filter.</td>
                             </tr>
                         </tbody>
                     </table>
@@ -1153,24 +1154,11 @@
                             </div>
                         </div>
                         <div class="m-scores">
-                            <div class="m-score">
-                                <span class="k">Arena</span>
-                                <span class="v score" :class="m.sArena == null ? '' : sc(m.sArena)">{{ m.sArena == null ? '—' : m.sArena }}</span>
-                            </div>
-                            <div class="m-score">
-                                <span class="k">AI</span>
-                                <span v-if="m.sAI == null" class="v score">—</span>
-                                <span v-else class="v score" :class="sc(m.sAI)" :title="(m.ai_imputed || m.ai_index_last_seen) ? aiImputedTitle(m) : ''">{{ m.ai_imputed ? '~†' : (m.ai_index_last_seen ? '†' : '') }}{{ m.sAI }}</span>
-                            </div>
-                            <div class="m-score">
-                                <span class="k">Price</span>
-                                <span class="v score" :class="sc(m.sPrice)">{{ m.sPrice }}</span>
-                                <span class="sub" v-if="m.effective_price_usd != null">${{ fmtPrice(m.effective_price_usd) }}</span>
-                                <span class="sub" v-else>—</span>
-                            </div>
-                            <div class="m-score">
-                                <span class="k">Multi</span>
-                                <span class="v score" :class="sc(m.sMulti)">{{ m.sMulti }}</span>
+                            <div class="m-score" v-for="cell in metrics(m)" :key="cell.name" :title="cell.title">
+                                <span class="k">{{ cell.name }}</span>
+                                <span class="v score" :class="sc(cell.score)">{{ cell.score ?? '—' }}</span>
+                                <a v-if="cell.href" class="sub" :href="cell.href">{{ cell.note }}</a>
+                                <span v-else class="sub">{{ cell.note }}</span>
                             </div>
                         </div>
                     </article>
@@ -1182,7 +1170,7 @@
         <section class="section" id="methodology">
             <div class="section-head">
                 <h2>Methodology</h2>
-                <p>Scores are computed client-side from data/models.json</p>
+                <p>Normalized scores above · raw values underneath</p>
             </div>
             <div class="grid">
                 <article class="card" v-for="r in rules" :key="r.t">
@@ -1207,116 +1195,15 @@
             </div>
 
             <div class="explain">
-                <h3>1. Two leaderboards, not always unanimous</h3>
-                <p>
-                    Each model is scored on two independent measurements: an <strong>Arena</strong> rating and an
-                    <strong>Artificial Analysis Intelligence Index</strong>. These boards do not always agree on
-                    which models exist. A model can be listed on both, listed on only one, or drop off one board
-                    after having been listed before. Requiring both boards to agree for a model to appear would
-                    silently delete legitimately ranked models — that is what this scheme replaces.
-                    <strong>A model is now ranked whenever it has an Arena rating</strong>, and its coverage is
-                    declared explicitly instead of being decided by deletion.
-                </p>
-
-                <h3>2. Filling a missing AI Index (k-nearest-neighbour imputation)</h3>
-                <p>
-                    When a model has an Arena rating but no published AI Index, it borrows an estimate from models
-                    that sit close to it on the Arena scale:
-                </p>
-                <ol>
-                    <li>Collect every model that has <em>both</em> an Arena rating and a measured AI Index.</li>
-                    <li>Keep those whose Arena rating is within <strong>±20 points</strong> of the target model.</li>
-                    <li>Its AI Index becomes the <strong>mean</strong> of that neighbourhood.</li>
-                    <li>If the neighbourhood is empty, nothing is guessed — that dimension is left blank.</li>
-                </ol>
-                <p class="muted">
-                    Imputation only runs in one direction. Because Arena is a directly measured rating, models
-                    within a narrow Arena band are genuinely comparable, and their AI Index is the best available
-                    stand-in. The reverse — guessing an Arena rating from AI Index — is deliberately not done: the
-                    two boards measure different quantities, so their neighbourhoods are not interchangeable.
-                </p>
-
-                <h3>3. Missing dimensions are dropped, never zeroed</h3>
-                <p>
-                    A model without an AI Index is not penalised to zero. That dimension is removed from the
-                    denominator and the remaining weights are re-normalised so they still sum to 100%. A missing
-                    score therefore costs a model its evidence, not marks.
-                </p>
-
-                <h3>4. Multimodal coverage is derived, not assigned</h3>
-                <p>
-                    The multimodal dimension is not a hand-maintained label. It is recomputed on every run
-                    from the model's declared input modalities (image, file, video, audio) as published by
-                    OpenRouter, by counting how many non-text modalities the model accepts:
-                </p>
-                <ul>
-                    <li><strong>0</strong> (text only) → 50</li>
-                    <li><strong>1</strong> → 70</li>
-                    <li><strong>2</strong> → 85</li>
-                    <li><strong>3</strong> → 95</li>
-                    <li><strong>4</strong> (all of image, file, video, audio) → 100</li>
-                </ul>
-                <p class="muted">
-                    Hand-assigned tags tended to drift: two models advertising the same modalities could carry
-                    very different values, which made the weight impossible to compare fairly. Deriving the
-                    tier from a published list removes that inconsistency. A model with no OpenRouter listing
-                    keeps its previous tier, since there is no modality data to derive from.
-                </p>
-
-                <h3>5. The weighting</h3>
-                <p>
-                    Capability first. Arena 30% · AI Index 30% · Price 20% · Multimodal 20%.
-                    Price and multimodal capability are always available, so they never need imputation.
-                    Context length is no longer tracked at all: nearly every current model sits at or near
-                    1M tokens, so the dimension stopped separating them.
-                </p>
-
-                <h3>6. Reading the badges</h3>
-                <p>Every row states how much of it is actually measured. The overall total is only as trustworthy
-                    as its weakest input.</p>
-            </div>
-
-            <div class="status-legend">
-                <article class="status-item">
-                    <span class="status-badge verified"><span class="dot"></span>Verified</span>
-                    <div>
-                        <h4>Both scores measured</h4>
-                        <p>The Arena rating and the AI Index are both live values read from their boards on the
-                            most recent run. Nothing on this row is inferred. These rows are directly comparable
-                            with one another.</p>
-                    </div>
-                </article>
-                <article class="status-item">
-                    <span class="status-badge estimated"><span class="dot"></span>Estimated</span>
-                    <div>
-                        <h4>At least one score inferred</h4>
-                        <p>The AI Index was not published for this model, so it was imputed from Arena-nearby
-                            models (±20 points) and is shown with a leading <code>~</code>. The total is
-                            provisional: it can be read as a reasonable placement, but it is not a measurement and
-                            should not be compared too finely against a Verified row. The tooltip names how many
-                            models contributed.</p>
-                    </div>
-                </article>
-                <article class="status-item">
-                    <span class="status-badge stale"><span class="dot"></span>Stale</span>
-                    <div>
-                        <h4>A score carried over</h4>
-                        <p>No longer listed on one or both boards, or no comparable neighbour existed to impute
-                            from. Its previous values are kept so it does not silently disappear, but the total is
-                            struck through and the row is dimmed. Treat it as an archived entry, not a current
-                            ranking. Shown by default; use “Hide stale” above the table to filter them
-                            out.</p>
-                    </div>
-                </article>
-            </div>
-
-            <div class="explain">
-                <h3>7. Why a model may be missing an AI Index column entry</h3>
-                <p class="muted">
-                    A dashed <code>—</code> in the AI column means both that the index is unpublished and that no
-                    model within ±20 Arena points had one to borrow from. Rather than invent a number, the column is
-                    left empty and the row is labelled Stale.
-                </p>
+                <h3>Two measured scores to qualify</h3>
+                <p>Each ranked model needs Arena Agent Capability and AA Intelligence Index measurements. Stale rows retain a previous AA measurement. The old Text Arena rating never enters the calculation.</p>
+                <h3>Normalization and coverage</h3>
+                <p>Each capability score combines 65% fixed-scale performance and 35% percentile among ranked models with that measurement. Ties share the average percentile. A single observation receives the 50th percentile. Values outside the fixed scale are clipped.</p>
+                <p>Missing optional scores appear as a dash. We divide by the sum of available weights. Totals use unrounded components and share a rank when equal to one decimal. Filtering leaves the reference group unchanged.</p>
+                <p>Coding results cover selected tool and model configurations. Follow a tool link for the benchmark. Their scores can also reflect differences in tooling and effort.</p>
+                <details><summary>Candidates outside the ranking ({{ candidates.length }})</summary>
+                    <ul><li v-for="m in candidates" :key="m.id">{{ m.name }} · {{ m.arena == null || m.arena_carried_over || m.board_missing?.includes('arena') ? 'Awaiting Agent Capability' : 'Awaiting AA measurement' }}</li></ul>
+                </details>
             </div>
         </section>
 
@@ -1350,37 +1237,6 @@
 <script>
 const { createApp, computed, ref, onMounted } = Vue
 
-const CNY_PER_USD = 7.2
-
-function toUsd(amount, currency) {
-    const c = (currency || 'USD').toUpperCase()
-    if (c === 'USD' || c === 'US$') return amount
-    if (c === 'CNY' || c === 'RMB' || c === '¥' || c === '元') return amount / CNY_PER_USD
-    return amount
-}
-
-function priceComponent(price, key) {
-    if (!price) return null
-    const raw = price[key]
-    if (raw === undefined || raw === null || raw < 0) return null
-    return toUsd(Number(raw), price.currency || 'USD')
-}
-
-// Blend: input 25% + output 55% + cache_read 10% + cache_write 10%
-// Missing components redistributed; sentinel -1 = missing
-function effectivePriceUsd(price) {
-    const weights = { input: 0.25, output: 0.55, cache_read: 0.10, cache_write: 0.10 }
-    const parts = {}
-    for (const k of Object.keys(weights)) {
-        const v = priceComponent(price, k)
-        if (v !== null) parts[k] = v
-    }
-    const keys = Object.keys(parts)
-    if (!keys.length) return null
-    const wsum = keys.reduce((s, k) => s + weights[k], 0)
-    return keys.reduce((s, k) => s + parts[k] * (weights[k] / wsum), 0)
-}
-
 const vendorUrls = {
     OpenAI: 'https://openai.com',
     Anthropic: 'https://anthropic.com',
@@ -1400,6 +1256,7 @@ const vendorUrls = {
 createApp({
     setup() {
         const modelsRef = ref([])
+        const candidates = ref([])
         const err = ref(null)
         const ready = ref(false)
         const updatedAt = ref('')
@@ -1424,11 +1281,11 @@ createApp({
                 const res = await fetch('data/models.json?t=' + Date.now())
                 if (!res.ok) throw new Error('HTTP ' + res.status)
                 const doc = await res.json()
-                modelsRef.value = (doc.models || []).map(m => ({
-                    ...m,
-                    r: m.region || m.r || 'US',
-                    po: (m.price && m.price.output != null) ? m.price.output : -1,
-                }))
+                if (doc.formula !== 'v6' || !doc.scores) throw Error('Waiting for the v6 snapshot')
+                candidates.value = doc.models.filter(m => !doc.scores[m.id])
+                modelsRef.value = doc.models.filter(m => doc.scores[m.id])
+                    .map(m => ({ ...m, ...doc.scores[m.id] }))
+                    .sort((a,b) => a._rank - b._rank || a.id.localeCompare(b.id))
                 if (doc.updated_at) {
                     try {
                         updatedAt.value = new Date(doc.updated_at).toISOString().slice(0, 10)
@@ -1443,81 +1300,7 @@ createApp({
             }
         })
 
-        // Formula v5: Arena 30% + AI Index 30% + Price 20% + Multimodal 20%.
-        // Context length is displayed but no longer scored.
-        const ranked = computed(() => {
-            const models = modelsRef.value
-            const n = models.length
-            if (!n) return []
-            // Ranked when an Arena rating exists. A missing AI Index drops that
-            // dimension from the total instead of scoring it as zero.
-            const rankedModels = models.filter(m => m.arena != null)
-            const arenas = rankedModels.map(m => m.arena)
-            const ais = rankedModels.filter(m => m.ai_index != null).map(m => m.ai_index)
-            const percentile = (vals) => {
-                const length = vals.length
-                const order = vals.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0])
-                const ranks = new Array(length).fill(0)
-                let i = 0
-                while (i < length) {
-                    let j = i
-                    while (j + 1 < length && order[j + 1][0] === order[i][0]) j++
-                    const avg = (i + j) / 2
-                    for (let k = i; k <= j; k++) ranks[order[k][1]] = avg
-                    i = j + 1
-                }
-                if (length === 1) return vals.map(() => 50)
-                return ranks.map(r => r / (length - 1) * 100)
-            }
-            const pA = percentile(arenas)
-            const arenaPercentiles = new Map()
-            arenas.forEach((v, i) => arenaPercentiles.set(i, pA[i]))
-            const pI = ais.length > 1 ? percentile(ais) : [100]
-            const aiPercentile = new Map()
-            ais.forEach((v, i) => aiPercentile.set(v, pI[i]))
-            const linNorm = (v, lo, hi) => hi === lo ? 0 : Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100))
-            const hybrid = (abs, perc, w = 0.65) => abs * w + perc * (1 - w)
-            const scorePrice = (price) => {
-                const eff = effectivePriceUsd(price)
-                if (eff === null || eff <= 0) return 20
-                const multiple = Math.max(eff / 1.0, 0.05)
-                return Math.round(Math.max(5, Math.min(100, 100 / (1 + Math.log10(multiple * 4)))))
-            }
-            // A modality-coverage tier is already its score; anything else clamps.
-            const MULTI_TIER = [50, 70, 85, 95, 100]
-            const scoreMulti = (multi) => MULTI_TIER.includes(multi) ? multi : Math.round(40 + multi * 0.6)
-
-            return rankedModels.map((m, idx) => {
-                const sA = Math.round(hybrid(linNorm(m.arena, 1300, 1520), arenaPercentiles.get(idx), 0.65))
-                const hasAI = m.ai_index != null
-                const sAI = hasAI
-                    ? +hybrid(linNorm(m.ai_index, 0, 60), aiPercentile.get(m.ai_index) ?? 50, 0.65).toFixed(1)
-                    : null
-                const sP = scorePrice(m.price)
-                const sM = scoreMulti(m.multi)
-                const eff = effectivePriceUsd(m.price)
-                // Missing dimensions are dropped and the remaining weights re-normalized.
-                let total
-                if (hasAI) {
-                    total = sA * 0.30 + sAI * 0.30 + sP * 0.20 + sM * 0.20
-                } else {
-                    total = (sA * 0.30 + sP * 0.20 + sM * 0.20) / 0.80
-                }
-                return {
-                    ...m,
-                    sArena: sA,
-                    sAI: hasAI ? Math.round(sAI) : null,
-                    sEco: m.eco,
-                    sPrice: sP,
-                    sMulti: sM,
-                    effective_price_usd: eff,
-                    total: +total.toFixed(1),
-                    region: m.r
-                }
-            }).sort((a, b) => b.total - a.total)
-                .map((m, i) => ({ ...m, _rank: i }))
-        })
-
+        const ranked = modelsRef
         const filtered = computed(() => {
             const query = q.value.trim().toLowerCase()
             return ranked.value.filter(m => {
@@ -1560,44 +1343,20 @@ createApp({
             return v.toFixed(3)
         }
 
-        // Provenance: how much of a row is measured rather than carried over.
-        const statusLabel = (s) => ({
-            verified: 'Verified',
-            estimated: 'Estimated',
-            stale: 'Stale',
-        }[s] || 'Verified')
-        const statusTitle = (m) => {
-            const s = m.status || 'verified'
-            if (s === 'verified') return 'Arena rating and AI Index are both measured values from the live boards.'
-            if (s === 'estimated') {
-                const n = m.ai_neighbours
-                return 'AI Index is not published for this model; the value is imputed from ' +
-                    (n ? n + ' Arena-nearby models' : 'comparable models') +
-                    '. Treat its total as provisional.'
-            }
-            const gone = (m.board_missing || [])
-            return 'No longer listed on ' +
-                (gone.length ? gone.join(' and ') + ' — ' : 'either board. ') +
-                'scores carried over from an earlier run.'
-        }
-        const aiImputedTitle = (m) => {
-            if (m.ai_index_last_seen) {
-                return 'Last value Artificial Analysis published for this model (' +
-                    m.ai_index_last_seen + '). It has since been dropped from the live ' +
-                    'index, so this is measured data, not an estimate — but verify before relying on it.'
-            }
-            let t = '~ estimated: averaged from ' + (m.ai_neighbours || 0) + ' models within ±20 Arena points'
-            if (m.ai_index_spread != null) {
-                t += ' (their scores spanned ' + Number(m.ai_index_spread).toFixed(1) + ' points'
-                t += Number(m.ai_index_spread) > 20 ? ' — wide, treat as rough)' : ')'
-            }
-            t += '. Artificial Analysis has not scored this model.'
-            return t
-        }
-
+        const statusLabel = s => s === 'verified' ? 'Verified' : 'Stale'
+        const statusTitle = m => m.status === 'verified' ? 'Both core scores measured' : 'Previous AA measurement'
+        const metrics = m => [
+            {name:'Agent', score:m.sArena, note:m.arena.toFixed(1), title:m.arena_config+' · '+m.arena_publish_date},
+            {name:'AI Index', score:m.sAI, note:m.ai_index.toFixed(1), title:'AA Intelligence Index'},
+            {name:'Coding', score:m.sCoding, note:m.sCoding == null ? '' : m.coding_index+' · '+m.coding.label.split(' with ')[0],
+             title:m.sCoding == null ? 'No current score' : m.coding.label+' · '+m.coding.checked, href:m.sCoding == null ? null : m.coding.source},
+            {name:'Tokens', score:m.sPrice, note:m.sPrice == null ? '' : '$'+fmtPrice(m.effective_price_usd)+'/M'},
+            {name:'Task', score:m.sTask, note:m.sTask == null ? '' : '$'+fmtPrice(m.aa_cost_per_task_usd)},
+            {name:'Multi', score:m.sMulti, note:'', title:(m.modalities || []).join(', ')}
+        ]
         return {
-            ranked, filtered, vendorUrls, sc, tier, tierStyle, fmtPrice,
-            statusLabel, statusTitle, aiImputedTitle,
+            ranked, filtered, vendorUrls, sc, tier, tierStyle, metrics, candidates,
+            statusLabel, statusTitle,
             err, ready, updatedAt, q, region, showStale, staleCount, theme, toggleTheme,
             tiers: [
                 { l: 'S+ · 75+', c: '#f5d76e' },
@@ -1609,37 +1368,24 @@ createApp({
                 { l: 'B · <36', c: '#64748b' },
             ],
             rules: [
-                {
-                    t: 'Arena',
-                    w: '30%',
-                    d: 'Hybrid of absolute linear normalization (1300–1520) at 65% and in-list percentile at 35%. Captures human blind-test preference; floor lowered so older models keep double-digit scores.'
-                },
-                {
-                    t: 'AI Index',
-                    w: '30%',
-                    d: 'Hybrid of absolute linear (0–60) at 65% and percentile at 35%. Artificial Analysis composite — weighted equally with Arena to counter pure popularity bias.'
-                },
-                {
-                    t: 'Price',
-                    w: '20%',
-                    d: 'Blended effective $/1M from input 25% + output 55% + cache_read 10% + cache_write 10% (missing components redistribute; -1 = missing). Log-compressed vs $1/M. Missing/free scores a neutral 20.'
-                },
-                {
-                    t: 'Multimodal',
-                    w: '20%',
-                    d: 'Derived from modality coverage, not hand-assigned: the number of non-text input modalities a model accepts (image, file, video, audio, per OpenRouter) maps to a tier — 0 → 50, 1 → 70, 2 → 85, 3 → 95, 4 → 100. Recomputed every run, so a model cannot carry a stale or inflated tag.'
-                },
+                {t:'Arena Agent', w:'30%', d:'Agent Capability overall index, scaled from 800 to 1500. Hover for the selected configuration.'},
+                {t:'AI Index', w:'30%', d:'Artificial Analysis Intelligence Index, scaled from 0 to 70.'},
+                {t:'Coding Agent', w:'10%', d:'AA Coding Agent Index, scaled from 0 to 70. Scores expire after 30 days without confirmation at refresh.'},
+                {t:'Tokens', w:'10%', d:'Effective USD per million tokens. Input 25%, output 55%, cache read and write 10% each. Available components share the weight.'},
+                {t:'Task cost', w:'5%', d:'USD per AA Intelligence Index task. Both cost metrics use an inverse logarithmic scale from $0.05 (100) to $50 (0).'},
+                {t:'Multimodal', w:'15%', d:'Support for zero through four additional input types (image, audio, file, video) earns 50, 70, 85, 95 or 100.'}
             ],
             sources: [
+                { n:'AA Coding Agent Index', u:'https://artificialanalysis.ai/agents/coding-agents', d:'Published configuration scores for selected coding tools.' },
                 {
                     n: 'data/models.json',
                     u: 'https://github.com/handsomezhuzhu/LLMrank/blob/main/data/models.json',
-                    d: 'Canonical source of truth: Arena, AI Index, multimodal tags, context, and four-part pricing. All scores are derived — never hand-edited totals.'
+                    d: 'Canonical source of truth: Agent scores, AI Index, modality coverage and costs. All scores are derived — never hand-edited totals.'
                 },
                 {
                     n: 'Arena AI',
-                    u: 'https://arena.ai/leaderboard',
-                    d: 'Crowd-sourced Bradley–Terry ratings from human blind tests across 200+ models, continuously updated.'
+                    u: 'https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/viewer/agent_capability/latest',
+                    d: 'Agent Capability overall. Each row uses the mapped model configuration.'
                 },
                 {
                     n: 'Artificial Analysis',
@@ -1658,3 +1404,4 @@ createApp({
 </script>
 </body>
 </html>
+

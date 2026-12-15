@@ -11,7 +11,7 @@ Usage:
     python check_model.py --new              # every dual-board model we don't track
 
 Sources, in order of authority:
-    Arena  = lmarena-ai/leaderboard-dataset on Hugging Face (text/overall)
+    Arena  = lmarena-ai/leaderboard-dataset on Hugging Face (agent_capability/overall)
     AA     = artificialanalysis.ai/leaderboards/models (rendered RSC payload)
     Price  = OpenRouter /api/v1/models + AA fallback
 
@@ -197,3 +197,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

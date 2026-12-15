@@ -72,7 +72,7 @@ def _normalize_name(name: str) -> str:
 
 
 def collect_arena() -> dict[str, dict]:
-    """model-key -> {name, rating} for the current Arena overall board."""
+    """model-key -> {name, rating} for the current Arena Agent Capability overall board."""
     rows = u.fetch_arena_leaderboard()
     if not rows:
         raise RuntimeError(
@@ -87,7 +87,8 @@ def collect_arena() -> dict[str, dict]:
         prev = out.get(key)
         if prev is None or float(r["rating"]) > float(prev["rating"]):
             out[key] = {"name": name, "rating": float(r["rating"]),
-                        "organization": r.get("organization", "")}
+                        "organization": r.get("organization", ""),
+                        "publish_date": r.get("publish_date")}
     return out
 
 
@@ -175,7 +176,10 @@ def find_candidates(models: list[dict]) -> list[dict]:
                 continue
         found.append({
             "suggested_name": a_row["name"],
-            "arena": round(a_row["rating"], 4),
+            "arena": a_row["rating"],
+            "arena_source": "agent_capability",
+            "arena_config": a_row["name"],
+            "arena_publish_date": a_row["publish_date"],
             "ai_index": round(aa_row["ai_index"], 4),
             "arena_org": a_row.get("organization", ""),
             "aa_slug": aa_row["best_slug"],
@@ -280,3 +284,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

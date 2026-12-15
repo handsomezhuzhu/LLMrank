@@ -8,13 +8,13 @@ Multi-dimensional weighted evaluation of large language models.
 
 **Single source of truth: [`data/models.json`](data/models.json)**
 
-Scores are **not** hand-maintained. Python (`update_rankings.py`) and the site (`index.html`) both compute Formula v5 from this file.
+Scores are **not** hand-maintained. Python computes Formula v6 during each save. The site reads the generated `scores` map from the same snapshot.
 
 ### Schema (per model)
 
 | Field | Meaning |
 |-------|---------|
-| `arena` | Arena AI rating |
+| `arena` | Arena Agent Capability overall index_score |
 | `ai_index` | Artificial Analysis Intelligence Index |
 | `multi` | Multimodal tier, derived from modality coverage (50/70/85/95/100) |
 | `eco` | Eco score (display only; not in v4 total) |
@@ -35,20 +35,24 @@ both boards list it (`EXCLUDED_PATTERNS` in `new_models.py`).
 
 `corrected_models.json` is a **derived legacy export** (includes computed `s*` / `total`). Prefer editing `data/models.json` only.
 
-## Formula v5 (November 2026)
+## Formula v6 (December 2026)
 
-Capability-first. Weights sum to **100%**.
+| Dimension | Weight | Scale |
+|---|---:|---|
+| Arena Agent Capability | 30% | 800–1500 |
+| AA Intelligence Index | 30% | 0–70 |
+| AA Coding Agent Index | 10% | 0–70 |
+| Token price | 10% | USD per million |
+| AA Intelligence Index task cost | 5% | USD per task |
+| Multimodal | 15% | 0–4 extra modalities earn 50, 70, 85, 95, 100 |
 
-| Dimension | Weight | Method |
-|-----------|--------|--------|
-| **Arena** | 30% | Hybrid: linear abs (1300–1520) 65% + in-list percentile 35% |
-| **AI Index** | 30% | Hybrid: linear abs (0–60) 65% + percentile 35% |
-| **Price** | 20% | Effective $/1M from 4-part price → log vs $1/M ref; missing/free = 20 |
-| **Multimodal** | 20% | Tier from non-text input modalities: 0→50, 1→70, 2→85, 3→95, 4→100 |
+The first three dimensions blend 65% clipped linear score with 35% percentile among ranked models with a measurement. Ties use average ranks, singleton samples use 50. Both cost scores fall linearly in log space from 100 at $0.05 to 0 at $50 and clamp outside that interval. Zero cost earns 100. Missing optional dimensions drop from the denominator. Round the final weighted mean to one decimal before assigning competition ranks.
 
-v5 removed the context dimension entirely — it is not scored and `ctx` is no longer
-stored — and moved that 10% into price and multimodal (15% → 20% each); the subheader,
-the comparison view and `total_score()` all use the same weights.
+Each ranked model needs a current Arena Agent measurement and a measured AA Intelligence Index. A previous AA value is labeled stale. Records with only Text Arena data remain candidates. Historical `arena_text_legacy` is never scored. Set `arena_source` to `agent_capability` only for verified Agent data. Run `python3 new_models.py --json` to review new matches.
+
+The [AA coding leaderboard](https://artificialanalysis.ai/agents/coding-agents) measures a specific tool and model configuration. Each tracked `coding` record includes the exact label, public summary URL, score and verification date. The updater checks that exact configuration. Add new configurations after review. Failed checks retain the observation for up to 30 days. No paid coding endpoint is required.
+
+For offline regeneration call `u.save_doc(doc)` and `u.export_legacy(u.recalculate_scores(doc["models"]))` with `import update_rankings as u`. Run `python3 -m unittest test_v6` and `node test_ui.cjs` before publishing.
 
 ### Effective price blend
 
@@ -83,7 +87,7 @@ case for a **real** change.
 python3 update_rankings.py
 ```
 
-1. **Arena**: Hugging Face `lmarena-ai/leaderboard-dataset` (text / overall). On failure or incomplete payload → **skip Arena field writes** (no partial overwrite).
+1. **Arena**: Hugging Face `lmarena-ai/leaderboard-dataset` (agent_capability / overall). On failure or incomplete payload → **skip Arena field writes** (no partial overwrite).
 2. **AI Index**: trusted remote only. Current default skips writes when no remote refresh is available (local cache is not force-applied).
 3. **OpenRouter prices**: only models with `auto_price=true` and a live `openrouter_id`. Manual / deprecated / missing-id rows are frozen.
 4. Recalculate scores from `data/models.json`, export legacy `corrected_models.json`, touch `last_check.txt`, commit/push when there are real diffs.
@@ -100,3 +104,4 @@ python3 -m http.server 8080 -d /root/LLMrank
 ## License
 
 MIT
+
