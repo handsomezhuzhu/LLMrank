@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T00:58:02Z",
+  "updated_at": "2026-12-15T01:08:54Z",
   "currency_default": "USD",
   "price_unit": "USD_per_1M_tokens",
   "missing_price_sentinel": -1,
@@ -42,7 +42,18 @@
       "arena": 1308.586972,
       "arena_source": "agent_capability",
       "arena_config": "Gemini 4 Carbon (High)",
-      "arena_publish_date": "2026-12-12"
+      "arena_publish_date": "2026-12-12",
+      "coding": {
+        "model": "Gemini 4 Carbon",
+        "tool": "Antigravity CLI",
+        "effort": "high",
+        "config": "antigravity-cli-gemini-4-carbon-high",
+        "label": "Antigravity CLI with Gemini 4 Carbon (High)",
+        "score": 55,
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=antigravity-cli-gemini-4-carbon-high#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
+        "checked": "2026-12-15"
+      }
     },
     {
       "id": "gemini-4-argon",
@@ -80,7 +91,18 @@
       "arena": 1227.269427,
       "arena_source": "agent_capability",
       "arena_config": "Gemini 4 Argon (High)",
-      "arena_publish_date": "2026-12-12"
+      "arena_publish_date": "2026-12-12",
+      "coding": {
+        "model": "Gemini 4 Argon",
+        "tool": "Antigravity CLI",
+        "effort": "high",
+        "config": "antigravity-cli-gemini-4-argon-high",
+        "label": "Antigravity CLI with Gemini 4 Argon (High)",
+        "score": 45,
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=antigravity-cli-gemini-4-argon-high#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
+        "checked": "2026-12-15"
+      }
     },
     {
       "id": "gemini-4-neon",
@@ -118,7 +140,18 @@
       "arena": 1318.379866,
       "arena_source": "agent_capability",
       "arena_config": "Gemini 4 Neon (xHigh)",
-      "arena_publish_date": "2026-12-12"
+      "arena_publish_date": "2026-12-12",
+      "coding": {
+        "model": "Gemini 4 Neon",
+        "tool": "Antigravity CLI",
+        "effort": "xhigh",
+        "config": "antigravity-cli-gemini-4-neon-xhigh",
+        "label": "Antigravity CLI with Gemini 4 Neon (Xhigh)",
+        "score": 59,
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=antigravity-cli-gemini-4-neon-xhigh#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
+        "checked": "2026-12-15"
+      }
     },
     {
       "id": "claude-opus-5-5",
@@ -154,7 +187,18 @@
       "arena": 1361.193427,
       "arena_source": "agent_capability",
       "arena_config": "Claude Opus 5.5 (Max)",
-      "arena_publish_date": "2026-12-12"
+      "arena_publish_date": "2026-12-12",
+      "coding": {
+        "model": "Claude Opus 5.5",
+        "tool": "Claude Code",
+        "effort": "max",
+        "config": "claude-code-claude-opus-5-5-max-default-fallback",
+        "label": "Claude Code with Claude Opus 5.5 (Max, Default Fallback)",
+        "score": 58,
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=claude-code-claude-opus-5-5-max-default-fallback#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
+        "checked": "2026-12-15"
+      }
     },
     {
       "name": "Claude Fable 5.1",
@@ -194,7 +238,18 @@
       "arena": 1278.481926,
       "arena_source": "agent_capability",
       "arena_config": "Claude Fable 5.1 (Max)",
-      "arena_publish_date": "2026-12-12"
+      "arena_publish_date": "2026-12-12",
+      "coding": {
+        "model": "Claude Fable 5.1",
+        "tool": "Claude Code",
+        "effort": "max",
+        "config": "claude-code-claude-fable-5-1-max-default-fallback",
+        "label": "Claude Code with Claude Fable 5.1 (Max, Default Fallback)",
+        "score": 52,
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=claude-code-claude-fable-5-1-max-default-fallback#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
+        "checked": "2026-12-15"
+      }
     },
     {
       "id": "muse-wonder",
@@ -232,7 +287,18 @@
       "arena": 1117.178597,
       "arena_source": "agent_capability",
       "arena_config": "Muse Wonder (Max)",
-      "arena_publish_date": "2026-12-12"
+      "arena_publish_date": "2026-12-12",
+      "coding": {
+        "model": "Muse Wonder",
+        "tool": "Muse Code",
+        "effort": "max",
+        "config": "muse-code-muse-wonder-max",
+        "label": "Muse Code with Muse Wonder (Max)",
+        "score": 44,
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=muse-code-muse-wonder-max#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
+        "checked": "2026-12-15"
+      }
     },
     {
       "id": "gemini-4-hydrogen",
@@ -270,7 +336,18 @@
       "arena": 1266.030368,
       "arena_source": "agent_capability",
       "arena_config": "Gemini 4 Hydrogen (xHigh)",
-      "arena_publish_date": "2026-12-12"
+      "arena_publish_date": "2026-12-12",
+      "coding": {
+        "model": "Gemini 4 Hydrogen",
+        "tool": "Antigravity CLI",
+        "effort": "xhigh",
+        "config": "antigravity-cli-gemini-4-hydrogen-xhigh",
+        "label": "Antigravity CLI with Gemini 4 Hydrogen (Xhigh)",
+        "score": 52,
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=antigravity-cli-gemini-4-hydrogen-xhigh#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
+        "checked": "2026-12-15"
+      }
     },
     {
       "name": "Gemini 3.8 Flash",
@@ -423,7 +500,18 @@
       "arena": 1091.368389,
       "arena_source": "agent_capability",
       "arena_config": "Qwen3.8-Max",
-      "arena_publish_date": "2026-12-12"
+      "arena_publish_date": "2026-12-12",
+      "coding": {
+        "model": "Qwen3.8 Max",
+        "tool": "Claude Code",
+        "effort": "",
+        "config": "claude-code-qwen3-8-max",
+        "label": "Claude Code with Qwen3.8 Max",
+        "score": 33,
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=claude-code-qwen3-8-max#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
+        "checked": "2026-12-15"
+      }
     },
     {
       "id": "gemini-3-1-pro",
@@ -501,9 +589,14 @@
       "arena_config": "Claude Fable 5.2 (Max)",
       "arena_publish_date": "2026-12-12",
       "coding": {
+        "model": "Claude Fable 5.2",
+        "tool": "Claude Code",
+        "effort": "xhigh",
+        "config": "claude-code-claude-fable-5-2-xhigh-default-fallback",
         "label": "Claude Code with Claude Fable 5.2 (Xhigh, Default Fallback)",
         "score": 58,
-        "source": "https://artificialanalysis.ai/agents/coding-agents/claude-code",
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=claude-code-claude-fable-5-2-xhigh-default-fallback#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
         "checked": "2026-12-15"
       }
     },
@@ -581,9 +674,14 @@
       "arena_config": "GLM-5.3 (Max)",
       "arena_publish_date": "2026-12-12",
       "coding": {
+        "model": "GLM-5.3",
+        "tool": "OpenCode",
+        "effort": "max",
+        "config": "opencode-glm-5-3-max",
         "label": "OpenCode with GLM-5.3 (Max)",
         "score": 40,
-        "source": "https://artificialanalysis.ai/agents/coding-agents/opencode",
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=opencode-glm-5-3-max#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
         "checked": "2026-12-15"
       }
     },
@@ -623,9 +721,14 @@
       "arena_config": "GLM-5.3-Flash",
       "arena_publish_date": "2026-12-12",
       "coding": {
+        "model": "GLM-5.3-Flash",
+        "tool": "ZCode",
+        "effort": "max",
+        "config": "zcode-glm-5-3-flash-max",
         "label": "ZCode with GLM-5.3-Flash (Max)",
         "score": 37,
-        "source": "https://artificialanalysis.ai/agents/coding-agents/zcode",
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=zcode-glm-5-3-flash-max#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
         "checked": "2026-12-15"
       }
     },
@@ -663,7 +766,18 @@
       "arena": 1276.300062,
       "arena_source": "agent_capability",
       "arena_config": "Claude Sonnet 5.5 (Max)",
-      "arena_publish_date": "2026-12-12"
+      "arena_publish_date": "2026-12-12",
+      "coding": {
+        "model": "Claude Sonnet 5.5",
+        "tool": "Claude Code",
+        "effort": "max",
+        "config": "claude-code-claude-sonnet-5-5-max-default-fallback",
+        "label": "Claude Code with Claude Sonnet 5.5 (Max, Default Fallback)",
+        "score": 56,
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=claude-code-claude-sonnet-5-5-max-default-fallback#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
+        "checked": "2026-12-15"
+      }
     },
     {
       "id": "deepseek-v4-1-flash",
@@ -700,9 +814,14 @@
       "arena_config": "DeepSeek-V4.1-Flash-20261017 (Max)",
       "arena_publish_date": "2026-12-12",
       "coding": {
+        "model": "DeepSeek V4.1 Flash 1017",
+        "tool": "DeepSeek Harness",
+        "effort": "max",
+        "config": "deepseek-harness-deepseek-v4-1-flash-1017-max",
         "label": "DeepSeek Harness with DeepSeek V4.1 Flash 1017 (Max)",
         "score": 37,
-        "source": "https://artificialanalysis.ai/agents/coding-agents/deepseek-harness",
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=deepseek-harness-deepseek-v4-1-flash-1017-max#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
         "checked": "2026-12-15"
       }
     },
@@ -742,9 +861,14 @@
       "arena_config": "Kimi K3.1 Pro (Max)",
       "arena_publish_date": "2026-12-12",
       "coding": {
+        "model": "Kimi K3.1 Pro",
+        "tool": "Kimi Code CLI",
+        "effort": "",
+        "config": "kimi-code-cli-kimi-k3-1-pro",
         "label": "Kimi Code CLI with Kimi K3.1 Pro",
         "score": 49,
-        "source": "https://artificialanalysis.ai/agents/coding-agents/kimi-code-cli",
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=kimi-code-cli-kimi-k3-1-pro#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
         "checked": "2026-12-15"
       }
     },
@@ -972,7 +1096,18 @@
       "arena": 1236.062767,
       "arena_source": "agent_capability",
       "arena_config": "GPT-6.1 Sol (Max)",
-      "arena_publish_date": "2026-12-12"
+      "arena_publish_date": "2026-12-12",
+      "coding": {
+        "model": "GPT-6.1 Sol",
+        "tool": "Codex",
+        "effort": "max",
+        "config": "codex-gpt-6-1-sol-max",
+        "label": "Codex with GPT-6.1 Sol (Max)",
+        "score": 52,
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=codex-gpt-6-1-sol-max#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
+        "checked": "2026-12-15"
+      }
     },
     {
       "id": "nvidia-nemotron-3-ultra-550b-a55b",
@@ -1119,7 +1254,18 @@
       "arena": 1041.732167,
       "arena_source": "agent_capability",
       "arena_config": "Step 5 Preview",
-      "arena_publish_date": "2026-12-12"
+      "arena_publish_date": "2026-12-12",
+      "coding": {
+        "model": "Step 5 Preview",
+        "tool": "Claude Code",
+        "effort": "",
+        "config": "claude-code-step-5-preview",
+        "label": "Claude Code with Step 5 Preview",
+        "score": 36,
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=claude-code-step-5-preview#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
+        "checked": "2026-12-15"
+      }
     },
     {
       "id": "gemma-4-31b",
@@ -1194,7 +1340,18 @@
       "arena": 1260.854165,
       "arena_source": "agent_capability",
       "arena_config": "GPT-6 Astra (Max)",
-      "arena_publish_date": "2026-12-12"
+      "arena_publish_date": "2026-12-12",
+      "coding": {
+        "model": "GPT-6 Astra",
+        "tool": "Codex",
+        "effort": "max",
+        "config": "codex-gpt-6-astra-max",
+        "label": "Codex with GPT-6 Astra (Max)",
+        "score": 53,
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=codex-gpt-6-astra-max#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
+        "checked": "2026-12-15"
+      }
     },
     {
       "id": "hy3",
@@ -1459,7 +1616,18 @@
       "arena": 1236.557558,
       "arena_source": "agent_capability",
       "arena_config": "GPT-6.1 Terra (Max)",
-      "arena_publish_date": "2026-12-12"
+      "arena_publish_date": "2026-12-12",
+      "coding": {
+        "model": "GPT-6.1 Terra",
+        "tool": "Codex",
+        "effort": "max",
+        "config": "codex-gpt-6-1-terra-max",
+        "label": "Codex with GPT-6.1 Terra (Max)",
+        "score": 49,
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=codex-gpt-6-1-terra-max#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
+        "checked": "2026-12-15"
+      }
     },
     {
       "id": "mistral-medium-3-5",
@@ -1728,9 +1896,14 @@
       "arena_config": "Mistral Large 4",
       "arena_publish_date": "2026-12-12",
       "coding": {
+        "model": "Mistral Large 4",
+        "tool": "Mistral Vibe",
+        "effort": "high",
+        "config": "mistral-vibe-mistral-large-4-high",
         "label": "Mistral Vibe with Mistral Large 4 (High)",
         "score": 41,
-        "source": "https://artificialanalysis.ai/agents/coding-agents/mistral-vibe",
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=mistral-vibe-mistral-large-4-high#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
         "checked": "2026-12-15"
       }
     },
@@ -1768,7 +1941,18 @@
       "arena": 1168.496739,
       "arena_source": "agent_capability",
       "arena_config": "GPT-6.2 Sol (Max)",
-      "arena_publish_date": "2026-12-12"
+      "arena_publish_date": "2026-12-12",
+      "coding": {
+        "model": "GPT-6.2 Sol",
+        "tool": "Codex",
+        "effort": "max",
+        "config": "codex-gpt-6-2-sol-max",
+        "label": "Codex with GPT-6.2 Sol (Max)",
+        "score": 49,
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=codex-gpt-6-2-sol-max#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
+        "checked": "2026-12-15"
+      }
     },
     {
       "id": "gpt-6-2-astra",
@@ -1806,7 +1990,18 @@
       "arena": 1231.344693,
       "arena_source": "agent_capability",
       "arena_config": "GPT-6.2 Astra (Max)",
-      "arena_publish_date": "2026-12-12"
+      "arena_publish_date": "2026-12-12",
+      "coding": {
+        "model": "GPT-6.2 Astra",
+        "tool": "Codex",
+        "effort": "max",
+        "config": "codex-gpt-6-2-astra-max",
+        "label": "Codex with GPT-6.2 Astra (Max)",
+        "score": 53,
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=codex-gpt-6-2-astra-max#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
+        "checked": "2026-12-15"
+      }
     },
     {
       "id": "o3",
@@ -1953,9 +2148,14 @@
       "arena_config": "Grok 4.7 (xHigh)",
       "arena_publish_date": "2026-12-12",
       "coding": {
+        "model": "Grok 4.7",
+        "tool": "Grok Build",
+        "effort": "xhigh",
+        "config": "grok-build-grok-4-7-xhigh",
         "label": "Grok Build with Grok 4.7 (Xhigh)",
         "score": 42,
-        "source": "https://artificialanalysis.ai/agents/coding-agents/grok-build",
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=grok-build-grok-4-7-xhigh#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
         "checked": "2026-12-15"
       }
     },
@@ -1993,7 +2193,18 @@
       "arena": 1097.464144,
       "arena_source": "agent_capability",
       "arena_config": "Claude Haiku 5.5 (High)",
-      "arena_publish_date": "2026-12-12"
+      "arena_publish_date": "2026-12-12",
+      "coding": {
+        "model": "Claude Haiku 5.5",
+        "tool": "Claude Code",
+        "effort": "max",
+        "config": "claude-code-claude-haiku-5-5-max",
+        "label": "Claude Code with Claude Haiku 5.5 (Max)",
+        "score": 30,
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=claude-code-claude-haiku-5-5-max#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
+        "checked": "2026-12-15"
+      }
     },
     {
       "id": "gpt-6-luna",
@@ -2029,7 +2240,18 @@
       "arena": 1095.919573,
       "arena_source": "agent_capability",
       "arena_config": "GPT-6 Luna (Max)",
-      "arena_publish_date": "2026-12-12"
+      "arena_publish_date": "2026-12-12",
+      "coding": {
+        "model": "GPT-6 Luna",
+        "tool": "Codex",
+        "effort": "max",
+        "config": "codex-gpt-6-luna-max",
+        "label": "Codex with GPT-6 Luna (Max)",
+        "score": 26,
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=codex-gpt-6-luna-max#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
+        "checked": "2026-12-15"
+      }
     },
     {
       "id": "muse-glimmer",
@@ -2317,9 +2539,14 @@
       "arena_config": "GPT-6.3 Astra (Max)",
       "arena_publish_date": "2026-12-12",
       "coding": {
+        "model": "GPT-6.3 Astra",
+        "tool": "Codex",
+        "effort": "max",
+        "config": "codex-gpt-6-3-astra-max",
         "label": "Codex with GPT-6.3 Astra (Max)",
         "score": 55,
-        "source": "https://artificialanalysis.ai/agents/coding-agents/codex",
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=codex-gpt-6-3-astra-max#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
         "checked": "2026-12-15"
       },
       "status": "verified"
@@ -2354,9 +2581,14 @@
       "arena_config": "Muse Wonder Full (Max)",
       "arena_publish_date": "2026-12-12",
       "coding": {
+        "model": "Muse Wonder Full",
+        "tool": "Muse Code",
+        "effort": "max",
+        "config": "muse-code-muse-wonder-full-max",
         "label": "Muse Code with Muse Wonder Full (Max)",
         "score": 54,
-        "source": "https://artificialanalysis.ai/agents/coding-agents/muse-code",
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=muse-code-muse-wonder-full-max#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
         "checked": "2026-12-15"
       },
       "status": "verified"
@@ -2481,7 +2713,18 @@
       "arena_source": "agent_capability",
       "arena_config": "Muse Ember 1.1 (Max)",
       "arena_publish_date": "2026-12-12",
-      "status": "verified"
+      "status": "verified",
+      "coding": {
+        "model": "Muse Ember 1.1",
+        "tool": "Muse Code",
+        "effort": "max",
+        "config": "muse-code-muse-ember-1-1-max",
+        "label": "Muse Code with Muse Ember 1.1 (Max)",
+        "score": 46,
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=muse-code-muse-ember-1-1-max#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
+        "checked": "2026-12-15"
+      }
     },
     {
       "id": "amazon-ergo",
@@ -2661,7 +2904,18 @@
       "arena_source": "agent_capability",
       "arena_config": "Beam 1.0 501B A23B",
       "arena_publish_date": "2026-12-12",
-      "status": "verified"
+      "status": "verified",
+      "coding": {
+        "model": "Beam 1.0",
+        "tool": "Mirror",
+        "effort": "",
+        "config": "mirror-beam-1-0",
+        "label": "Mirror with Beam 1.0",
+        "score": 15,
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=mirror-beam-1-0#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
+        "checked": "2026-12-15"
+      }
     }
   ],
   "formula": "v6",
@@ -2669,71 +2923,71 @@
     "claude-fable-5-2": {
       "sArena": 93.6,
       "sAI": 95.0,
-      "sCoding": 88.9,
+      "sCoding": 86.9,
       "sPrice": 10.0,
       "sTask": 9.2,
       "sMulti": 85,
-      "total": 79.7,
+      "total": 79.5,
       "_rank": 0,
       "effective_price_usd": 25.02,
       "coding_index": 58
     },
+    "gemini-4-neon": {
+      "sArena": 81.2,
+      "sAI": 90.1,
+      "sCoding": 89.8,
+      "sPrice": 24.8,
+      "sTask": 29.7,
+      "sMulti": 100,
+      "total": 79.3,
+      "_rank": 1,
+      "effective_price_usd": 9.023333,
+      "coding_index": 59
+    },
     "gpt-6-3-astra": {
       "sArena": 88.7,
       "sAI": 93.8,
-      "sCoding": 81.7,
+      "sCoding": 80.2,
       "sPrice": 7.4,
       "sTask": 30.4,
       "sMulti": 95,
-      "total": 79.4,
+      "total": 79.3,
       "_rank": 1,
       "effective_price_usd": 30.0,
       "coding_index": 55
     },
-    "gemini-4-neon": {
-      "sArena": 81.2,
-      "sAI": 90.1,
-      "sCoding": null,
-      "sPrice": 24.8,
-      "sTask": 29.7,
-      "sMulti": 100,
-      "total": 78.2,
-      "_rank": 2,
-      "effective_price_usd": 9.023333,
-      "coding_index": null
-    },
     "gemini-4-carbon": {
       "sArena": 79.7,
       "sAI": 88.2,
-      "sCoding": null,
+      "sCoding": 80.2,
       "sPrice": 20.2,
       "sTask": 27.0,
       "sMulti": 100,
-      "total": 76.4,
+      "total": 76.7,
       "_rank": 3,
       "effective_price_usd": 12.42,
-      "coding_index": null
+      "coding_index": 55
     },
     "claude-opus-5-5": {
       "sArena": 85.8,
       "sAI": 86.7,
-      "sCoding": null,
+      "sCoding": 86.9,
       "sPrice": 20.0,
       "sTask": 23.2,
       "sMulti": 85,
-      "total": 75.2,
+      "total": 76.4,
       "_rank": 4,
       "effective_price_usd": 12.52,
-      "coding_index": null
+      "coding_index": 58
     },
     "muse-wonder-full": {
       "sArena": 63.6,
       "sAI": 73.2,
-      "sCoding": 76.4,
+      "sCoding": 77.4,
       "sPrice": null,
       "sTask": null,
       "sMulti": 95,
-      "total": 74.0,
+      "total": 74.1,
       "_rank": 5,
       "effective_price_usd": null,
       "coding_index": 54
@@ -2741,110 +2995,110 @@
     "gemini-4-hydrogen": {
       "sArena": 73.8,
       "sAI": 78.7,
-      "sCoding": null,
+      "sCoding": 70.3,
       "sPrice": 34.8,
       "sTask": 40.0,
       "sMulti": 100,
-      "total": 73.6,
+      "total": 73.3,
       "_rank": 6,
       "effective_price_usd": 4.515833,
-      "coding_index": null
+      "coding_index": 52
     },
     "claude-sonnet-5.5": {
       "sArena": 75.4,
       "sAI": 79.9,
-      "sCoding": null,
+      "sCoding": 83.1,
       "sPrice": 30.1,
       "sTask": 23.3,
       "sMulti": 85,
-      "total": 70.6,
+      "total": 71.8,
       "_rank": 7,
       "effective_price_usd": 6.26,
-      "coding_index": null
+      "coding_index": 56
     },
     "gpt-6-2-astra": {
       "sArena": 68.1,
       "sAI": 91.4,
-      "sCoding": null,
+      "sCoding": 74.5,
       "sPrice": 10.0,
       "sTask": 36.6,
       "sMulti": 85,
-      "total": 70.5,
+      "total": 70.9,
       "_rank": 8,
       "effective_price_usd": 25.04,
-      "coding_index": null
-    },
-    "gpt-6-1-terra": {
-      "sArena": 69.8,
-      "sAI": 75.6,
-      "sCoding": null,
-      "sPrice": 40.1,
-      "sTask": 57.2,
-      "sMulti": 85,
-      "total": 70.3,
-      "_rank": 9,
-      "effective_price_usd": 3.13,
-      "coding_index": null
+      "coding_index": 53
     },
     "gpt-6.1-sol": {
       "sArena": 69.1,
       "sAI": 80.6,
-      "sCoding": null,
+      "sCoding": 70.3,
       "sPrice": 30.1,
       "sTask": 51.2,
       "sMulti": 85,
       "total": 70.3,
       "_rank": 9,
       "effective_price_usd": 6.26,
-      "coding_index": null
+      "coding_index": 52
     },
-    "gpt-6-2-sol": {
-      "sArena": 59.0,
-      "sAI": 84.4,
-      "sCoding": null,
-      "sPrice": 30.1,
-      "sTask": 56.5,
+    "gpt-6-1-terra": {
+      "sArena": 69.8,
+      "sAI": 75.6,
+      "sCoding": 63.6,
+      "sPrice": 40.1,
+      "sTask": 57.2,
       "sMulti": 85,
-      "total": 68.5,
-      "_rank": 11,
-      "effective_price_usd": 6.26,
-      "coding_index": null
+      "total": 69.6,
+      "_rank": 10,
+      "effective_price_usd": 3.13,
+      "coding_index": 49
     },
     "gpt-6-astra": {
       "sArena": 72.7,
       "sAI": 83.4,
-      "sCoding": null,
+      "sCoding": 74.5,
       "sPrice": 6.8,
       "sTask": 28.3,
       "sMulti": 85,
-      "total": 68.5,
+      "total": 69.1,
       "_rank": 11,
       "effective_price_usd": 31.35,
-      "coding_index": null
+      "coding_index": 53
+    },
+    "gpt-6-2-sol": {
+      "sArena": 59.0,
+      "sAI": 84.4,
+      "sCoding": 63.6,
+      "sPrice": 30.1,
+      "sTask": 56.5,
+      "sMulti": 85,
+      "total": 68.0,
+      "_rank": 12,
+      "effective_price_usd": 6.26,
+      "coding_index": 49
     },
     "gemini-4-argon": {
       "sArena": 67.0,
       "sAI": 74.2,
-      "sCoding": null,
+      "sCoding": 56.0,
       "sPrice": 20.6,
       "sTask": 28.3,
       "sMulti": 100,
-      "total": 67.6,
+      "total": 66.4,
       "_rank": 13,
       "effective_price_usd": 12.0575,
-      "coding_index": null
+      "coding_index": 45
     },
     "claude-fable-5-1": {
       "sArena": 76.2,
       "sAI": 71.1,
-      "sCoding": null,
+      "sCoding": 70.3,
       "sPrice": 6.8,
       "sTask": 19.5,
       "sMulti": 85,
-      "total": 65.1,
+      "total": 65.7,
       "_rank": 14,
       "effective_price_usd": 31.275,
-      "coding_index": null
+      "coding_index": 52
     },
     "minimax-m4": {
       "sArena": 62.0,
@@ -2861,23 +3115,23 @@
     "muse-ember-1-1": {
       "sArena": 50.6,
       "sAI": 59.7,
-      "sCoding": null,
+      "sCoding": 58.3,
       "sPrice": 76.0,
       "sTask": 93.7,
       "sMulti": 70,
-      "total": 62.1,
+      "total": 61.7,
       "_rank": 16,
       "effective_price_usd": 0.2625,
-      "coding_index": null
+      "coding_index": 46
     },
     "kimi-k3-1-pro": {
       "sArena": 55.9,
       "sAI": 67.4,
-      "sCoding": 67.4,
+      "sCoding": 63.6,
       "sPrice": 33.2,
       "sTask": 37.8,
       "sMulti": 85,
-      "total": 61.7,
+      "total": 61.3,
       "_rank": 17,
       "effective_price_usd": 5.040278,
       "coding_index": 49
@@ -2909,26 +3163,14 @@
     "muse-wonder": {
       "sArena": 49.8,
       "sAI": 64.0,
-      "sCoding": null,
+      "sCoding": 53.8,
       "sPrice": 19.1,
       "sTask": 28.6,
       "sMulti": 100,
-      "total": 58.3,
+      "total": 57.9,
       "_rank": 20,
       "effective_price_usd": 13.355556,
-      "coding_index": null
-    },
-    "claude-haiku-5-5": {
-      "sArena": 44.2,
-      "sAI": 54.3,
-      "sCoding": null,
-      "sPrice": 73.4,
-      "sTask": 47.6,
-      "sMulti": 85,
-      "total": 57.8,
-      "_rank": 21,
-      "effective_price_usd": 0.3135,
-      "coding_index": null
+      "coding_index": 44
     },
     "glm-5-4": {
       "sArena": 48.2,
@@ -2938,7 +3180,7 @@
       "sTask": 33.1,
       "sMulti": 85,
       "total": 56.8,
-      "_rank": 22,
+      "_rank": 21,
       "effective_price_usd": 3.4625,
       "coding_index": null
     },
@@ -2950,7 +3192,7 @@
       "sTask": 76.1,
       "sMulti": 95,
       "total": 56.6,
-      "_rank": 23,
+      "_rank": 22,
       "effective_price_usd": 0.6529,
       "coding_index": null
     },
@@ -2962,7 +3204,7 @@
       "sTask": 56.2,
       "sMulti": 70,
       "total": 56.3,
-      "_rank": 24,
+      "_rank": 23,
       "effective_price_usd": 1.978125,
       "coding_index": null
     },
@@ -2974,21 +3216,21 @@
       "sTask": 40.6,
       "sMulti": 100,
       "total": 56.1,
-      "_rank": 25,
+      "_rank": 24,
       "effective_price_usd": 2.487417,
       "coding_index": null
     },
-    "grok-4-7": {
-      "sArena": 51.5,
-      "sAI": 52.7,
-      "sCoding": 56.5,
-      "sPrice": 35.6,
-      "sTask": 20.1,
+    "claude-haiku-5-5": {
+      "sArena": 44.2,
+      "sAI": 54.3,
+      "sCoding": 30.4,
+      "sPrice": 73.4,
+      "sTask": 47.6,
       "sMulti": 85,
-      "total": 54.2,
-      "_rank": 26,
-      "effective_price_usd": 4.277778,
-      "coding_index": 42
+      "total": 55.0,
+      "_rank": 25,
+      "effective_price_usd": 0.3135,
+      "coding_index": 30
     },
     "mimo-v2-6-flash": {
       "sArena": 39.4,
@@ -3002,27 +3244,27 @@
       "effective_price_usd": 0.210311,
       "coding_index": null
     },
-    "gpt-6-luna": {
-      "sArena": 42.8,
-      "sAI": 37.4,
-      "sCoding": null,
-      "sPrice": 73.4,
-      "sTask": 79.9,
+    "grok-4-7": {
+      "sArena": 51.5,
+      "sAI": 52.7,
+      "sCoding": 50.7,
+      "sPrice": 35.6,
+      "sTask": 20.1,
       "sMulti": 85,
-      "total": 53.5,
-      "_rank": 28,
-      "effective_price_usd": 0.3135,
-      "coding_index": null
+      "total": 53.6,
+      "_rank": 27,
+      "effective_price_usd": 4.277778,
+      "coding_index": 42
     },
     "deepseek-v4-1-flash": {
       "sArena": 43.5,
       "sAI": 48.1,
-      "sCoding": 36.5,
+      "sCoding": 41.5,
       "sPrice": 73.6,
       "sTask": 64.0,
       "sMulti": 70,
-      "total": 52.2,
-      "_rank": 29,
+      "total": 52.7,
+      "_rank": 28,
       "effective_price_usd": 0.309222,
       "coding_index": 37
     },
@@ -3034,21 +3276,21 @@
       "sTask": 54.2,
       "sMulti": 70,
       "total": 51.3,
-      "_rank": 30,
+      "_rank": 29,
       "effective_price_usd": 0.697778,
       "coding_index": null
     },
-    "qwen3-8-max": {
-      "sArena": 41.7,
-      "sAI": 49.7,
-      "sCoding": null,
-      "sPrice": 36.3,
-      "sTask": 23.3,
+    "gpt-6-luna": {
+      "sArena": 42.8,
+      "sAI": 37.4,
+      "sCoding": 25.4,
+      "sPrice": 73.4,
+      "sTask": 79.9,
       "sMulti": 85,
-      "total": 50.0,
-      "_rank": 31,
-      "effective_price_usd": 4.075,
-      "coding_index": null
+      "total": 50.7,
+      "_rank": 30,
+      "effective_price_usd": 0.3135,
+      "coding_index": 26
     },
     "qwen4-35b-a3b": {
       "sArena": 40.4,
@@ -3065,12 +3307,12 @@
     "glm-5-3-flash": {
       "sArena": 34.6,
       "sAI": 36.6,
-      "sCoding": 36.5,
+      "sCoding": 41.5,
       "sPrice": 82.3,
       "sTask": 64.5,
       "sMulti": 85,
-      "total": 49.2,
-      "_rank": 33,
+      "total": 49.7,
+      "_rank": 32,
       "effective_price_usd": 0.169444,
       "coding_index": 37
     },
@@ -3082,9 +3324,21 @@
       "sTask": 64.8,
       "sMulti": 85,
       "total": 48.7,
-      "_rank": 34,
+      "_rank": 33,
       "effective_price_usd": 0.37,
       "coding_index": null
+    },
+    "qwen3-8-max": {
+      "sArena": 41.7,
+      "sAI": 49.7,
+      "sCoding": 34.5,
+      "sPrice": 36.3,
+      "sTask": 23.3,
+      "sMulti": 85,
+      "total": 48.4,
+      "_rank": 34,
+      "effective_price_usd": 4.075,
+      "coding_index": 33
     },
     "gpt-5-6-terra": {
       "sArena": 36.9,
@@ -3113,11 +3367,11 @@
     "glm-5-3": {
       "sArena": 44.8,
       "sAI": 46.0,
-      "sCoding": 45.9,
+      "sCoding": 46.2,
       "sPrice": 58.4,
       "sTask": 33.3,
       "sMulti": 50,
-      "total": 46.8,
+      "total": 46.9,
       "_rank": 37,
       "effective_price_usd": 0.882572,
       "coding_index": 40
@@ -3149,14 +3403,14 @@
     "step-5-preview": {
       "sArena": 32.0,
       "sAI": 39.2,
-      "sCoding": null,
+      "sCoding": 38.6,
       "sPrice": 47.0,
       "sTask": 36.8,
       "sMulti": 85,
-      "total": 45.2,
+      "total": 44.5,
       "_rank": 40,
       "effective_price_usd": 1.938889,
-      "coding_index": null
+      "coding_index": 36
     },
     "inkling-2-mini": {
       "sArena": 28.2,
@@ -3182,18 +3436,6 @@
       "effective_price_usd": 9.790222,
       "coding_index": null
     },
-    "mistral-large-4": {
-      "sArena": 26.3,
-      "sAI": 33.8,
-      "sCoding": 51.2,
-      "sPrice": 50.9,
-      "sTask": 46.2,
-      "sMulti": 70,
-      "total": 41.0,
-      "_rank": 43,
-      "effective_price_usd": 1.485556,
-      "coding_index": 41
-    },
     "qwen3-7-plus": {
       "sArena": 21.4,
       "sAI": 31.6,
@@ -3202,7 +3444,7 @@
       "sTask": 78.7,
       "sMulti": 70,
       "total": 40.9,
-      "_rank": 44,
+      "_rank": 43,
       "effective_price_usd": 0.57164,
       "coding_index": null
     },
@@ -3214,9 +3456,21 @@
       "sTask": 38.4,
       "sMulti": 85,
       "total": 40.9,
-      "_rank": 44,
+      "_rank": 43,
       "effective_price_usd": 0.838111,
       "coding_index": null
+    },
+    "mistral-large-4": {
+      "sArena": 26.3,
+      "sAI": 33.8,
+      "sCoding": 48.4,
+      "sPrice": 50.9,
+      "sTask": 46.2,
+      "sMulti": 70,
+      "total": 40.8,
+      "_rank": 45,
+      "effective_price_usd": 1.485556,
+      "coding_index": 41
     },
     "hy3": {
       "sArena": 24.3,
@@ -3266,18 +3520,6 @@
       "effective_price_usd": 0.331111,
       "coding_index": null
     },
-    "reflection-beam": {
-      "sArena": 22.7,
-      "sAI": 21.2,
-      "sCoding": null,
-      "sPrice": 57.4,
-      "sTask": 75.1,
-      "sMulti": 50,
-      "total": 33.5,
-      "_rank": 50,
-      "effective_price_usd": 0.95,
-      "coding_index": null
-    },
     "inkling-small": {
       "sArena": 7.3,
       "sAI": 13.9,
@@ -3286,9 +3528,21 @@
       "sTask": 79.9,
       "sMulti": 85,
       "total": 32.2,
-      "_rank": 51,
+      "_rank": 50,
       "effective_price_usd": 0.869444,
       "coding_index": null
+    },
+    "reflection-beam": {
+      "sArena": 22.7,
+      "sAI": 21.2,
+      "sCoding": 13.9,
+      "sPrice": 57.4,
+      "sTask": 75.1,
+      "sMulti": 50,
+      "total": 31.5,
+      "_rank": 51,
+      "effective_price_usd": 0.95,
+      "coding_index": 15
     },
     "inkling": {
       "sArena": 6.3,
