@@ -251,7 +251,7 @@
             font-size: 13px;
             pointer-events: none;
         }
-        /* Stale-row visibility toggle */
+        /* Coverage filters */
         .toggle {
             display: inline-flex;
             align-items: center;
@@ -492,25 +492,16 @@
             border-color: rgba(16, 185, 129, 0.35);
             background: rgba(16, 185, 129, 0.10);
         }
-        .status-badge.estimated {
+        .status-badge.prior_aa {
             color: var(--warn);
-            border-color: rgba(234, 179, 8, 0.40);
+            border-color: rgba(234, 179, 8, 0.4);
             background: rgba(234, 179, 8, 0.12);
         }
-        .status-badge.stale {
-            color: var(--text-faint);
-            border-color: var(--border-strong);
-            border-style: dashed;
-            background: rgba(255, 255, 255, 0.03);
-        }
-        /* Estimated rows read as provisional; stale rows read as archived. */
-        tr.row-estimated { background: rgba(234, 179, 8, 0.035); }
-        tr.row-estimated .total-num { color: var(--warn); }
-        tr.row-stale { opacity: 0.5; }
-        tr.row-stale .total-num { text-decoration: line-through; }
-        .m-card.row-estimated { background: rgba(234, 179, 8, 0.045); }
-        .m-card.row-stale { opacity: 0.5; }
-        .imputed-note { font-size: 10px; color: var(--warn); opacity: 0.85; margin-left: 4px; }
+        .effort-note, .pending { margin: 12px 0; color: var(--text-secondary); font-size: 13px; line-height: 1.6; }
+        .samples { font-size: 11px; color: var(--text-secondary); max-width: 130px; overflow-wrap: anywhere; }
+        .samples summary { cursor: pointer; }
+        .samples div { padding: 2px 0; }
+        .pending a, .explain li a { color: var(--accent); text-decoration: underline; }
         .vendor-pill:hover {
             border-color: var(--border-strong);            color: var(--text);
             text-decoration: none;
@@ -1030,6 +1021,7 @@
                 <span class="weight-chip">Task <b>5%</b></span>
                 <span class="weight-chip">Multimodal <b>15%</b></span>
             </div>
+            <p class="effort-note">Without Coding, Agent and AI Index each count for 35%. Open a mean to see the measured settings.</p>
         </header>
 
         <div class="controls">
@@ -1047,11 +1039,16 @@
                 <span class="toggle-track"><span class="toggle-knob"></span></span>
                 <span class="toggle-label">Coding only <b>{{ codingCount }}/{{ ranked.length }}</b></span>
             </label>
-            <label class="toggle" :class="{on: !showStale}"
-                   :title="showStale ? 'Hide rows whose scores are carried over' : 'Show rows whose scores are carried over'">
-                <input type="checkbox" v-model="showStale">
+            <label class="toggle" :class="{on: hidePrior}"
+                   title="Hide models using saved AA scores">
+                <input type="checkbox" v-model="hidePrior">
                 <span class="toggle-track"><span class="toggle-knob"></span></span>
-                <span class="toggle-label">Hide stale <b v-if="staleCount">{{ staleCount }}</b></span>
+                <span class="toggle-label">Hide prior AA <b v-if="priorCount">{{ priorCount }}</b></span>
+            </label>
+            <label class="toggle" :class="{on: currentPrice}" title="Hide models with historical prices">
+                <input type="checkbox" v-model="currentPrice">
+                <span class="toggle-track"><span class="toggle-knob"></span></span>
+                <span class="toggle-label">Live prices only</span>
             </label>
             <div class="meta-line" v-if="ready">
                 {{ filtered.length }} / {{ ranked.length }} models
@@ -1072,11 +1069,11 @@
                                 <th>Vendor</th>
                                 <th>
                                     <a href="https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/viewer/agent_capability/latest" target="_blank" rel="noopener">Agent</a>
-                                    <span class="w">30%</span>
+                                    <span class="w">30 / 35%</span>
                                 </th>
                                 <th>
                                     <a href="https://artificialanalysis.ai/leaderboards/models" target="_blank" rel="noopener">AI Index</a>
-                                    <span class="w">30%</span>
+                                    <span class="w">30 / 35%</span>
                                 </th>
                                 <th><a href="https://artificialanalysis.ai/agents/coding-agents">Coding</a><span class="w">10%</span></th>
                                 <th>Tokens<span class="w">10%</span></th>
@@ -1111,6 +1108,10 @@
                                         <span class="score" :class="sc(cell.score)">{{ cell.score ?? '—' }}</span>
                                         <a v-if="cell.href" class="price-eff" :href="cell.href">{{ cell.note }}</a>
                                         <span v-else class="price-eff">{{ cell.note }}</span>
+                                        <details v-if="cell.parts" class="samples">
+                                            <summary>Mean · {{ Object.keys(cell.parts).length }} settings</summary>
+                                            <div v-for="(v, label) in cell.parts" :key="label">{{ label }} · {{ cell.name === 'Task' ? '$' : '' }}{{ +v.toFixed(4) }}</div>
+                                        </details>
                                     </div>
                                 </td>
                                 <td class="th-total">
@@ -1164,6 +1165,10 @@
                                 <span class="v score" :class="sc(cell.score)">{{ cell.score ?? '—' }}</span>
                                 <a v-if="cell.href" class="sub" :href="cell.href">{{ cell.note }}</a>
                                 <span v-else class="sub">{{ cell.note }}</span>
+                                <details v-if="cell.parts" class="samples">
+                                    <summary>Mean · {{ Object.keys(cell.parts).length }} settings</summary>
+                                    <div v-for="(v, label) in cell.parts" :key="label">{{ label }} · {{ cell.name === 'Task' ? '$' : '' }}{{ +v.toFixed(4) }}</div>
+                                </details>
                             </div>
                         </div>
                     </article>
@@ -1172,6 +1177,9 @@
             </template>
         </div>
 
+        <p v-for="m in matchingCandidates" :key="m.id" class="pending">
+            <a :href="aaLink(m)">{{ m.name }}</a> · {{ candidateText(m) }}
+        </p>
         <section class="section" id="methodology">
             <div class="section-head">
                 <h2>Methodology</h2>
@@ -1200,14 +1208,15 @@
             </div>
 
             <div class="explain">
-                <h3>Two measured scores to qualify</h3>
-                <p>Each ranked model needs Arena Agent Capability and AA Intelligence Index measurements. Stale rows retain a previous AA measurement. The old Text Arena rating never enters the calculation.</p>
+                <h3>What qualifies</h3>
+                <p>Each ranked release needs a current Arena Agent measurement, a measured AA Intelligence Index and an OpenRouter price for input and output. Older models can retain a documented historical price. “Prior AA” means the latest check could not confirm a new AA measurement. Historical prices are marked separately.</p>
+                <p>We average measured reasoning settings within each source before normalization. Each release occupies one row. Preview and final versions stay separate. Task cost uses the settings with a reported cost, and each Coding score uses just one tool.</p>
                 <h3>Normalization and coverage</h3>
                 <p>Each capability score combines 65% fixed-scale performance and 35% percentile among ranked models with that measurement. Ties share the average percentile. A single observation receives the 50th percentile. Values outside the fixed scale are clipped.</p>
-                <p>Missing optional scores appear as a dash. We divide by the sum of available weights. Totals use unrounded components and share a rank when equal to one decimal. Filtering leaves the reference group unchanged.</p>
-                <p>AA Coding Agent Index v2.1 covers {{ codingCount }} of {{ ranked.length }} ranked models. We keep one configuration per model and exclude routers. For new matches we use the sole available configuration or match the Arena effort when several exist. Tool links open the individual AA results. Coding only filters the overall ranking and preserves its ranks.</p>
+                <p>Agent, AI Index and Coding share 70%. Missing Coding splits its 10% equally between Agent and AI Index. A measured zero counts. Missing costs or modality data redistribute weight within the 30% group. We round the total once and give equal totals the same rank. Filters preserve the ranking.</p>
+                <p>AA Coding Agent Index v2.1 covers {{ codingCount }} of {{ ranked.length }} ranked models. Tool links open the measured configurations. Routers are excluded.</p>
                 <details><summary>Candidates outside the ranking ({{ candidates.length }})</summary>
-                    <ul><li v-for="m in candidates" :key="m.id">{{ m.name }} · {{ m.arena == null || m.arena_carried_over || m.board_missing?.includes('arena') ? 'Awaiting Agent Capability' : 'Awaiting AA measurement' }}</li></ul>
+                    <ul><li v-for="m in candidates" :key="m.id"><a :href="aaLink(m)">{{ m.name }}</a> · {{ candidateText(m) }}</li></ul>
                 </details>
             </div>
         </section>
@@ -1268,7 +1277,8 @@ createApp({
         const q = ref('')
         const region = ref('all')
         // Carried-over rows are shown by default; the toggle filters them out.
-        const showStale = ref(true)
+        const hidePrior = ref(false)
+        const currentPrice = ref(false)
         const theme = ref((document.documentElement.getAttribute('data-theme') === 'light') ? 'light' : 'dark')
         const toggleTheme = () => {
             theme.value = theme.value === 'dark' ? 'light' : 'dark'
@@ -1311,8 +1321,9 @@ createApp({
         const filtered = computed(() => {
             const query = q.value.trim().toLowerCase()
             return ranked.value.filter(m => {
+                if (currentPrice.value && m.price_status !== 'current') return false
                 if (codingOnly.value && m.sCoding == null) return false
-                if (!showStale.value && m.status === 'stale') return false
+                if (hidePrior.value && m.status === 'prior_aa') return false
                 if (region.value !== 'all' && m.region !== region.value) return false
                 if (!query) return true
                 return (
@@ -1323,8 +1334,8 @@ createApp({
             })
         })
 
-        const staleCount = computed(() =>
-            ranked.value.filter(m => m.status === 'stale').length
+        const priorCount = computed(() =>
+            ranked.value.filter(m => m.status === 'prior_aa').length
         )
 
         const sc = (v) => v == null ? '' : v >= 70 ? 'hi' : v >= 50 ? 'mid' : v >= 30 ? 'lo' : 'vlo'
@@ -1351,21 +1362,48 @@ createApp({
             return v.toFixed(3)
         }
 
-        const statusLabel = s => s === 'verified' ? 'Verified' : 'Stale'
-        const statusTitle = m => m.status === 'verified' ? 'Both core scores measured' : 'Previous AA measurement'
-        const metrics = m => [
-            {name:'Agent', score:m.sArena, note:m.arena.toFixed(1), title:m.arena_config+' · '+m.arena_publish_date},
-            {name:'AI Index', score:m.sAI, note:m.ai_index.toFixed(1), title:'AA Intelligence Index'},
-            {name:'Coding', score:m.sCoding, note:m.sCoding == null ? '' : m.coding_index+' · '+(m.coding.tool || m.coding.label.split(' with ')[0]),
-             title:m.sCoding == null ? 'No current score' : m.coding.label+' · checked '+m.coding.checked, href:m.sCoding == null ? null : m.coding.source},
-            {name:'Tokens', score:m.sPrice, note:m.sPrice == null ? '' : '$'+fmtPrice(m.effective_price_usd)+'/M'},
-            {name:'Task', score:m.sTask, note:m.sTask == null ? '' : '$'+fmtPrice(m.aa_cost_per_task_usd)},
-            {name:'Multi', score:m.sMulti, note:'', title:(m.modalities || []).join(', ')}
-        ]
+        const aaLink = m => 'https://artificialanalysis.ai/models/'+(m.aa_slug || m.slug || m.id)
+        const statusLabel = s => s === 'prior_aa' ? 'Prior AA' : 'Verified'
+        const statusTitle = m => m.status === 'prior_aa' ? 'Saved AA measurement, current score unconfirmed'
+            : 'Arena '+m.arena_publish_date+' · AA '+(m.aa_source === 'model_page' ? 'model page' : m.aa_source)+' checked '+m.aa_checked
+        const matchingCandidates = computed(() => {
+            const query = q.value.trim().toLowerCase()
+            return query ? candidates.value.filter(m => (m.name+' '+m.id).toLowerCase().includes(query)
+                && (region.value === 'all' || region.value === m.region)
+                && (!currentPrice.value || m.price_status === 'current') && !codingOnly.value) : []
+        })
+        const candidateText = m => [
+            m.ai_index == null ? '' : (m.board_missing?.includes('aa') ? 'Prior AA ' : 'AA ')+Number(m.ai_index.toFixed(2)),
+            m.price_status === 'historical' ? 'Historical price' : '',
+            m.arena == null || m.arena_carried_over || m.board_missing?.includes('arena') ? 'Awaiting Agent Capability' : 'Awaiting AA measurement'
+        ].filter(Boolean).join(' · ')
+        const metrics = m => {
+            const w = m.sCoding == null ? '35%' : '30%'
+            const historical = m.price_status === 'historical'
+            const prior = m.status === 'prior_aa'
+            const taskCount = Object.keys(m.aa_task_variants || {}).length
+            const aaCount = Object.keys(m.aa_variants || {}).length
+            return [
+                {name:'Agent', score:m.sArena, note:m.arena.toFixed(1)+' · '+w,
+                 title:m.arena_config+' · '+m.arena_publish_date, parts:m.arena_variants},
+                {name:'AI Index', score:m.sAI, note:m.ai_index.toFixed(1)+' · '+w, parts:m.aa_variants,
+                 href:aaLink(m), title:statusTitle(m)+(m.aa_effort ? ' · '+m.aa_effort : '')},
+                {name:'Coding', score:m.sCoding, note:m.sCoding == null ? 'Weight split' : (+m.coding_index.toFixed(2))+' · '+m.coding.tool,
+                 title:m.sCoding == null ? '5% each to Agent and AI Index' : m.coding.label+' · checked '+m.coding.checked,
+                 href:m.sCoding == null ? null : m.coding.source, parts:m.sCoding == null ? null : m.coding.variants},
+                {name:'Tokens', score:m.sPrice, note:'$'+fmtPrice(m.effective_price_usd)+'/M'+(historical ? ' · Historical price' : m.openrouter_id?.endsWith(':free') ? ' · Free' : ''),
+                 href:m.openrouter_id ? 'https://openrouter.ai/'+m.openrouter_id : null,
+                 title:(historical ? 'Historical price · ' : 'OpenRouter · ')+(m.price_checked || m.price_snapshot || '')},
+                {name:'Task', score:m.sTask, note:m.sTask == null ? '' : '$'+fmtPrice(m.aa_cost_per_task_usd)+(prior ? ' · Prior AA' : '')+
+                    (taskCount && taskCount < aaCount ? ' · '+taskCount+'/'+aaCount : ''),
+                 parts:taskCount > 1 ? m.aa_task_variants : null},
+                {name:'Multi', score:m.sMulti, note:'', title:(m.modalities || []).join(', ')}
+            ]
+        }
         return {
             ranked, filtered, codingOnly, codingCount, vendorUrls, sc, tier, tierStyle, metrics, candidates,
-            statusLabel, statusTitle,
-            err, ready, updatedAt, q, region, showStale, staleCount, theme, toggleTheme,
+            statusLabel, statusTitle, currentPrice, aaLink, candidateText, matchingCandidates,
+            err, ready, updatedAt, q, region, hidePrior, priorCount, theme, toggleTheme,
             tiers: [
                 { l: 'S+ · 75+', c: '#f5d76e' },
                 { l: 'S · 68+', c: '#e0b85a' },
@@ -1376,7 +1414,7 @@ createApp({
                 { l: 'B · <36', c: '#64748b' },
             ],
             rules: [
-                {t:'Arena Agent', w:'30%', d:'Agent Capability overall index, scaled from 800 to 1500. Hover for the selected configuration.'},
+                {t:'Arena Agent', w:'30%', d:'Agent Capability overall index, scaled from 800 to 1500. The raw score averages measured settings.'},
                 {t:'AI Index', w:'30%', d:'Artificial Analysis Intelligence Index, scaled from 0 to 70.'},
                 {t:'Coding Agent', w:'10%', d:'AA Coding Agent Index, scaled from 0 to 70. Scores expire after 30 days without confirmation at refresh.'},
                 {t:'Tokens', w:'10%', d:'Effective USD per million tokens. Input 25%, output 55%, cache read and write 10% each. Available components share the weight.'},
@@ -1393,17 +1431,17 @@ createApp({
                 {
                     n: 'Arena AI',
                     u: 'https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/viewer/agent_capability/latest',
-                    d: 'Agent Capability overall. Each row uses the mapped model configuration.'
+                    d: 'Agent Capability overall. Only current measurements of the same release are combined.'
                 },
                 {
                     n: 'Artificial Analysis',
-                    u: 'https://artificialanalysis.ai/leaderboards/models',
-                    d: 'AI Intelligence Index — automated benchmark composite across standardized prompt suites for 500+ models.'
+                    u: 'https://artificialanalysis.ai/leaderboards/models?status=all',
+                    d: 'Intelligence Index and cost per task across releases, including scores on individual model pages.'
                 },
                 {
                     n: 'OpenRouter Models API',
-                    u: 'https://openrouter.ai/docs',
-                    d: 'Primary audit source for USD pricing and context windows. Cache components default to -1 when unavailable.'
+                    u: 'https://openrouter.ai/api/v1/models',
+                    d: 'Input and output prices must both be available. Cache prices are optional. Free listings have explicit zero prices.'
                 },
             ]
         }
