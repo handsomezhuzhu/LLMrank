@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import aa_api
 import aa_coding as coding
 import new_models
 import releases
@@ -48,6 +49,67 @@ class ReleaseTests(unittest.TestCase):
         self.old["coding"] = dict(model=self.old["name"], score=37, checked=date.today().isoformat())
         self.doc = dict(models=self.rows, formula="v6", updated_at="2026-12-13T00:00:00Z")
         u.prepare(self.doc)
+
+    def test_moving_aa_page_needs_a_dated_model(self):
+        page = u.obs.FLASH_PAGE
+        record = dict(slug=page, model="DeepSeek V4.1 Flash 1214 (Max)",
+                      intelligence_index=41, intelligence_index_cost_per_task=.86)
+        for label in ("DeepSeek V4.1 Flash", "DeepSeek V4.1 Flash 1215",
+                      "DeepSeek V4.1 Pro 1214", "DeepSeek V4.1 Flash 20251214"):
+            u.update_leaderboard_fields(self.rows, [], [record | dict(model=label)])
+            self.assertNotIn("ai_index", self.new)
+        u.update_leaderboard_fields(self.rows, [], [record])
+        self.assertEqual((self.new["ai_index"], self.new["aa_effort"], self.new["aa_cost_per_task_usd"]),
+                         (41, "max", .86))
+        self.assertEqual(self.new["aa_slug"], page)
+        self.assertEqual(self.old["ai_index"], 25)
+        self.assertEqual(self.new["board_missing"], ["arena"])
+        self.assertNotIn("coding", self.new)
+        self.assertEqual([m["id"] for m in u.prepare(self.doc)], [self.old["id"]])
+        u.update_leaderboard_fields(self.rows,[agent("20261214")],[])
+        self.assertEqual([m["id"] for m in u.prepare(self.doc)], [self.new["id"]])
+
+    @patch.object(u, "MIN_AA_ROWS", 1)
+    def test_aa_rolling_slug_api_and_board(self):
+        page = u.obs.FLASH_PAGE
+        label = "DeepSeek V4.1 Flash 1214"
+        rows = [dict(release=dict(slug=page, name=label), name="Flash", suffix="Max",
+                     intelligenceIndex=41, intelligenceIndexCostPerTask=.86)]
+        payload = json.dumps(rows, separators=(",",":"))
+        board = u._parse_aa_live_page('self.__next_f.push([1,' + json.dumps(payload) + '])')
+        self.assertEqual(board[0]["base_slug"], page+"-1214")
+        u.update_leaderboard_fields(self.rows, [], board)
+        self.assertEqual(self.new["ai_index"],41)
+        api = aa_api.to_records([
+            dict(slug=page+"-"+effort, name=label,
+                 evaluations=dict(artificial_analysis_intelligence_index=score))
+            for effort, score in [("max",41),("high",35)]])
+        u.update_leaderboard_fields(self.rows, [], api)
+        self.assertEqual(self.new["aa_slug"],page)
+        self.assertEqual(self.new["ai_index"],38)
+        self.assertEqual(self.new["aa_variants"],{"max":41,"high":35})
+
+    def test_aa_detail_fallback_keeps_older_build_independent(self):
+        page = u.obs.FLASH_PAGE
+        def get(request, **kwargs):
+            from unittest.mock import MagicMock
+            if not request.full_url.endswith("/"+page):
+                raise OSError()
+            resp = MagicMock()
+            item = resp.__enter__.return_value
+            item.geturl.return_value = request.full_url
+            item.read.return_value = (
+                b"<h1>DeepSeek V4.1 Flash 1214: Analysis</h1>"
+                b"DeepSeek V4.1 Flash 1214 (Max) scores 41 on the Artificial Analysis Intelligence Index. "
+                b"On average, it costs $0.86 per task to evaluate DeepSeek V4.1 Flash 1214 (Max) on the Intelligence Index."
+            )
+            return resp
+        with patch.object(u.urllib.request, "urlopen", side_effect=get):
+            rows = u.supplement_aa(self.rows, [aa("1017",25)])
+        u.update_leaderboard_fields(self.rows, [], rows)
+        self.assertEqual(self.new["aa_source"], "model_page")
+        self.assertEqual(self.new["aa_cost_per_task_usd"], .86)
+        self.assertEqual([m["ai_index"] for m in self.rows], [25,41])
 
     def test_promotion_before_percentiles_preserves_last_rank(self):
         other = dict(id="other", name="Independent", price_source="openrouter", price_status="current",

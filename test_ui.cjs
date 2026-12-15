@@ -38,6 +38,14 @@ Promise.all(hooks.map(f=>f())).then(()=>{
       assert.equal(app.modelTitle(flash),'DeepSeek V4.1 Flash')
       assert.ok(app.matchingCandidates.value.some(m=>m.id===flash.pending.id))
       assert.ok(app.releaseLink(flash.pending).endsWith('flash-1214'))
+      if(flash.pending.ai_index!=null) {
+        const summary=app.releaseSummary(flash.pending)
+        assert.ok(summary.includes('AA '+Number(flash.pending.ai_index.toFixed(2))))
+        assert.ok(summary.includes('Awaiting Agent Capability'))
+        assert.ok(!summary.includes('AA Intelligence'))
+        if(flash.pending.aa_cost_per_task_usd!=null) assert.ok(summary.includes('/task'))
+        assert.ok(app.aaLink(flash.pending).endsWith('/'+flash.pending.aa_slug))
+      }
     }
     app.resetAll()
   }

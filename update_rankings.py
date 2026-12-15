@@ -445,7 +445,8 @@ def _parse_aa_live_page(page: str) -> list[dict] | None:
             "aa_effort": effort if effort in obs.EFFORTS else "",
             "aa_source": "leaderboard",
             "slug": slug,
-            "model": row.get("name") or release.get("name") or slug,
+            "model": (release.get("name") if slug == obs.FLASH_PAGE else None)
+                     or row.get("name") or release.get("name") or slug,
             "intelligence_index": float(score),
             "deprecated": bool(row.get("deprecated", False)),
             "released": releases.get(slug),
@@ -734,7 +735,7 @@ def arena_releases(models, rows):
 def aa_releases(models, rows):
     keys = [(pair[1], m["build_date"]) for m in models
             if m.get("build_date") and (pair := mapping_for(m)) and pair[1]]
-    observed = {r.get("base_slug") or obs.aa_base(r.get("slug") or r.get("id")) for r in rows}
+    observed = {key for r in rows if (key := obs.aa_identity(r))}
     return obs.aa_by_release(rows, releases.aliases(keys, observed))
 
 
@@ -821,7 +822,8 @@ def update_leaderboard_fields(
                 new_ii = old
             if old != new_ii:
                 changes.append(f"  {name}: AI Index {old} -> {new_ii:.4f}")
-            m.update(ai_index=new_ii, aa_effort=effort, aa_slug=obs.aa_base(entry.get("slug")) or aa_slug,
+            page_slug = entry.get("aa_page_slug") or obs.aa_base(entry.get("slug")) or aa_slug
+            m.update(ai_index=new_ii, aa_effort=effort, aa_slug=page_slug,
                      aa_source=entry.get("aa_source") or "leaderboard",
                      aa_checked=_date.today().isoformat())
             m["board_missing"] = [b for b in m.get("board_missing", []) if b != "aa"]
@@ -1024,10 +1026,14 @@ def supplement_aa(models, rows):
         except (OSError, ValueError):
             return None
 
+    missing = targets - set(measured) - {None}
+    if any(releases.split_stamp(slug)[0] == obs.FLASH_PAGE for slug in missing):
+        missing.add(obs.FLASH_PAGE)
     with ThreadPoolExecutor(max_workers=3) as pool:
-        for item in pool.map(fetch, sorted(targets - set(measured) - {None})):
-            if item:
-                measured[item["slug"]] = item
+        pages = [item for item in pool.map(fetch, sorted(missing)) if item]
+    for key, item in aa_releases(models, pages).items():
+        if key in targets:
+            measured.setdefault(key, item)
     return list(measured.values())
 
 

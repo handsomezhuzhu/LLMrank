@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T04:43:29Z",
+  "updated_at": "2026-12-15T17:55:17Z",
   "currency_default": "USD",
   "price_unit": "USD_per_1M_tokens",
   "missing_price_sentinel": -1,
@@ -1099,17 +1099,16 @@
       "openrouter_id": "deepseek/deepseek-v4.1-flash-1214",
       "auto_price": true,
       "board_missing": [
-        "aa",
         "arena"
       ],
       "status": "candidate",
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-16",
       "price": {
         "currency": "USD",
-        "input": 0.08,
-        "output": 0.1,
-        "cache_read": 0.006,
+        "input": 0.15,
+        "output": 0.6,
+        "cache_read": 0.003,
         "cache_write": -1
       },
       "price_source": "openrouter",
@@ -1117,7 +1116,13 @@
       "modalities": [
         "image",
         "text"
-      ]
+      ],
+      "ai_index": 41.0,
+      "aa_effort": "max",
+      "aa_slug": "deepseek-v4-1-flash",
+      "aa_source": "leaderboard",
+      "aa_checked": "2026-12-16",
+      "aa_cost_per_task_usd": 0.86
     },
     {
       "id": "kimi-k3-1-pro",

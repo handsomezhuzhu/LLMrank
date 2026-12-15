@@ -5,6 +5,7 @@ from html import unescape
 from statistics import fmean
 
 from scoring_v6 import valid
+from releases import split_stamp
 
 
 # Never strip release suffixes like Preview, dates, or Qwen4-Max.
@@ -49,6 +50,24 @@ def arena_by_release(rows, aliases=None):
     return result
 
 
+# AA assigns the undated URL to the latest build. Keep the link distinct
+# from the dated identity used by the updater and the discovery report.
+FLASH_PAGE = "deepseek-v4-1-flash"
+
+
+def flash_identity(name):
+    label = re.sub(r"[^a-z0-9]+", "-", release_name(name).lower()).strip("-")
+    stem, stamp = split_stamp(aa_base(label))
+    return f"{stem}-{stamp}" if stem == FLASH_PAGE and stamp else None
+
+
+def aa_identity(row):
+    base = row.get("base_slug") or aa_base(row.get("slug") or row.get("id"))
+    if base == FLASH_PAGE:
+        return flash_identity(row.get("model") or row.get("name"))
+    return base
+
+
 def aa_by_release(rows, aliases=None):
     """Prefer explicit effort rows to an unlabelled duplicate of the default."""
     groups = defaultdict(dict)
@@ -57,8 +76,14 @@ def aa_by_release(rows, aliases=None):
         score = row.get("intelligence_index", row.get("index", row.get("score")))
         if not slug or not valid(score) or score > 100:
             continue
-        base = row.get("base_slug") or aa_base(slug)
-        effort = row.get("aa_effort") or slug[len(base)+1:] or "default"
+        source = row.get("base_slug") or aa_base(slug)
+        effort = row.get("aa_effort") or slug[len(source)+1:] or "default"
+        base = aa_identity(row)
+        if source == FLASH_PAGE:
+            row = dict(row, aa_page_slug=FLASH_PAGE)
+            match = EFFORT.search(row.get("model") or row.get("name") or "")
+            if effort == "default" and match:
+                effort = match[1].casefold()
         base = (aliases or {}).get(base, base)
         if not base:
             continue
@@ -95,7 +120,10 @@ def parse_detail(page, slug):
         return " ".join(unescape(re.sub(r"<[^>]+>", " ", html)).split())
     name = plain(heading[1]).split(":")[0].strip()
     expected = {"qwen3-8-max": "qwen3-8-max-0902"}.get(slug, slug)
-    if not name or re.sub("[^a-z0-9]+", "-", name.lower()).strip("-") not in (slug, expected):
+    if slug == FLASH_PAGE:
+        if not flash_identity(name):
+            return None
+    elif not name or re.sub("[^a-z0-9]+", "-", name.lower()).strip("-") not in (slug, expected):
         return None
     body = plain(visible[heading.end():])
     match = re.search(r"(?<![\w-])" + re.escape(name) +
