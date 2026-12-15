@@ -160,6 +160,27 @@
         .logo svg { width:25px; height:25px }
         .identity { min-width:0; line-height:1.4; overflow-wrap:anywhere }
         .name { color:var(--text); font-size:14.5px; font-weight:620; letter-spacing:-.02em }
+        button.name { display:inline; text-align:left; line-height:inherit }
+        .build,.pending { display:inline-block; font-size:10.5px; font-weight:600; line-height:1.55;
+            border-radius:4px; padding:0 5px; color:var(--accent); background:var(--tint); white-space:nowrap }
+        .build { margin-left:5px; vertical-align:1px; letter-spacing:.025em }
+        .pending { color:var(--muted); background:var(--inset) }
+        .release-log { margin-top:18px; border-top:1px solid var(--edge); padding-top:14px }
+        .release-log h3 { margin-bottom:8px; font-size:13px; color:var(--text); font-weight:600 }
+        .release-row { display:grid; grid-template-columns:102px minmax(170px,1fr) minmax(160px,1.4fr) 78px;
+            gap:6px 12px; align-items:center; padding:9px 0; border-bottom:1px solid var(--line) }
+        .release-row:last-child { border-bottom:none; padding-bottom:0 }
+        .release-row time { white-space:nowrap; font-size:11.5px }
+        .release-row time::before { content:""; display:inline-block; width:6px; height:6px; margin-right:8px; background:var(--quiet); border-radius:50% }
+        .release-row .link { color:var(--ink); justify-self:start }
+        .release-row .state { justify-self:end; font-size:11px; font-weight:600 }
+        .release-row.ranked .state { color:var(--peak) }
+        .release-row.ranked time::before { background:var(--peak) }
+        .release-row.candidate .state { color:var(--accent) }
+        .release-row.candidate time::before { background:var(--accent) }
+        .cards .release-row { grid-template-columns:minmax(0,1fr) auto; gap:3px 6px; padding:10px 0 }
+        .cards .release-row .state { grid-area:1/2 }
+        .cards .release-row .link,.cards .release-summary { grid-column:1/-1 }
         .byline { color:var(--muted); font-size:12px; gap:2px 6px; margin-top:3px; flex-wrap:wrap }
         .byline .sep { color:var(--quiet) }
         .prior,.free { font-size:10.5px; font-weight:550; white-space:nowrap; color:var(--amber); background:color-mix(in srgb,currentColor 9%,transparent); padding:1px 5px; border-radius:4px }
@@ -535,11 +556,16 @@
                                     <span v-else>{{ provider(m).slice(0,1) }}</span>
                                 </span>
                                 <div class="identity">
-                                    <a class="name" :href="m.url || aaLink(m)" target="_blank" rel="noopener" @click.stop>{{ m.name }}</a>
+                                    <button v-if="m.timeline.length" type="button" class="name" @click.stop="expand(m.id)"
+                                        :aria-expanded="expanded===m.id" :aria-controls="expanded===m.id?'more-'+m.id:null">
+                                        {{ modelTitle(m) }}<span v-if="m.build_date" class="build" :title="m.build_date">{{ buildLabel(m) }}</span>
+                                    </button>
+                                    <a v-else class="name" :href="m.url || aaLink(m)" target="_blank" rel="noopener" @click.stop>{{ m.name }}</a>
                                     <div class="byline">
                                         <a v-if="vendorUrls[provider(m)]" :href="vendorUrls[provider(m)]" target="_blank" rel="noopener" @click.stop>{{ provider(m) }}</a>
                                         <span v-else>{{ provider(m) }}</span>
                                         <span class="sep">·</span>{{ m.region }}
+                                        <span v-if="m.pending" class="pending" :title="candidateText(m.pending)">{{ buildLabel(m.pending) || 'Final' }} pending</span>
                                         <span v-if="m.status==='prior_aa'" class="prior" :title="statusTitle(m)">Prior AA</span>
                                         <span v-if="m.price_status==='historical'" class="prior" title="Historical price">Historical price</span>
                                         <span v-if="m.openrouter_id?.endsWith(':free')" class="free">Free</span>
@@ -583,6 +609,15 @@
                                         </details>
                                     </div>
                                 </div>
+                                <div v-if="m.timeline.length" class="release-log">
+                                    <h3>Release history</h3>
+                                    <div class="release-row" v-for="v in m.timeline" :key="v.id || v.name+v.released" :class="v.state">
+                                        <time :datetime="v.released">{{ v.released || 'Undated' }}</time>
+                                        <a class="link" :href="releaseLink(v)" target="_blank" rel="noopener">{{ v.name }} <svg class="ico"><use href="#arrow"/></svg></a>
+                                        <span class="release-summary">{{ releaseSummary(v) }}</span>
+                                        <span class="state">{{ v.state==='ranked' ? 'Ranked' : v.state==='candidate' ? 'Pending' : 'Archived' }}</span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -596,7 +631,7 @@
             <details class="waiting" v-if="ready && (!hasFilters || matchingCandidates.length)" :open="hasFilters">
                 <summary>Candidates <span>{{ hasFilters ? matchingCandidates.length : candidates.length }}</span><svg class="ico"><use href="#chev"/></svg></summary>
                 <div class="waiting-row" v-for="m in (hasFilters ? matchingCandidates : candidates)" :key="m.id">
-                    <a :href="aaLink(m)" class="link" target="_blank" rel="noopener">{{ m.name }} <svg class="ico"><use href="#arrow"/></svg></a>
+                    <a :href="m.ai_index == null ? releaseLink(m) : aaLink(m)" class="link" target="_blank" rel="noopener">{{ m.name }} <svg class="ico"><use href="#arrow"/></svg></a>
                     <span>{{candidateText(m)}}</span>
                 </div>
             </details>
@@ -611,7 +646,7 @@
                 <div class="explain">
                     <details open>
                         <summary>Scoring and missing results <svg class="ico"><use href="#chev"/></svg></summary>
-                        <p>Within each source we average the measured reasoning settings for one release before normalization. Coding uses one tool per model and excludes routers. Task cost averages only reported costs. Preview and final releases stay separate.</p>
+                        <p>Within each source we average the measured reasoning settings for one release before normalization. Coding uses one tool per model and excludes routers. Task cost averages only reported costs. Only the latest eligible release of each model contributes to percentiles. When a final release qualifies, it replaces the preview. Open the model name to see available release history and previously published totals.</p>
                         <p>Each capability score combines 65% fixed-scale performance and 35% percentile among ranked models with that measurement. Ties use the average percentile. A single observation receives the 50th percentile. Fixed-scale values are clipped to the range.</p>
                         <p>With no Coding result, Agent and AI Index each receive 35%. A measured zero counts. Any missing task cost or modality redistributes its weight inside the 30% group. We round the final total to one decimal. Equal totals share a rank. Sorting and filtering preserve overall ranks.</p>
                         <div class="legend"><span v-for="t in tiers" :key="t.l"><b class="grade" :style="tierStyle(t.min)">{{ t.l }}</b>{{t.min ? t.min+'+' : 'Below 36'}}</span></div>
@@ -718,9 +753,24 @@ createApp({
                 if (!res.ok) throw new Error('HTTP ' + res.status)
                 const doc = await res.json()
                 if (doc.formula !== 'v6' || !doc.scores) throw Error('Waiting for the v6 snapshot')
-                candidates.value = doc.models.filter(m => !doc.scores[m.id])
+                const families = new Map()
+                for (const m of doc.models) {
+                    const id = m.release_family || m.id
+                    if (!families.has(id)) families.set(id, [])
+                    families.get(id).push({ ...m, ...doc.scores[m.id], state:doc.scores[m.id] ? 'ranked' : m.status })
+                }
+                candidates.value = doc.models.filter(m => !doc.scores[m.id] && m.status !== 'history')
                 modelsRef.value = doc.models.filter(m => doc.scores[m.id])
-                    .map(m => ({ ...m, ...doc.scores[m.id] }))
+                    .map(m => {
+                        const family = m.release_family || m.id
+                        const related = families.get(family)
+                        const events = doc.release_events?.[family] || []
+                        const timeline = (related.length>1 || events.length || m.build_date)
+                            ? [...related, ...events.map(e => ({...e,state:'history'}))]
+                                .sort((a,b)=>(b.released||'').localeCompare(a.released||'')) : []
+                        const pending = timeline.find(v => v.state==='candidate')
+                        return { ...m, ...doc.scores[m.id], timeline, pending }
+                    })
                     .sort((a,b) => a._rank - b._rank || a.id.localeCompare(b.id))
                 if (doc.updated_at) {
                     try {
@@ -750,7 +800,8 @@ createApp({
                 return (
                     (m.name && m.name.toLowerCase().includes(query)) ||
                     (provider(m) && provider(m).toLowerCase().includes(query)) ||
-                    (m.id && m.id.toLowerCase().includes(query))
+                    (m.id && m.id.toLowerCase().includes(query)) ||
+                    m.timeline.some(v => [v.name,v.released,v.build_date?.replaceAll('-','')].join(' ').toLowerCase().includes(query))
                 )
             })
         })
@@ -895,16 +946,37 @@ createApp({
             : 'Arena '+m.arena_publish_date+' · AA '+(m.aa_source === 'model_page' ? 'model page' : m.aa_source)+' checked '+m.aa_checked
         const matchingCandidates = computed(() => {
             const query = q.value.trim().toLowerCase()
-            return hasFilters.value ? candidates.value.filter(m => (m.name+' '+m.id+' '+provider(m)).toLowerCase().includes(query)
+            return hasFilters.value ? candidates.value.filter(m => [m.name,m.id,provider(m),m.released,m.build_date?.replaceAll('-','')].join(' ').toLowerCase().includes(query)
                 && (region.value === 'all' || region.value === m.region)
                 && (!currentPrice.value || m.price_status === 'current') && !codingOnly.value
                 && (!hidePrior.value || !m.board_missing?.includes('aa'))) : []
         })
+        const buildLabel = m => m.build_date?.slice(5).replace('-', '')
+        const modelTitle = m => {
+            if (!m.build_date) return m.name
+            for (const label of [buildLabel(m),m.build_date.replaceAll('-',''),m.build_date]) {
+                if (m.name.endsWith(' '+label)) return m.name.slice(0,-label.length-1)
+            }
+            return m.name
+        }
+        const releaseLink = m => m.source || (m.openrouter_id ? 'https://openrouter.ai/'+m.openrouter_id : m.url || aaLink(m))
+        const missingAgent = m => m.arena == null || m.arena_carried_over || m.board_missing?.includes('arena')
         const candidateText = m => [
+            missingAgent(m) ? '' : 'Agent '+Number(m.arena.toFixed(2)),
             m.ai_index == null ? '' : (m.board_missing?.includes('aa') ? 'Prior AA ' : 'AA ')+Number(m.ai_index.toFixed(2)),
             m.price_status === 'historical' ? 'Historical price' : '',
-            m.arena == null || m.arena_carried_over || m.board_missing?.includes('arena') ? 'Awaiting Agent Capability' : 'Awaiting AA measurement'
+            'Awaiting '+[missingAgent(m) && 'Agent Capability', (m.ai_index == null || m.ai_index_imputed) && 'AA Intelligence'].filter(Boolean).join(' & ')
         ].filter(Boolean).join(' · ')
+        const releaseSummary = v => {
+            if (v.state==='candidate') return candidateText(v)
+            if (v.last_ranked) return 'Last total '+v.last_ranked.total.toFixed(1)+' · #'+v.last_ranked.rank+' · '+(v.last_ranked.as_of || '').slice(0,10)
+            if (!v.id) return 'No saved V6 score'
+            return [v.total != null && 'Total '+v.total.toFixed(1),
+                    v.arena != null && 'Agent '+Number(v.arena.toFixed(2)),
+                    v.ai_index != null && 'AA '+Number(v.ai_index.toFixed(2)),
+                    v.coding_index != null && 'Coding '+Number(v.coding_index.toFixed(2))
+            ].filter(Boolean).join(' · ') || 'No saved V6 score'
+        }
         const metrics = m => {
             const w = m.sCoding == null ? '35%' : '30%'
             const historical = m.price_status === 'historical'
@@ -935,6 +1007,7 @@ createApp({
             sortKey, ascending, setSort, changeMode, columns, dimensions, best, ordered, hasFilters, resetAll,
             valueOf, formatted, columnHint, clearFilters, weight,
             statusLabel, statusTitle, currentPrice, aaLink, candidateText, matchingCandidates,
+            releaseLink, releaseSummary, modelTitle, buildLabel,
             err, ready, updatedAt, q, region, hidePrior, priorCount, theme, toggleTheme,
             rules: [
                 {t:'Arena Agent', w:'30%', d:'Agent Capability overall index, scaled from 800 to 1500. We average measured reasoning settings.'},
