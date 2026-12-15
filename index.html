@@ -83,7 +83,8 @@
         .meta { margin-top:14px; color:var(--muted); font-size:13.5px; gap:15px; line-height:20px }
         .meta strong { color:var(--ink); font-weight:650 }
         .meta i { width:1px; height:13px; background:var(--line-dark) }
-        .date { gap:7px }
+        .date { gap:4px }
+        .date svg { margin-right:2px }
         .date .ico { width:15px; height:15px }
         .board,.waiting,.rules,.sources { border:1px solid var(--edge); background:var(--paper); border-radius:16px; box-shadow:var(--shadow) }
         .toolbar { gap:12px; padding:18px 22px; flex-wrap:wrap }
@@ -201,6 +202,7 @@
             display:grid; align-items:start; grid-template-columns:repeat(auto-fit,minmax(min(342px,100%),1fr)); gap:14px }
         .cards .entry { border:1px solid var(--edge); border-radius:13px; background:var(--paper); overflow:hidden }
         .cards .entry:only-child { grid-column:1/-1 }
+        .cards .entry:only-child .parts { grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr)) }
         .cards .record { padding:14px; grid-template-columns:repeat(6,minmax(0,1fr)); row-gap:12px }
         .cards .position { grid-row:1; grid-column:1; width:31px; justify-self:start }
         .cards .position svg { width:31px }
@@ -275,6 +277,7 @@
             .toolbar { gap:10px; padding:15px }
             .search { max-width:unset; flex-basis:215px }
             .filters .options { left:auto; right:0 }
+            .region select { font-size:13px }
             .rules,.sources { grid-template-columns:repeat(2,minmax(0,1fr)) }
             .sources a:last-child { grid-column:1/-1 }
             .cards .model { grid-column:1/-1; margin-right:52px }
@@ -342,6 +345,7 @@
         @media (max-width:400px) {
             nav a:last-child { display:none }
             .meta { gap:6px; font-size:10.5px }
+            .title-line { gap:7px }
             .date .ico { display:none }
             .cards .toolbar { padding:12px 10px }
             .cards .result-controls { padding:0 10px 10px; gap:4px }
@@ -352,6 +356,12 @@
             .cards .position svg { width:27px }
             .cards .name { font-size:13px }
             .cards .parts { grid-template-columns:1fr }
+        }
+        @media (max-width:355px) {
+            .title-line .version { display:none }
+            .meta { column-gap:5px }
+            .date { gap:3px }
+            .cards .result-controls { flex-wrap:wrap }
         }
         @media (prefers-reduced-motion:reduce) {
             html { scroll-behavior:auto }
@@ -434,7 +444,7 @@
                 <div class="meta" v-if="ready">
                     <span><strong>{{ ranked.length }}</strong> models</span><i></i>
                     <span><strong>{{ providerCount }}</strong> providers</span><i></i>
-                    <span class="date"><svg class="ico"><use href="#calendar"/></svg>Updated {{ dateText }}</span>
+                    <span class="date"><svg class="ico"><use href="#calendar"/></svg>Updated <time :datetime="updatedAt">{{ dateText }}</time></span>
                 </div>
                 <div class="meta" v-else>{{ err ? 'Data unavailable' : 'Loading the latest scores…' }}</div>
             </div>
@@ -481,7 +491,7 @@
                 <div class="result-controls" v-if="hasFilters || isCards || raw">
                     <span role="status">{{ filtered.length }} of {{ ranked.length }} models</span>
                     <button v-if="hasFilters" @click="resetAll" type="button">Clear filters</button>
-                    <span v-if="raw && !isCards" class="unit-hint">USD per million tokens and per task · Overall stays on a 100-point scale</span>
+                    <span v-if="raw && !isCards" class="unit-hint">Costs in USD · Multi counts extra input types · Overall stays on a 100-point scale</span>
                     <div v-if="isCards" class="sort-mobile">
                         <label class="select">
                             <select aria-label="Sort by" :value="sortKey" @change="setSort($event.target.value, true)">
@@ -521,7 +531,7 @@
                             </div>
                             <div class="model" :role="cellRole">
                                 <span class="logo" aria-hidden="true">
-                                    <svg v-if="mark(m)" viewBox="0 0 24 24"><use :href="'providers.svg#'+mark(m)" width="24" height="24"/></svg>
+                                    <svg v-if="mark(m)" viewBox="0 0 24 24"><use :href="'assets/providers.svg#'+mark(m)" width="24" height="24"/></svg>
                                     <span v-else>{{ provider(m).slice(0,1) }}</span>
                                 </span>
                                 <div class="identity">
@@ -531,7 +541,7 @@
                                         <span v-else>{{ provider(m) }}</span>
                                         <span class="sep">·</span>{{ m.region }}
                                         <span v-if="m.status==='prior_aa'" class="prior" :title="statusTitle(m)">Prior AA</span>
-                                        <span v-if="m.price_status==='historical'" class="prior" title="Historical price">Past price</span>
+                                        <span v-if="m.price_status==='historical'" class="prior" title="Historical price">Historical price</span>
                                         <span v-if="m.openrouter_id?.endsWith(':free')" class="free">Free</span>
                                     </div>
                                 </div>
@@ -543,7 +553,7 @@
                                 </div>
                             </div>
                             <div v-for="c in dimensions" :key="c.key" :role="cellRole" class="metric" :class="{missing:valueOf(m,c.key)==null,peak:best[c.key]===valueOf(m,c.key) && valueOf(m,c.key)!=null}" :title="columnHint(m,c)">
-                                <span v-if="isCards">{{ c.label }}</span>
+                                <span v-if="isCards">{{ raw && c.key==='sMulti' ? 'Extra inputs' : c.label }}</span>
                                 <span class="num">{{ formatted(m,c.key) }}</span>
                             </div>
                             <div :role="cellRole" class="reveal">
@@ -564,7 +574,7 @@
                                     <div v-for="(cell,i) in metrics(m)" :key="cell.name" class="part">
                                         <div class="part-name">{{ dimensions[i].full }}<span>{{ weight(m, i) }}%</span></div>
                                         <div class="part-score">{{ cell.score?.toFixed(1) ?? '—' }} <small v-if="cell.score!=null">/ 100</small></div>
-                                        <a v-if="cell.href" :href="cell.href" target="_blank" rel="noopener" class="link">{{ cell.note }}<svg class="ico"><use href="#arrow"/></svg></a>
+                                        <a v-if="cell.href" :href="cell.href" target="_blank" rel="noopener" class="link">{{ i<2 ? cell.note.split(' · ')[0] : cell.note }}<svg class="ico"><use href="#arrow"/></svg></a>
                                         <span v-else class="part-note">{{ cell.note || cell.title || 'Not reported' }}</span>
                                         <p v-if="cell.title && i!==5">{{cell.title}}</p>
                                         <details v-if="cell.parts">
@@ -874,7 +884,6 @@ createApp({
 
         const fmtPrice = (v) => {
             if (v == null || Number.isNaN(v)) return '—'
-            if (v >= 10) return v.toFixed(1)
             if (v >= 1) return v.toFixed(2)
             return v.toFixed(3)
         }

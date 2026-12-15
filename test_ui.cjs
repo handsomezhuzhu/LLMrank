@@ -54,6 +54,9 @@ Promise.all(hooks.map(f=>f())).then(()=>{
   app.resetAll()
   assert.equal(app.hasFilters.value,false)
   assert.deepEqual(app.ordered.value,rows)
+  const sprite=fs.readFileSync('assets/providers.svg','utf8')
+  assert.ok(fs.readFileSync('index.html','utf8').includes('assets/providers.svg#'))
+  for (const m of rows) if (app.mark(m)) assert.ok(sprite.includes('id="'+app.mark(m)+'"'))
   const snapshot=rows.map(m=>[m.id,m.total,m._rank])
   for(const m of rows) {
     assert.ok(Math.abs(app.dimensions.reduce((n,c,i)=>n+app.weight(m,i),0)-100)<.02)
