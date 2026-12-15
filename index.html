@@ -1042,6 +1042,11 @@
                 <button type="button" :class="{active: region==='US'}" @click="region='US'">US</button>
                 <button type="button" :class="{active: region==='CN'}" @click="region='CN'">CN</button>
             </div>
+            <label class="toggle" :class="{on: codingOnly}" title="Only show models with an AA Coding Agent Index score">
+                <input type="checkbox" v-model="codingOnly">
+                <span class="toggle-track"><span class="toggle-knob"></span></span>
+                <span class="toggle-label">Coding only <b>{{ codingCount }}/{{ ranked.length }}</b></span>
+            </label>
             <label class="toggle" :class="{on: !showStale}"
                    :title="showStale ? 'Hide rows whose scores are carried over' : 'Show rows whose scores are carried over'">
                 <input type="checkbox" v-model="showStale">
@@ -1200,7 +1205,7 @@
                 <h3>Normalization and coverage</h3>
                 <p>Each capability score combines 65% fixed-scale performance and 35% percentile among ranked models with that measurement. Ties share the average percentile. A single observation receives the 50th percentile. Values outside the fixed scale are clipped.</p>
                 <p>Missing optional scores appear as a dash. We divide by the sum of available weights. Totals use unrounded components and share a rank when equal to one decimal. Filtering leaves the reference group unchanged.</p>
-                <p>Coding results cover selected tool and model configurations. Follow a tool link for the benchmark. Their scores can also reflect differences in tooling and effort.</p>
+                <p>AA Coding Agent Index v2.1 covers {{ codingCount }} of {{ ranked.length }} ranked models. We keep one configuration per model and exclude routers. For new matches we use the sole available configuration or match the Arena effort when several exist. Tool links open the individual AA results. Coding only filters the overall ranking and preserves its ranks.</p>
                 <details><summary>Candidates outside the ranking ({{ candidates.length }})</summary>
                     <ul><li v-for="m in candidates" :key="m.id">{{ m.name }} · {{ m.arena == null || m.arena_carried_over || m.board_missing?.includes('arena') ? 'Awaiting Agent Capability' : 'Awaiting AA measurement' }}</li></ul>
                 </details>
@@ -1301,9 +1306,12 @@ createApp({
         })
 
         const ranked = modelsRef
+        const codingOnly = ref(false)
+        const codingCount = computed(() => ranked.value.filter(m => m.sCoding != null).length)
         const filtered = computed(() => {
             const query = q.value.trim().toLowerCase()
             return ranked.value.filter(m => {
+                if (codingOnly.value && m.sCoding == null) return false
                 if (!showStale.value && m.status === 'stale') return false
                 if (region.value !== 'all' && m.region !== region.value) return false
                 if (!query) return true
@@ -1348,14 +1356,14 @@ createApp({
         const metrics = m => [
             {name:'Agent', score:m.sArena, note:m.arena.toFixed(1), title:m.arena_config+' · '+m.arena_publish_date},
             {name:'AI Index', score:m.sAI, note:m.ai_index.toFixed(1), title:'AA Intelligence Index'},
-            {name:'Coding', score:m.sCoding, note:m.sCoding == null ? '' : m.coding_index+' · '+m.coding.label.split(' with ')[0],
-             title:m.sCoding == null ? 'No current score' : m.coding.label+' · '+m.coding.checked, href:m.sCoding == null ? null : m.coding.source},
+            {name:'Coding', score:m.sCoding, note:m.sCoding == null ? '' : m.coding_index+' · '+(m.coding.tool || m.coding.label.split(' with ')[0]),
+             title:m.sCoding == null ? 'No current score' : m.coding.label+' · checked '+m.coding.checked, href:m.sCoding == null ? null : m.coding.source},
             {name:'Tokens', score:m.sPrice, note:m.sPrice == null ? '' : '$'+fmtPrice(m.effective_price_usd)+'/M'},
             {name:'Task', score:m.sTask, note:m.sTask == null ? '' : '$'+fmtPrice(m.aa_cost_per_task_usd)},
             {name:'Multi', score:m.sMulti, note:'', title:(m.modalities || []).join(', ')}
         ]
         return {
-            ranked, filtered, vendorUrls, sc, tier, tierStyle, metrics, candidates,
+            ranked, filtered, codingOnly, codingCount, vendorUrls, sc, tier, tierStyle, metrics, candidates,
             statusLabel, statusTitle,
             err, ready, updatedAt, q, region, showStale, staleCount, theme, toggleTheme,
             tiers: [
@@ -1376,7 +1384,7 @@ createApp({
                 {t:'Multimodal', w:'15%', d:'Support for zero through four additional input types (image, audio, file, video) earns 50, 70, 85, 95 or 100.'}
             ],
             sources: [
-                { n:'AA Coding Agent Index', u:'https://artificialanalysis.ai/agents/coding-agents', d:'Published configuration scores for selected coding tools.' },
+                { n:'AA Coding Agent Index', u:'https://artificialanalysis.ai/agents/coding-agents', d:'All non-router configurations on the public Index chart are checked for exact model matches.' },
                 {
                     n: 'data/models.json',
                     u: 'https://github.com/handsomezhuzhu/LLMrank/blob/main/data/models.json',

@@ -50,9 +50,20 @@ The first three dimensions blend 65% clipped linear score with 35% percentile am
 
 Each ranked model needs a current Arena Agent measurement and a measured AA Intelligence Index. A previous AA value is labeled stale. Records with only Text Arena data remain candidates. Historical `arena_text_legacy` is never scored. Set `arena_source` to `agent_capability` only for verified Agent data. Run `python3 new_models.py --json` to review new matches.
 
-The [AA coding leaderboard](https://artificialanalysis.ai/agents/coding-agents) measures a specific tool and model configuration. Each tracked `coding` record includes the exact label, public summary URL, score and verification date. The updater checks that exact configuration. Add new configurations after review. Failed checks retain the observation for up to 30 days. No paid coding endpoint is required.
+### AA Coding Agent Index coverage
 
-For offline regeneration call `u.save_doc(doc)` and `u.export_legacy(u.recalculate_scores(doc["models"]))` with `import update_rankings as u`. Run `python3 -m unittest test_v6` and `node test_ui.cjs` before publishing.
+The [public AA Index chart](https://artificialanalysis.ai/agents/coding-agents#artificial-analysis-coding-agent-index-chart) initially shows a subset of configurations. The updater selects all with routers disabled in a fresh browser. No AA login or paid coding endpoint is required. For this step install Chromium alongside Playwright in the environment that runs the daily updater.
+
+```sh
+python3 -m pip install playwright
+python3 -m playwright install chromium
+```
+
+Each ranked model contributes at most one observation to the percentile distribution. Match complete model names, preserving versions and Preview/Max suffixes. Keep existing tool and effort choices pinned. For a new match, use a unique available configuration or select the unique one with the Arena reasoning effort. Ambiguous matches stay unscored. A build-specific alias must be explicit. Each record includes a direct chart link, AA configuration ID, tool, effort, benchmark version and check date.
+
+Version changes, malformed charts and browser failures trigger a fallback to exact tool summaries. Unconfirmed scores retain their original check date and expire at the first refresh after 30 days. A missing optional score carries no weight.
+
+For offline regeneration call `u.save_doc(doc)` and `u.export_legacy(u.recalculate_scores(doc["models"]))` with `import update_rankings as u`. Run `python3 -m unittest test_v6 test_aa_coding` and `node test_ui.cjs` before publishing.
 
 ### Effective price blend
 

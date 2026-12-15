@@ -43,7 +43,8 @@ class Formula(unittest.TestCase):
             results=u._normalize_arena_rows(u.agent_rows([row,row|dict(category='other')]))
             self.assertEqual((results[0]['rating'],results[0]['publish_date']), (1200,'2026-12-12'))
 
-    def test_tool_match(self):
+    @patch("aa_coding.fetch_chart", side_effect=ImportError)
+    def test_tool_match(self, _chart):
         entry=dict(checked='2020-01-01',score=1,label='Tool with Model',source='https://artificialanalysis.ai/agents/coding-agents/tool')
         self.m['coding']=entry
         self.assertIsNone(v.coding_score(self.m))

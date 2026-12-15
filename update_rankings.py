@@ -25,6 +25,7 @@ import io
 import json
 import math
 import scoring_v6 as v6
+import aa_coding
 import os
 import re
 import subprocess
@@ -1041,22 +1042,43 @@ def prepare(doc):
 
 
 def refresh_coding(models):
-    """Public AA summaries are configuration-specific. Never transfer a score."""
+    """Read the main chart first. Fall back to exact public summaries on failure."""
     from html import unescape
+    try:
+        rows = aa_coding.fetch_chart()
+        count = aa_coding.apply_chart(models, rows)
+        print(f"AA Coding Agent: matched {count} models from {len(rows)} configurations")
+        return
+    except Exception as exc:
+        # Browser failures can contain a lengthy browser launch log.
+        print(f"AA Coding Agent chart unavailable ({type(exc).__name__}). "
+              "Check Playwright and Chromium. Trying tool summaries.")
+
+    pages = {}
     for m in models:
         entry = m.get("coding")
-        if not entry or not re.fullmatch(r"https://artificialanalysis[.]ai/agents/coding-agents/[a-z0-9-]+", entry["source"]):
+        if not entry:
             continue
-        try:
-            req = urllib.request.Request(entry["source"], headers=AA_FETCH_HEADERS)
-            with urllib.request.urlopen(req, timeout=15) as response:
-                page = response.read().decode("utf8", "replace")
-            plain = " ".join(unescape(re.sub(r"<[^>]+>", " ", page)).split())
-            match = re.search(re.escape(entry["label"]) + r" scores ([0-9.]+) on the Artificial Analysis Coding Agent Index", plain)
-            if match and 0 <= float(match[1]) <= 100:
-                entry.update(score=float(match[1]), checked=datetime.now(timezone.utc).date().isoformat())
-        except (OSError, ValueError):
-            print("Coding Agent refresh skipped for", m["name"])
+        tool = entry.get("tool")
+        source = aa_coding.URL + "/" + aa_coding.slug(tool) if tool else entry["source"]
+        if not re.fullmatch(r"https://artificialanalysis[.]ai/agents/coding-agents/[a-z0-9-]+", source):
+            continue
+        if source not in pages:
+            pages[source] = ""
+            try:
+                req = urllib.request.Request(source, headers=AA_FETCH_HEADERS)
+                with urllib.request.urlopen(req, timeout=15) as response:
+                    page = response.read().decode("utf8", "replace")
+                plain = " ".join(unescape(re.sub(r"<[^>]+>", " ", page)).split())
+                if entry.get("version") and f"Coding Agent Index v{aa_coding.VERSION} " not in plain:
+                    continue
+                pages[source] = plain
+            except (OSError, ValueError):
+                continue
+        pattern = re.escape(entry["label"]) + r" scores (\d+(?:\.\d+)?) on the Artificial Analysis Coding Agent Index"
+        match = re.search(pattern, pages[source])
+        if match and 0 <= float(match[1]) <= 100:
+            entry.update(score=float(match[1]), checked=datetime.now(timezone.utc).date().isoformat())
 
 
 def export_legacy(scored: list[dict]) -> None:

@@ -21,6 +21,17 @@ Promise.all(hooks.map(f=>f())).then(()=>{
     assert.equal(m.total,data.scores[m.id].total)
     assert.ok(!i || rows[i-1].total >= m.total)
   }
+  app.codingOnly.value=true
+  const coding = rows.filter(m=>m.sCoding != null)
+  assert.equal(app.codingCount.value,coding.length)
+  assert.deepEqual(app.filtered.value,coding)
+  for (const m of coding) {
+    const cell = app.metrics(m).find(c=>c.name==='Coding')
+    assert.equal(cell.score,m.sCoding)
+    assert.equal(new URL(cell.href).searchParams.get('agents'),m.coding.config)
+    assert.equal(m.coding_index,m.coding.score)
+  }
+  app.codingOnly.value=false
   app.showStale.value=false
   assert.equal(app.filtered.value.length,rows.length-app.staleCount.value)
   console.log(rows.length,'ranked;',app.candidates.value.length,'candidates')
