@@ -3,1253 +3,661 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simon’s LLM Ranking</title>
-    <meta name="description" content="Capability-first multi-dimensional ranking of large language models. Formula v6.">
-    <link rel="icon" type="image/jpeg" href="https://zhuzihan.com/logo.jpg">
+    <title>Simon’s LLM Ranking · LLMrank</title>
+    <meta name="description" content="Compare AI models on agent performance, intelligence, coding, token prices, task costs and multimodal support. Simon’s LLM Ranking, Formula v6.">
+    <meta name="color-scheme" content="light dark">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23604fe8'/%3E%3Cpath fill='white' d='M5 24l2-9h5l-2 9zm7 0 3-14h5l-3 14zm7 0 4-18h5l-4 18z'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <style>
-/* === Theme system === */
-:root {
-    --bg: #08090a;
-    --bg-elevated: #0f1011;
-    --surface: #141516;
-    --surface-hover: #191a1b;
-    --border: rgba(255, 255, 255, 0.06);
-    --border-strong: rgba(255, 255, 255, 0.10);
-    --text: #f7f8f8;
-    --text-secondary: #d0d6e0;
-    --text-muted: #8a8f98;
-    --text-faint: #62666d;
-    --accent: #7170ff;
-    --accent-soft: rgba(113, 112, 255, 0.12);
-    --accent-hover: #828fff;
-    --success: #10b981;
-    --warn: #eab308;
-    --danger: #f43f5e;
-    --radius: 8px;
-    --radius-lg: 12px;
-    --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    --max: 1120px;
-}
-
-[data-theme="light"] {
-    --bg: #ffffff;
-    --bg-elevated: #fafafa;
-    --surface: #f3f4f6;
-    --surface-hover: #eceef0;
-    --border: rgba(0, 0, 0, 0.06);
-    --border-strong: rgba(0, 0, 0, 0.10);
-    --text: #0f0f10;
-    --text-secondary: #374151;
-    --text-muted: #6b7280;
-    --text-faint: #9ca3af;
-    --accent: #5b5af0;
-    --accent-soft: rgba(91, 90, 240, 0.10);
-    --accent-hover: #4544d6;
-    --success: #059669;
-    --warn: #ca8a04;
-    --danger: #e11d48;
-}
-
-/* Preserve hard-coded medal/table header colours across themes */
-[data-theme="light"] thead th { background: #e8e8e9; }
-[data-theme="light"] .score.hi { color: #047857; }
-[data-theme="light"] .score.mid { color: #b45309; }
-[data-theme="light"] .score.lo { color: #c2410c; }
-[data-theme="light"] .score.vlo { color: #be123c; }
-[data-theme="light"] .region.cn { color: #c2410c; border-color: rgba(194, 65, 12, 0.25); background: rgba(194, 65, 12, 0.08); }
-[data-theme="light"] .region.us { color: #2563eb; border-color: rgba(37, 99, 235, 0.25); background: rgba(37, 99, 235, 0.08); }
-[data-theme="light"] .td-rank .medal,
-[data-theme="light"] .m-rank .medal { border-color: var(--border-strong); color: var(--text-secondary); background: var(--bg-elevated); }
-[data-theme="light"] .td-rank .medal.m1,
-[data-theme="light"] .m-rank .medal.m1 { color: #b4881a; border-color: rgba(180, 136, 26, 0.30); background: rgba(180, 136, 26, 0.10); }
-[data-theme="light"] .td-rank .medal.m2,
-[data-theme="light"] .m-rank .medal.m2 { color: #4b5563; border-color: rgba(75, 85, 99, 0.30); background: rgba(75, 85, 99, 0.10); }
-[data-theme="light"] .td-rank .medal.m3,
-[data-theme="light"] .m-rank .medal.m3 { color: #92400e; border-color: rgba(146, 64, 14, 0.30); background: rgba(146, 64, 14, 0.10); }
-
-
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-        body {
-            font-family: var(--font);
-            font-feature-settings: "cv01", "ss03";
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.5;
-            min-height: 100vh;
-        }
-        [v-cloak] { display: none; }
-        a { color: var(--accent); text-decoration: none; }
-        a:hover { color: var(--accent-hover); }
-
-        .shell {
-            max-width: var(--max);
-            margin: 0 auto;
-            padding: 0 20px 64px;
-        }
-
-        /* Top bar */
-        .topbar {
-            position: sticky;
-            top: 0;
-            z-index: 20;
-            backdrop-filter: blur(12px);
-            background: color-mix(in srgb, var(--bg) 82%, transparent);
-            border-bottom: 1px solid var(--border);
-        }
-        .topbar-inner {
-            max-width: var(--max);
-            margin: 0 auto;
-            padding: 14px 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-        }
-        .brand {
-            display: inline-flex;
-            align-items: center;
-            color: var(--text);
-            font-weight: 510;
-            font-size: 14px;
-            letter-spacing: -0.01em;
-            white-space: nowrap;
-        }
-        .brand:hover { color: var(--text); text-decoration: none; }
-        .top-links {
-            display: flex;
-            align-items: center;
-            gap: 18px;
-            font-size: 13px;
-            font-weight: 510;
-            color: var(--text-muted);
-            flex-shrink: 0;
-        }
-        .top-links a { color: var(--text-muted); }
-        .top-links a:hover { color: var(--text); }
-
-        /* Theme toggle */
-        .theme-toggle {
-            appearance: none;
-            border: 0;
-            background: transparent;
-            color: var(--text-muted);
-            cursor: pointer;
-            padding: 4px;
-            border-radius: 6px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 28px;
-            height: 28px;
-            transition: color .15s, background .15s;
-        }
-        .theme-toggle:hover { color: var(--text); background: rgba(255,255,255,0.06); }
-        [data-theme="light"] .theme-toggle:hover { background: rgba(0,0,0,0.06); }
-
-        /* Hero */
-        .hero {
-            padding: 48px 0 28px;
-        }
-        .hero-kicker {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 12px;
-            font-weight: 510;
-            color: var(--text-muted);
-            letter-spacing: 0.02em;
-            text-transform: uppercase;
-            margin-bottom: 14px;
-        }
-        .hero-kicker .dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--success);
-            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
-        }
-        .hero h1 {
-            font-size: clamp(28px, 4vw, 40px);
-            font-weight: 510;
-            letter-spacing: -0.04em;
-            line-height: 1.1;
-            color: var(--text);
-            margin-bottom: 12px;
-        }
-        .hero-desc {
-            max-width: 560px;
-            color: var(--text-muted);
-            font-size: 15px;
-            line-height: 1.6;
-            margin-bottom: 22px;
-        }
-        .weight-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-        .weight-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 5px 10px;
-            border-radius: 999px;
-            border: 1px solid var(--border-strong);
-            background: rgba(255, 255, 255, 0.02);
-            font-size: 12px;
-            color: var(--text-secondary);
-            font-weight: 510;
-        }
-        .weight-chip b {
-            color: var(--text);
-            font-family: var(--mono);
-            font-weight: 500;
-            font-size: 11px;
-        }
-
-        /* Controls */
-        .controls {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            align-items: center;
-            margin: 8px 0 16px;
-        }
-        .search {
-            flex: 1 1 220px;
-            min-width: 180px;
-            position: relative;
-        }
-        .search input {
-            width: 100%;
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid var(--border-strong);
-            border-radius: 8px;
-            color: var(--text);
-            font: inherit;
-            font-size: 13px;
-            padding: 9px 12px 9px 34px;
-            outline: none;
-            transition: border-color .15s, background .15s;
-        }
-        .search input::placeholder { color: var(--text-faint); }
-        .search input:focus {
-            border-color: rgba(113, 112, 255, 0.45);
-            background: rgba(113, 112, 255, 0.04);
-        }
-        .search-icon {
-            position: absolute;
-            left: 11px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--text-faint);
-            font-size: 13px;
-            pointer-events: none;
-        }
-        /* Coverage filters */
-        .toggle {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 5px 11px 5px 9px;
-            border: 1px solid var(--border-strong);
-            border-radius: 8px;
-            background: rgba(255, 255, 255, 0.02);
-            font-size: 12px;
-            font-weight: 510;
-            color: var(--text-muted);
-            cursor: pointer;
-            user-select: none;
-            white-space: nowrap;
-            transition: border-color .12s, color .12s, background .12s;
-        }
-        .toggle:hover { color: var(--text-secondary); border-color: var(--border-strong); }
-        .toggle.on { color: var(--text); background: rgba(255, 255, 255, 0.05); }
-        .toggle input {
-            position: absolute;
-            opacity: 0;
-            width: 0;
-            height: 0;
-            pointer-events: none;
-        }
-        .toggle-track {
-            position: relative;
-            width: 26px;
-            height: 15px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.10);
-            border: 1px solid var(--border-strong);
-            transition: background .15s;
-            flex: none;
-        }
-        .toggle-knob {
-            position: absolute;
-            top: 1px;
-            left: 1px;
-            width: 11px;
-            height: 11px;
-            border-radius: 50%;
-            background: var(--text-faint);
-            transition: transform .15s, background .15s;
-        }
-        .toggle.on .toggle-track { background: rgba(113, 112, 255, 0.35); border-color: rgba(113, 112, 255, 0.5); }
-        .toggle.on .toggle-knob { transform: translateX(11px); background: var(--accent-hover); }
-        .toggle:focus-within { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
-        .toggle-label b {
-            font-weight: 600;
-            color: var(--text-secondary);
-            margin-left: 2px;
-        }
-        .seg {
-            display: inline-flex;
-            padding: 3px;
-            border: 1px solid var(--border-strong);
-            border-radius: 8px;
-            background: rgba(255, 255, 255, 0.02);
-            gap: 2px;
-        }
-        .seg button {
-            appearance: none;
-            border: 0;
-            background: transparent;
-            color: var(--text-muted);
-            font: inherit;
-            font-size: 12px;
-            font-weight: 510;
-            padding: 6px 10px;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: background .12s, color .12s;
-        }
-        .seg button.active {
-            background: rgba(255, 255, 255, 0.06);
-            color: var(--text);
-        }
-        .seg button:hover:not(.active) { color: var(--text-secondary); }
-        .meta-line {
-            margin-left: auto;
-            font-size: 12px;
-            color: var(--text-faint);
-            font-family: var(--mono);
-        }
-
-        /* Table */
-        .panel {
-            border: 1px solid var(--border-strong);
-            border-radius: var(--radius-lg);
-            background: var(--bg-elevated);
-            overflow: hidden;
-        }
-        .tbl-scroll { overflow-x: auto; }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 900px;
-        }
-        thead th {
-            position: sticky;
-            top: 0;
-            z-index: 2;
-            background: #121314;
-            color: var(--text-faint);
-            font-size: 11px;
-            font-weight: 510;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            text-align: center;
-            padding: 12px 10px;
-            border-bottom: 1px solid var(--border-strong);
-            white-space: nowrap;
-            user-select: none;
-        }
-        thead th.sortable { cursor: pointer; }
-        thead th.sortable:hover { color: var(--text-muted); }
-        thead th .w {
-            display: block;
-            margin-top: 2px;
-            font-family: var(--mono);
-            font-size: 10px;
-            color: var(--text-faint);
-            letter-spacing: 0;
-            text-transform: none;
-            font-weight: 400;
-        }
-        thead th.th-model { text-align: left; padding-left: 16px; }
-        thead th.th-rank { width: 52px; }
-        thead th.th-total { padding-right: 16px; }
-        thead a {
-            color: inherit;
-            text-decoration: none;
-        }
-        thead a:hover { color: var(--accent); }
-
-        tbody tr {
-            border-bottom: 1px solid var(--border);
-            transition: background .12s;
-        }
-        tbody tr:last-child { border-bottom: 0; }
-        tbody tr:hover { background: var(--surface-hover); }
-        tbody tr.top3 { background: rgba(113, 112, 255, 0.03); }
-        tbody tr.top3:hover { background: rgba(113, 112, 255, 0.06); }
-
-        td {
-            padding: 11px 10px;
-            text-align: center;
-            font-size: 13px;
-            vertical-align: middle;
-        }
-        .td-rank {
-            font-family: var(--mono);
-            font-size: 12px;
-            font-weight: 500;
-            color: var(--text-faint);
-        }
-        .td-rank .medal {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-width: 28px;
-            height: 22px;
-            padding: 0 6px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 600;
-            border: 1px solid var(--border-strong);
-            color: var(--text-secondary);
-            background: rgba(255, 255, 255, 0.02);
-        }
-        .td-rank .medal.m1 { color: #f5d76e; border-color: rgba(245, 215, 110, 0.25); background: rgba(245, 215, 110, 0.08); }
-        .td-rank .medal.m2 { color: #c9ced8; border-color: rgba(201, 206, 216, 0.25); background: rgba(201, 206, 216, 0.08); }
-        .td-rank .medal.m3 { color: #d0a37a; border-color: rgba(208, 163, 122, 0.25); background: rgba(208, 163, 122, 0.08); }
-
-        .td-model { text-align: left; padding-left: 16px; }
-        .model-cell {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            min-width: 180px;
-        }
-        .region {
-            flex: 0 0 auto;
-            font-family: var(--mono);
-            font-size: 10px;
-            font-weight: 500;
-            letter-spacing: 0.04em;
-            padding: 2px 6px;
-            border-radius: 4px;
-            border: 1px solid var(--border-strong);
-            color: var(--text-muted);
-            background: rgba(255, 255, 255, 0.02);
-        }
-        .region.cn { color: #fb923c; border-color: rgba(251, 146, 60, 0.25); background: rgba(251, 146, 60, 0.08); }
-        .region.us { color: #60a5fa; border-color: rgba(96, 165, 250, 0.25); background: rgba(96, 165, 250, 0.08); }
-        .model-name {
-            color: var(--text);
-            font-weight: 510;
-            font-size: 13.5px;
-            letter-spacing: -0.01em;
-        }
-        .model-name:hover { color: var(--accent-hover); text-decoration: none; }
-
-        .vendor-pill {
-            display: inline-flex;
-            align-items: center;
-            padding: 3px 9px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 510;
-            color: var(--text-secondary);
-            border: 1px solid var(--border-strong);
-            background: rgba(255, 255, 255, 0.02);
-            white-space: nowrap;
-        }
-        /* Provenance badge: how much of a row is actually measured. */
-        .status-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 2px 7px;
-            border-radius: 999px;
-            font-size: 10px;
-            font-weight: 600;
-            letter-spacing: 0.02em;
-            text-transform: uppercase;
-            white-space: nowrap;
-            cursor: help;
-            border: 1px solid transparent;
-        }
-        .status-badge .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
-        /* Keep the provenance badge clear of the model name. */
-        .td-model .model-cell .status-badge,
-        .m-name-row .status-badge { margin-left: 9px; }
-        .status-badge.verified {
-            color: var(--success);
-            border-color: rgba(16, 185, 129, 0.35);
-            background: rgba(16, 185, 129, 0.10);
-        }
-        .status-badge.prior_aa {
-            color: var(--warn);
-            border-color: rgba(234, 179, 8, 0.4);
-            background: rgba(234, 179, 8, 0.12);
-        }
-        .effort-note, .pending { margin: 12px 0; color: var(--text-secondary); font-size: 13px; line-height: 1.6; }
-        .samples { font-size: 11px; color: var(--text-secondary); max-width: 130px; overflow-wrap: anywhere; }
-        .samples summary { cursor: pointer; }
-        .samples div { padding: 2px 0; }
-        .pending a, .explain li a { color: var(--accent); text-decoration: underline; }
-        .vendor-pill:hover {
-            border-color: var(--border-strong);            color: var(--text);
-            text-decoration: none;
-            background: rgba(255, 255, 255, 0.04);
-        }
-
-        .score {
-            font-family: var(--mono);
-            font-size: 12.5px;
-            font-weight: 500;
-            font-variant-numeric: tabular-nums;
-        }
-        .score.hi { color: #34d399; }
-        .score.mid { color: #fbbf24; }
-        .score.lo { color: #fb923c; }
-        .score.vlo { color: #fb7185; }
-
-        .price-cell {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 2px;
-        }
-        .price-eff {
-            font-family: var(--mono);
-            font-size: 11px;
-            color: var(--text-faint);
-        }
-
-        .total-cell {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            justify-content: center;
-        }
-        .total-num {
-            font-family: var(--mono);
-            font-size: 13px;
-            font-weight: 500;
-            color: var(--text);
-            font-variant-numeric: tabular-nums;
-        }
-        .tier {
-            font-size: 10px;
-            font-weight: 600;
-            letter-spacing: 0.04em;
-            padding: 2px 7px;
-            border-radius: 999px;
-            border: 1px solid transparent;
-        }
-
-        .status {
-            text-align: center;
-            padding: 48px 20px;
-            color: var(--text-muted);
-            font-size: 14px;
-        }
-        .status.error { color: #fb7185; }
-
-        /* Sections */
-        .section {
-            margin-top: 48px;
-        }
-        .section-head {
-            display: flex;
-            align-items: baseline;
-            justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 16px;
-        }
-        .section-head h2 {
-            font-size: 15px;
-            font-weight: 510;
-            letter-spacing: -0.01em;
-            color: var(--text);
-        }
-        .section-head p {
-            font-size: 12px;
-            color: var(--text-faint);
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 10px;
-        }
-        .card {
-            border: 1px solid var(--border-strong);
-            border-radius: var(--radius);
-            background: rgba(255, 255, 255, 0.02);
-            padding: 16px;
-            transition: border-color .15s, background .15s;
-        }
-        .card:hover {
-            border-color: rgba(113, 112, 255, 0.28);
-            background: rgba(113, 112, 255, 0.04);
-        }
-        .card .label {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            margin-bottom: 8px;
-        }
-        .card h3 {
-            font-size: 13px;
-            font-weight: 510;
-            color: var(--text);
-            letter-spacing: -0.01em;
-        }
-        .card .pct {
-            font-family: var(--mono);
-            font-size: 11px;
-            font-weight: 500;
-            color: var(--accent);
-            background: var(--accent-soft);
-            border-radius: 999px;
-            padding: 2px 7px;
-        }
-        .card p {
-            font-size: 12.5px;
-            line-height: 1.55;
-            color: var(--text-muted);
-        }
-
-        .source-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 10px;
-        }
-        .source {
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 14px 16px;
-            background: transparent;
-        }
-        .source h3 {
-            font-size: 13px;
-            font-weight: 510;
-            margin-bottom: 4px;
-        }
-        .source h3 a { color: var(--text); }
-        .source h3 a:hover { color: var(--accent); }
-        .source p {
-            font-size: 12.5px;
-            color: var(--text-muted);
-            line-height: 1.5;
-        }
-
-        .legend {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px 14px;
-            margin-top: 14px;
-            padding-top: 14px;
-            border-top: 1px solid var(--border);
-        }
-        .leg {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 11px;
-            color: var(--text-faint);
-        }
-        .leg i {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            display: inline-block;
-        }
-
-        /* "How the ranking works" explainer */
-        .explain { margin-top: 28px; }
-        .explain h3 {
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--text);
-            margin: 22px 0 8px;
-            letter-spacing: -0.01em;
-        }
-        .explain h3:first-child { margin-top: 0; }
-        .explain p {
-            font-size: 13px;
-            line-height: 1.75;
-            color: var(--text-secondary);
-            margin: 0 0 10px;
-        }
-        .explain p.muted { color: var(--text-muted); }
-        .explain ol {
-            margin: 0 0 10px;
-            padding-left: 20px;
-            font-size: 13px;
-            line-height: 1.75;
-            color: var(--text-secondary);
-        }
-        .explain ol li { margin-bottom: 4px; }
-        .explain ul {
-            margin: 0 0 10px;
-            padding-left: 20px;
-            font-size: 13px;
-            line-height: 1.75;
-            color: var(--text-secondary);
-        }
-        .explain ul li { margin-bottom: 4px; }
-        .explain code {
-            font-family: var(--mono);
-            font-size: 12px;
-            padding: 1px 5px;
-            border-radius: 4px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            color: var(--text);
-        }
-        .status-legend {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 12px;
-            margin: 22px 0 4px;
-        }
-        .status-item {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            padding: 16px;
-            border-radius: var(--radius-lg);
-            background: var(--surface);
-            border: 1px solid var(--border);
-        }
-        .status-item h4 {
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text);
-            margin: 0 0 6px;
-        }
-        .status-item p {
-            font-size: 12px;
-            line-height: 1.65;
-            color: var(--text-muted);
-            margin: 0;
-        }
-        .status-item .status-badge { align-self: flex-start; }
-        @media (max-width: 820px) {
-            .status-legend { grid-template-columns: 1fr; }
-        }
-
-        footer {
-            margin-top: 56px;
-            padding-top: 20px;
-            border-top: 1px solid var(--border);
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            gap: 12px;
-            font-size: 12px;
-            color: var(--text-faint);
-        }
-        footer a { color: var(--text-muted); }
-        footer a:hover { color: var(--text); }
-
-        /* Mobile card list (desktop uses table) */
-        .mobile-list { display: none; }
-
-        @media (max-width: 820px) {
-            .shell { padding: 0 14px 48px; }
-            .topbar-inner { padding: 12px 14px; gap: 10px; }
-            .brand { font-size: 13px; }
-            .top-links { gap: 12px; font-size: 12px; }
-            .top-links a:nth-child(1),
-            .top-links a:nth-child(2) { display: none; }
-
-            .hero { padding: 28px 0 18px; }
-            .hero h1 {
-                font-size: 26px;
-                letter-spacing: -0.03em;
-                margin-bottom: 10px;
-            }
-            .hero-desc {
-                font-size: 13.5px;
-                margin-bottom: 14px;
-            }
-            .weight-row { gap: 6px; }
-            .weight-chip {
-                padding: 4px 8px;
-                font-size: 11px;
-            }
-
-            .controls {
-                flex-direction: column;
-                align-items: stretch;
-                gap: 8px;
-                margin-bottom: 12px;
-            }
-            .search { flex: none; min-width: 0; width: 100%; }
-            .search input {
-                font-size: 16px; /* avoid iOS zoom */
-                padding: 11px 12px 11px 34px;
-            }
-            .seg {
-                width: 100%;
-                display: grid;
-                grid-template-columns: repeat(3, 1fr);
-            }
-            .seg button {
-                padding: 9px 8px;
-                font-size: 13px;
-                min-height: 40px;
-            }
-            .meta-line {
-                margin-left: 0;
-                width: 100%;
-                font-size: 11px;
-            }
-
-            /* Hide wide table; show cards */
-            .tbl-scroll { display: none; }
-            .mobile-list {
-                display: flex;
-                flex-direction: column;
-                gap: 8px;
-                padding: 8px;
-            }
-            .m-card {
-                border: 1px solid var(--border-strong);
-                border-radius: 10px;
-                background: rgba(255, 255, 255, 0.02);
-                padding: 12px 12px 10px;
-            }
-            .m-card.top3 {
-                background: rgba(113, 112, 255, 0.04);
-                border-color: rgba(113, 112, 255, 0.18);
-            }
-            .m-card-top {
-                display: flex;
-                align-items: flex-start;
-                justify-content: space-between;
-                gap: 10px;
-                margin-bottom: 10px;
-            }
-            .m-card-left {
-                display: flex;
-                align-items: flex-start;
-                gap: 10px;
-                min-width: 0;
-                flex: 1;
-            }
-            .m-rank {
-                flex: 0 0 auto;
-                font-family: var(--mono);
-                font-size: 12px;
-                font-weight: 500;
-                color: var(--text-faint);
-                min-width: 28px;
-                text-align: center;
-                padding-top: 2px;
-            }
-            .m-rank .medal {
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                min-width: 28px;
-                height: 22px;
-                padding: 0 6px;
-                border-radius: 999px;
-                font-size: 11px;
-                font-weight: 600;
-                border: 1px solid var(--border-strong);
-                color: var(--text-secondary);
-                background: rgba(255, 255, 255, 0.02);
-            }
-            .m-rank .medal.m1 { color: #f5d76e; border-color: rgba(245, 215, 110, 0.25); background: rgba(245, 215, 110, 0.08); }
-            .m-rank .medal.m2 { color: #c9ced8; border-color: rgba(201, 206, 216, 0.25); background: rgba(201, 206, 216, 0.08); }
-            .m-rank .medal.m3 { color: #d0a37a; border-color: rgba(208, 163, 122, 0.25); background: rgba(208, 163, 122, 0.08); }
-            .m-identity { min-width: 0; }
-            .m-name-row {
-                display: flex;
-                align-items: center;
-                gap: 6px;
-                flex-wrap: wrap;
-            }
-            .m-name {
-                color: var(--text);
-                font-weight: 510;
-                font-size: 14px;
-                letter-spacing: -0.01em;
-                line-height: 1.25;
-            }
-            .m-name:hover { color: var(--accent-hover); text-decoration: none; }
-            .m-meta {
-                display: flex;
-                align-items: center;
-                gap: 6px;
-                margin-top: 5px;
-                flex-wrap: wrap;
-            }
-            .m-total {
-                flex: 0 0 auto;
-                text-align: right;
-            }
-            .m-total .total-num {
-                display: block;
-                font-size: 16px;
-                line-height: 1.1;
-                margin-bottom: 4px;
-            }
-            .m-scores {
-                display: grid;
-                grid-template-columns: repeat(3, minmax(0, 1fr));
-                gap: 4px;
-                border-top: 1px solid var(--border);
-                padding-top: 10px;
-            }
-            .m-score {
-                text-align: center;
-                min-width: 0;
-            }
-            .m-score .k {
-                display: block;
-                font-size: 9px;
-                letter-spacing: 0.04em;
-                text-transform: uppercase;
-                color: var(--text-faint);
-                margin-bottom: 3px;
-                font-weight: 510;
-            }
-            .m-score .v {
-                font-family: var(--mono);
-                font-size: 12px;
-                font-weight: 500;
-                font-variant-numeric: tabular-nums;
-            }
-            .m-score .sub {
-                display: block;
-                margin-top: 1px;
-                font-family: var(--mono);
-                font-size: 9.5px;
-                color: var(--text-faint);
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
-            }
-            .m-empty {
-                text-align: center;
-                padding: 28px 12px;
-                color: var(--text-muted);
-                font-size: 13px;
-            }
-
-            .section { margin-top: 36px; }
-            .section-head {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 4px;
-                margin-bottom: 12px;
-            }
-            .grid { grid-template-columns: 1fr; gap: 8px; }
-            .source-grid { grid-template-columns: 1fr; }
-            .legend { gap: 8px 12px; }
-            footer {
-                margin-top: 40px;
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 8px;
-            }
-        }
-
-        @media (max-width: 380px) {
-            .m-scores { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
-            .m-score .v { font-size: 11px; }
-            .brand { font-size: 12.5px; }
-        }
-     .m-score .sub, .price-eff { white-space: normal; overflow-wrap: anywhere; }
-        .explain summary { cursor:pointer; margin:16px 0; }
-        .weight-row { flex-wrap:wrap; }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700;750;800&amp;display=swap" rel="stylesheet">
     <script>
-    (function(){
-        var s=null;
-        try{s=localStorage.getItem('llmrank-theme');}catch(_){}
-        var t=s||(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
-        document.documentElement.setAttribute('data-theme',t);
-    })();
+        try {
+            const saved = localStorage.getItem('llmrank-theme')
+            if (saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches))
+                document.documentElement.dataset.theme = 'dark'
+        } catch (_) {}
     </script>
+    <style>
+        :root {
+            --page:#f6f7fb; --paper:#fff; --head:#f9fafd; --inset:#f2f3f8; --hover:#f8f8ff;
+            --text:#181c2b; --ink:#353c50; --muted:#687086; --quiet:#858ca1;
+            --edge:#e3e6ef; --line:#eceef4; --line-dark:#dce0eb; --brand:#6049eb;
+            --accent:#5640d5; --tint:#efedff; --peak:#078267; --amber:#975b17;
+            --shadow:0 6px 24px -14px #2e326521, 0 1px 3px #262c5210;
+            --pop-shadow:0 12px 42px -9px #20244230,0 4px 10px #2024420d;
+            color-scheme: light;
+        }
+        :root[data-theme="dark"] {
+            --page:#0f1119; --paper:#171a24; --head:#1d202d; --inset:#232736; --hover:#202335;
+            --text:#f1f2fa; --ink:#d4d7e6; --muted:#a2abc2; --quiet:#8e97ae;
+            --edge:#2c3041; --line:#282c3c; --line-dark:#383e53; --brand:#9888ff;
+            --accent:#ad9eff; --tint:#2c284d; --peak:#69dcb6; --amber:#efb668;
+            --shadow:0 4px 20px #0001; --pop-shadow:0 14px 35px #0005; color-scheme: dark;
+        }
+        * { box-sizing:border-box }
+        html { scroll-behavior:smooth; scroll-padding-top:24px; -webkit-text-size-adjust:100% }
+        body {
+            margin:0; background:var(--page); color:var(--text); font:14px/1.5 'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+            -webkit-font-smoothing:antialiased; font-feature-settings:'cv11','ss01'; font-variant-numeric:tabular-nums;
+        }
+        [v-cloak],.defs { display:none }
+        .sr { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden }
+        a { color:inherit; text-decoration:none }
+        button,select,input { font:inherit; color:inherit; background:none; border:0; padding:0; margin:0; min-width:0 }
+        button,select,summary { cursor:pointer }
+        button,a,summary,.control,.select,.record { transition:background-color .15s,color .15s,border-color .15s,box-shadow .15s }
+        :focus-visible { outline:3px solid var(--brand); outline-offset:3px }
+        button,.link,.gh,.select,.wordmark,.date,.filters label, .endnote a { display:inline-flex; align-items:center; gap:8px }
+        .ico { width:17px; height:17px; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; fill:none; flex:none; pointer-events:none }
+        .up { transform:rotate(180deg) }
+        .wrap { width:min(1224px,92%); margin-inline:auto }
+        .top { background:var(--paper); border-bottom:1px solid var(--edge) }
+        .top-inner,nav,.actions,.title-line,.meta,.toolbar,.view,.result-controls,.sort-mobile,.endnote,.section-title,footer { display:flex; align-items:center }
+        .top-inner { height:70px; gap:58px }
+        .wordmark { font-size:21px; font-weight:750; letter-spacing:-1px; line-height:1 }
+        .wordmark svg { width:34px; height:32px }
+        nav { align-self:stretch; gap:32px }
+        nav a,.gh { display:flex; align-items:center; color:var(--muted); font-size:13.5px; font-weight:550; position:relative }
+        nav a { height:100% }
+        nav a.active,nav a:hover,a:hover,.endnote a:hover { color:var(--accent) }
+        nav a.active:after { content:""; position:absolute; inset:auto 0 -1px; height:3px; border-radius:3px 3px 0 0; background:var(--brand) }
+        .actions { margin-left:auto; gap:16px }
+        .gh { color:var(--ink); gap:8px }
+        .gh:after { content:""; height:20px; width:1px; background:var(--edge); margin-left:13px }
+        .gh .ico,.actions .ico { width:19px; height:19px }
+        .icon-btn { width:34px; height:34px; flex:none; color:var(--muted); border-radius:8px; justify-content:center }
+        .icon-btn:hover { color:var(--accent); background:var(--tint) }
+        .hero { position:relative; isolation:isolate; overflow:hidden; padding:46px 0 38px }
+        .hero:before { content:""; position:absolute; inset:0; z-index:-2;
+            background:radial-gradient(ellipse 34% 72% at 70% 62%, #8c72ff18,transparent),radial-gradient(ellipse 23% 60% at 91% 53%,#629dff15,transparent) }
+        .waves { width:min(66%,1090px); height:108%; position:absolute; top:0; left:max(35%,calc(50% - 220px)); z-index:-1;
+            mask-image:linear-gradient(to right,transparent 0%,#000 31%,#000 84%,transparent 100%),linear-gradient(transparent,#000 23%,#000 75%,transparent 96%);
+            mask-composite:intersect; pointer-events:none }
+        [data-theme="dark"] .waves { opacity:.78 }
+        .title-line { gap:16px }
+        h1,h2,h3,p { margin:0 }
+        h1 { font-size:clamp(36px,3.25vw,48px); font-weight:700; line-height:1.14; letter-spacing:-.052em }
+        .version { font-size:11.5px; letter-spacing:.01em; color:var(--accent); font-weight:600; background:var(--tint); padding:4px 9px;
+            border:1px solid color-mix(in srgb,var(--brand) 15%,transparent); border-radius:7px; white-space:nowrap }
+        .title-line .version { margin-top:5px }
+        .meta { margin-top:14px; color:var(--muted); font-size:13.5px; gap:15px; line-height:20px }
+        .meta strong { color:var(--ink); font-weight:650 }
+        .meta i { width:1px; height:13px; background:var(--line-dark) }
+        .date { gap:7px }
+        .date .ico { width:15px; height:15px }
+        .board,.waiting,.rules,.sources { border:1px solid var(--edge); background:var(--paper); border-radius:16px; box-shadow:var(--shadow) }
+        .toolbar { gap:12px; padding:18px 22px; flex-wrap:wrap }
+        .search,.control,.select { height:40px; border:1px solid var(--line-dark); border-radius:9px; background:var(--paper); font-size:13px; font-weight:500; color:var(--ink);
+            box-shadow:0 1px 2px #272f4b07 }
+        .search { display:flex; align-items:center; gap:10px; flex:1 1 260px; max-width:360px; color:var(--quiet); padding:0 12px; font-weight:400 }
+        .search input { width:100%; height:100%; outline:0; color:var(--text) }
+        .search input::placeholder { color:var(--muted); opacity:.9 }
+        kbd { background:var(--head); border:1px solid var(--edge); color:var(--muted); font-family:inherit; line-height:18px; font-size:11px; min-width:20px; text-align:center; border-radius:4px }
+        .control:hover,.select:hover,.search:hover { border-color:var(--quiet) }
+        .search:focus-within,.select:focus-within { border-color:var(--brand); box-shadow:0 0 0 3px var(--tint) }
+        .select { position:relative; overflow:hidden }
+        .select .ico { position:absolute; left:12px; color:var(--muted) }
+        .select .drop { left:auto; right:11px; width:14px; height:14px; stroke-width:2.2 }
+        .select select { width:100%; height:100%; padding:0 32px 0 38px; appearance:none; outline:0 }
+        .select option { background:var(--paper); color:var(--ink) }
+        .control { padding:0 14px; justify-content:center }
+        .control.selected { background:var(--tint); color:var(--accent); border-color:transparent }
+        .control b { display:inline-block; padding:1px 5px; font-size:11px; border-radius:6px; background:var(--brand); color:var(--paper) }
+        .filters { position:relative }
+        .options { position:absolute; top:calc(100% + 8px); left:0; width:238px; padding:8px; z-index:5; background:var(--paper);
+            border:1px solid var(--edge); box-shadow:var(--pop-shadow); border-radius:12px }
+        .pop-head,.options label { padding:10px; font-size:13px }
+        .pop-head { display:flex; justify-content:space-between; font-weight:600; padding-bottom:6px }
+        .pop-head button,.result-controls>button,.empty a,.empty button { color:var(--accent); font-weight:550; font-size:12px }
+        .options label { display:flex; border-radius:6px; gap:10px; cursor:pointer; color:var(--ink) }
+        .options label:hover { background:var(--inset) }
+        .options input { width:15px; height:15px; accent-color:var(--accent) }
+        .options span { margin-left:auto; font-size:12px; color:var(--muted) }
+        .view { margin-left:auto; background:var(--inset); border-radius:10px; padding:4px; gap:2px }
+        .view button { height:32px; border-radius:7px; padding:0 14px; color:var(--muted); font-size:12.5px; font-weight:550; justify-content:center }
+        .view button:hover { color:var(--text) }
+        .view button[aria-pressed=true] { background:var(--paper); color:var(--accent); box-shadow:0 1px 4px #1e234222,0 0 0 1px #25244706; font-weight:600 }
+        .layout { margin-left:2px; padding-left:14px; border-left:1px solid var(--edge) }
+        .layout .ico { width:19px; height:19px }
+        .result-controls,.endnote { font-size:12px; gap:14px; color:var(--muted); padding:0 22px 15px; flex-wrap:wrap }
+        .endnote { border-top:1px solid var(--line); padding:15px 22px; justify-content:space-between }
+        .endnote .ico { width:14px }
+        .unit-hint,.sort-mobile { margin-left:auto }
+        .sort-mobile .select { height:32px; font-size:12px }
+        .sort-mobile select { padding-left:12px }
+        .empty { padding:45px 16px; display:grid; justify-items:center; gap:8px; color:var(--muted); text-align:center }
+        .empty strong { font-size:16px; color:var(--text); font-weight:600 }
+
+        /* One column definition keeps the sticky labels and all rows aligned. */
+        .row { display:grid; grid-template-columns:6.7% 24.5% 12% repeat(6,minmax(0,1fr)) 4.6%; align-items:center }
+        .heading { position:sticky; top:0; z-index:2; background:var(--head); height:48px; color:var(--muted);
+            border-block:1px solid var(--edge); font-size:12px; font-weight:550; text-align:center }
+        .model-label { text-align:left }
+        .heading button { gap:4px; justify-content:center; height:44px; white-space:nowrap; position:relative; left:7px }
+        .heading .ico { width:13px; height:13px; opacity:.56; stroke-width:1.9 }
+        .heading .chosen,.heading button:hover { color:var(--accent) }
+        .heading .chosen { font-weight:650 }
+        .heading .chosen .ico { opacity:1; stroke-width:2.4; width:14px; height:14px }
+        .entry+.entry { border-top:1px solid var(--line) }
+        .record { min-height:70px; cursor:pointer; padding-block:12px; color:var(--ink) }
+        .record:hover,.expanded>.record { background:var(--hover) }
+        .record:hover .reveal button,.expanded .reveal button { color:var(--accent) }
+        .position,.model,.overall,.total,.reveal,.metric,.logo,.byline { display:flex; align-items:center }
+        .position,.overall,.metric,.logo,.reveal { justify-content:center }
+        .position { position:relative; height:34px; font-size:13px; font-weight:500; color:var(--muted) }
+        .position svg { position:absolute; width:36px; height:32px; opacity:.9 }
+        .position:has(svg) span { font-size:14px; font-weight:700; margin-top:-1px }
+        .p1 { color:#c78b14 }
+        .p2 { color:#838fa3 }
+        .p3 { color:#bd7445 }
+        [data-theme="dark"] .p1 { color:#f5c350 }
+        [data-theme="dark"] .p2 { color:#b4c4da }
+        [data-theme="dark"] .p3 { color:#e2a577 }
+        .model { gap:13px; min-width:0 }
+        .logo { width:36px; height:36px; border-radius:10px; flex:none; background:var(--paper); color:var(--text); fill:currentColor; font-weight:700;
+            box-shadow:0 1px 3px #10193206,0 0 0 1px var(--line) }
+        .logo svg { width:25px; height:25px }
+        .identity { min-width:0; line-height:1.4; overflow-wrap:anywhere }
+        .name { color:var(--text); font-size:14.5px; font-weight:620; letter-spacing:-.02em }
+        .byline { color:var(--muted); font-size:12px; gap:2px 6px; margin-top:3px; flex-wrap:wrap }
+        .byline .sep { color:var(--quiet) }
+        .prior,.free { font-size:10.5px; font-weight:550; white-space:nowrap; color:var(--amber); background:color-mix(in srgb,currentColor 9%,transparent); padding:1px 5px; border-radius:4px }
+        .free { color:var(--peak) }
+        .overall>div { width:77px }
+        .total { gap:7px; justify-content:space-between }
+        .total strong { font-size:18px; font-weight:680; color:var(--text); letter-spacing:-.035em; line-height:1.25 }
+        .grade { display:inline-grid; place-items:center; min-width:25px; height:19px; font-size:11px; line-height:1; border-radius:5px; font-weight:650 }
+        .track { height:4px; margin-top:6px; background:var(--inset); border-radius:10px; overflow:hidden }
+        .track i { display:block; height:100%; background:linear-gradient(90deg,#8979fe,#6350ec); border-radius:inherit }
+        .metric { font-size:14px; font-weight:500; letter-spacing:-.015em }
+        .metric.peak .num { color:var(--peak); font-weight:650 }
+        .metric.missing .num { color:var(--quiet); font-weight:400 }
+        .reveal .ico,summary .ico { transition:transform .18s }
+        .reveal .icon-btn { color:var(--quiet); width:32px; height:32px }
+        .expanded .reveal .ico,details[open]>summary .ico { transform:rotate(180deg) }
+        .breakdown { padding:20px 24px 24px; background:var(--head); border-top:1px solid var(--line); font-size:12px; color:var(--muted); overflow-wrap:anywhere }
+        .detail-title,.part-name,.sample,.rules h3,.pop-head { display:flex; align-items:center; justify-content:space-between; gap:8px }
+        .detail-title { flex-wrap:wrap; margin-bottom:12px }
+        .detail-title strong { color:var(--text); font-size:14px; font-weight:600 }
+        .old { color:var(--amber) }
+        .detail-note { margin-bottom:12px }
+        .parts { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px }
+        .part { min-width:0; background:var(--paper); border:1px solid var(--edge); border-radius:10px; padding:13px }
+        .part-name { color:var(--text); font-weight:600; flex-wrap:wrap }
+        .part-name span,.part-score small { color:var(--muted); font-size:11px; font-weight:500 }
+        .part-score { font-size:17px; color:var(--ink); margin:7px 0 2px; font-weight:650 }
+        .link { gap:3px; color:var(--accent); font-weight:500 }
+        .link:hover,.pop-head button:hover,.result-controls>button:hover { text-decoration:underline; text-underline-offset:3px }
+        .link .ico,.sources .ico { width:14px; height:14px }
+        .part p { font-size:11px; margin-top:4px }
+        .part details { margin-top:10px; padding-top:8px; border-top:1px solid var(--line); font-size:11px }
+        .part summary { color:var(--accent); font-weight:550 }
+        .sample { align-items:baseline; margin-top:4px }
+        .sample b { font-weight:550; color:var(--ink) }
+        .sample span:first-letter { text-transform:uppercase }
+
+        /* Cards use the same model, weights and expanded details as table rows. */
+        .cards .matrix { background:var(--page); border-top:1px solid var(--edge); padding:14px;
+            display:grid; align-items:start; grid-template-columns:repeat(auto-fit,minmax(min(342px,100%),1fr)); gap:14px }
+        .cards .entry { border:1px solid var(--edge); border-radius:13px; background:var(--paper); overflow:hidden }
+        .cards .entry:only-child { grid-column:1/-1 }
+        .cards .record { padding:14px; grid-template-columns:repeat(6,minmax(0,1fr)); row-gap:12px }
+        .cards .position { grid-row:1; grid-column:1; width:31px; justify-self:start }
+        .cards .position svg { width:31px }
+        .cards .model { grid-row:1; grid-column:1/-1; margin-left:38px; margin-right:52px; gap:10px }
+        .cards .byline { font-size:11px }
+        .cards .logo { width:30px; height:30px; border-radius:8px }
+        .cards .logo svg { width:21px; height:21px }
+        .cards .name { font-size:14px }
+        .cards .overall { grid-row:1; grid-column:5/7; justify-self:end }
+        .cards .overall>div { width:43px }
+        .cards .total { gap:2px; flex-direction:column }
+        .cards .track { display:none }
+        .cards .metric { grid-column:span 2; flex-direction:column; gap:3px; font-size:14px; font-weight:600 }
+        .cards .metric span:first-child { font-size:11.5px; font-weight:450; color:var(--muted) }
+        .cards .reveal { grid-column:1/-1; border-top:1px solid var(--line); padding-top:5px; margin-bottom:-9px }
+        .cards .reveal button { width:100%; gap:6px; font-size:12px; color:var(--muted) }
+        .cards .reveal button:before { content:'Score breakdown' }
+        .cards .reveal .ico { width:14px }
+        .cards .breakdown { padding:14px }
+        .cards .parts { grid-template-columns:repeat(2,minmax(0,1fr)) }
+        .cards .part { padding:10px }
+        .cards .detail-title strong { display:none }
+        .cards .result-controls { gap:8px }
+
+        /* Reference material */
+        .waiting { margin-top:18px; border-radius:12px; padding:0 22px }
+        .waiting summary,.explain summary,.waiting-row,.sources strong { display:flex; align-items:center; justify-content:space-between; gap:10px }
+        .waiting summary,.explain summary { list-style:none; font-weight:580; color:var(--text); min-height:56px }
+        summary::-webkit-details-marker { display:none }
+        .waiting summary span { margin-right:auto; border-radius:5px; background:var(--inset); color:var(--muted); padding:2px 7px; font-size:12px }
+        .waiting-row { color:var(--muted); border-top:1px solid var(--line); padding-block:12px; font-size:13px }
+        .info { margin-top:62px }
+        .section-title { gap:14px }
+        h2 { font-size:28px; font-weight:650; letter-spacing:-.044em }
+        .info p,.sources span { font-size:13px; line-height:1.75; color:var(--muted) }
+        .intro-copy { margin:7px 0 22px }
+        .rules,.sources { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); overflow:hidden; gap:1px; background:var(--edge) }
+        .rules>div,.sources a { background:var(--paper); padding:24px }
+        .rules h3,.sources strong { font-size:14px; letter-spacing:-.015em; margin:0 0 8px; font-weight:600 }
+        .rules h3 i { width:8px; height:8px; border-radius:50%; background:hsl(calc(253 - var(--i)*13) 79% 63%) }
+        .rules h3 b { margin-left:auto; font-weight:600; color:var(--accent) }
+        .explain { margin-top:20px }
+        .explain details { border-bottom:1px solid var(--edge); padding:0 5px }
+        .explain p { margin-bottom:12px; max-width:100ch }
+        .legend { display:flex; gap:10px 22px; flex-wrap:wrap; margin:18px 0 24px }
+        .legend span { font-size:12px; color:var(--muted) }
+        .legend b { margin-right:7px }
+        .sources { margin-top:18px; grid-template-columns:repeat(5,minmax(0,1fr)) }
+        .sources a:hover { background:var(--hover) }
+        footer { margin-top:54px; padding:26px 0 42px; border-top:1px solid var(--edge); gap:24px; color:var(--muted); font-size:12px }
+        footer a:first-child { margin-right:auto; color:var(--ink); font-weight:600 }
+
+        @media (max-width:1120px) {
+            .wrap { width:95% }
+            .parts { grid-template-columns:repeat(3,minmax(0,1fr)) }
+            .model { gap:9px }
+            .name { font-size:13.5px }
+            .metric { font-size:13px }
+            .heading { font-size:11.5px }
+            .heading button { gap:1px; left:5px }
+            .overall>div { width:68px }
+            .total strong { font-size:16px }
+            .sources a { padding:18px }
+            .waves { left:40% }
+        }
+        @media (max-width:930px) {
+            .top-inner { gap:32px }
+            nav { gap:24px }
+            .hero { padding:32px 0 }
+            .heading { font-size:11px }
+            .view button { font-size:12px; padding:0 9px }
+            .toolbar { gap:10px; padding:15px }
+            .search { max-width:unset; flex-basis:215px }
+            .filters .options { left:auto; right:0 }
+            .rules,.sources { grid-template-columns:repeat(2,minmax(0,1fr)) }
+            .sources a:last-child { grid-column:1/-1 }
+            .cards .model { grid-column:1/-1; margin-right:52px }
+            .result-controls { padding:0 15px 12px }
+            .waves { left:46%; width:64%; opacity:.75 }
+        }
+        @media (max-width:755px) {
+            .wrap { width:calc(100% - 36px) }
+            .top-inner { height:58px; gap:16px }
+            .wordmark { font-size:19px }
+            .wordmark svg { width:28px; height:26px }
+            .gh span,.gh:after,nav a:first-child,kbd { display:none }
+            .actions { gap:9px; margin-left:0 }
+            nav { margin-left:auto; gap:16px }
+            nav a { font-size:12px }
+            .hero { padding:28px 0 24px }
+            h1 { font-size:32px }
+            .title-line { gap:11px }
+            .version { font-size:10px; padding:3px 6px }
+            .meta { font-size:12px; margin-top:11px; gap:10px; flex-wrap:wrap }
+            .waves { left:54%; width:70%; opacity:.48 }
+            .toolbar { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px }
+            .search { grid-column:1/-1; font-size:16px; max-width:none; height:42px }
+            .search input::placeholder { font-size:14px }
+            .control,.select { height:38px; font-size:12.5px }
+            .region { grid-column:1 }
+            .view { margin:0; grid-column:1/-1 }
+            .view button { flex:1 }
+            .cards .matrix { grid-template-columns:1fr; padding:12px 0; border:0; gap:12px }
+            .board.cards { background:none; border:none; box-shadow:none }
+            .cards .toolbar { background:var(--paper); border:1px solid var(--edge); border-bottom:0; border-radius:14px 14px 0 0 }
+            .cards .result-controls { background:var(--paper); border:1px solid var(--edge); border-top:0; border-radius:0 0 14px 14px; padding:0 15px 12px }
+            .cards .entry { box-shadow:var(--shadow) }
+            .cards .record { padding:16px 14px; row-gap:16px }
+            .cards .reveal button { height:36px }
+            .cards .parts { grid-template-columns:repeat(2,minmax(0,1fr)) }
+            .endnote { padding:12px 3px }
+            .info { margin-top:38px }
+            .rules>div,.sources a { padding:18px }
+            .waiting { padding:0 16px }
+            .waiting-row { flex-direction:column; align-items:start; gap:4px }
+            .sort-mobile .select { border-color:var(--edge) }
+            .sort-mobile .select select { padding-left:7px; padding-right:22px; font-size:11px }
+            .sort-mobile .select .drop { right:6px }
+            .sort-mobile .icon-btn { width:28px }
+            footer { gap:14px; flex-wrap:wrap }
+        }
+        @media (max-width:520px) {
+            .wrap { width:calc(100% - 28px) }
+            .top-inner { gap:14px }
+            .actions { gap:6px }
+            .waves { left:52%; width:88%; height:86% }
+            .title-line .version { margin-top:2px }
+            h1 { font-size:clamp(24px,7.7vw,32px) }
+            .meta { gap:8px; font-size:11.5px }
+            .date { gap:4px }
+            .date .ico { width:13px }
+            .result-controls,.result-controls>button { font-size:11px }
+            .rules,.sources { grid-template-columns:1fr }
+            h2 { font-size:23px }
+            .cards .record { row-gap:13px }
+            .cards .byline { gap:3px 5px }
+            footer a:first-child { flex:1 0 100% }
+        }
+        @media (max-width:400px) {
+            nav a:last-child { display:none }
+            .meta { gap:6px; font-size:10.5px }
+            .date .ico { display:none }
+            .cards .toolbar { padding:12px 10px }
+            .cards .result-controls { padding:0 10px 10px; gap:4px }
+            .cards .record { padding-inline:10px }
+            .cards .model { gap:7px; margin-left:31px; margin-right:43px }
+            .cards .logo { width:25px; height:25px }
+            .cards .position { width:25px }
+            .cards .position svg { width:27px }
+            .cards .name { font-size:13px }
+            .cards .parts { grid-template-columns:1fr }
+        }
+        @media (prefers-reduced-motion:reduce) {
+            html { scroll-behavior:auto }
+            * { transition:none!important }
+        }
+    </style>
 </head>
 <body>
-<div id="app" v-cloak>
-    <div class="topbar">
-        <div class="topbar-inner">
-            <a class="brand" href="#">Simon’s LLM Ranking</a>
-            <div class="top-links">
-                <a href="#methodology">Methodology</a>
-                <a href="#sources">Sources</a>
-                <a href="https://github.com/handsomezhuzhu/LLMrank" target="_blank" rel="noopener">GitHub</a>
-            <button class="theme-toggle" type="button" @click="toggleTheme" :title="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'">
-                <svg v-if="theme === 'dark'" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
-                <svg v-else xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-            </button>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="brand" viewBox="0 0 40 36">
+        <path fill="#a89aff" d="M1 31 5 15h8L9 31z"/>
+        <path fill="#8573fc" d="M12 31 18 8h8l-6 23z"/>
+        <path fill="var(--brand)" d="M23 31 31 1h8l-8 30z"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="sort" viewBox="0 0 24 24"><path d="M6 14 12 20 18 14M6 10 12 4 18 10"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="filter" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25"/><ellipse cx="12" cy="12" rx="4.25" ry="9.25"/><path d="M3 12h18"/></symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m7-2-2 3M22 12h-2m-1 7-2-2m-5 5v-2m-7-1 2-2M2 12h2m1-7 2 2"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9 9 0 1 0 10.9 10.9Z"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .9A11.2 11.2 0 0 0 8.5 22.75c.56.1.77-.24.77-.54v-2.1c-3.13.67-3.78-1.33-3.78-1.33-.51-1.3-1.25-1.65-1.25-1.65-1-.7.08-.68.08-.68 1.13.08 1.73 1.16 1.73 1.16.99 1.72 2.62 1.23 3.26.94.1-.73.39-1.23.71-1.51-2.49-.28-5.11-1.24-5.11-5.54 0-1.22.44-2.22 1.16-3-.12-.28-.5-1.43.11-2.96 0 0 .94-.3 3.09 1.15 1.79-.5 3.8-.5 5.59 0 2.14-1.45 3.08-1.15 3.08-1.15.61 1.53.23 2.68.12 2.96a4.3 4.3 0 0 1 1.15 3c0 4.31-2.62 5.25-5.12 5.53.4.35.76 1.04.76 2.1v3.08c0 .3.21.64.78.54A11.2 11.2 0 0 0 12 .9Z"/></symbol>
+    <symbol id="wreath" viewBox="0 0 40 34">
+        <g id="leaf"><path fill="none" stroke="currentColor" stroke-width="1" d="M16.8 30.8Q1.8 23.5 7.6 9.5"/>
+        <path fill="currentColor" d="M7 11Q5 6 11 3q0 5-4 8M5.8 16Q.7 13 3 8q3 2 2.8 8M5.4 17q0-5 5-7 0 5-5 7M6.6 22q-5-1-6-6 5 1 6 6M7 22q-2-4 2-8 2 5-2 8M10.5 27q-6 1-8-4 5-1 8 4M11 27q-4-3-2-8 3 3 2 8M16.5 30.7q-5 3-10-1.5 5-2 10 1.5M16.5 30.6q-5-.8-5-6.2 5 1.3 5 6.2"/></g>
+        <use href="#leaf" transform="translate(40 0) scale(-1 1)"/>
+    </symbol>
+</svg>
+
+<div id="app" @click="filtersOpen=false" @keydown.esc="filtersOpen=false" v-cloak>
+    <header class="top" id="top">
+        <div class="wrap top-inner">
+            <a class="wordmark" href="#top" aria-label="Simon’s LLM Ranking">
+                <svg aria-hidden="true"><use href="#brand"/></svg>LLMrank
+            </a>
+            <nav aria-label="Main navigation">
+                <a href="#top" :class="{active:section==='top'}">Leaderboard</a>
+                <a href="#methodology" :class="{active:section==='methodology'}">Methodology</a>
+                <a href="#sources" :class="{active:section==='sources'}">Sources</a>
+            </nav>
+            <div class="actions">
+                <a class="gh" href="https://github.com/handsomezhuzhu/LLMrank" target="_blank" rel="noopener" aria-label="GitHub repository">
+                    <svg class="ico"><use href="#github"/></svg><span>GitHub</span>
+                </a>
+                <button class="icon-btn" type="button" @click="toggleTheme" :aria-label="'Switch to '+otherTheme+' theme'" :title="'Switch to '+otherTheme+' theme'">
+                    <svg class="ico"><use :href="theme==='dark' ? '#sun' : '#moon'"/></svg>
+                </button>
             </div>
         </div>
-    </div>
+    </header>
 
-    <div class="shell">
-        <header class="hero">
-            <div class="hero-kicker">
-                <span class="dot"></span>
-                Formula v6 · capability-first
-            </div>
-            <h1>Multi-dimensional LLM ranking</h1>
-            <p class="hero-desc">
-                A weighted composite of agent capability, automated benchmarks, pricing efficiency,
-                and multimodal coverage — scored from a single canonical dataset.
-            </p>
-            <div class="weight-row">
-                <span class="weight-chip">Arena Agent <b>30%</b></span>
-                <span class="weight-chip">AI Index <b>30%</b></span>
-                <span class="weight-chip">Coding <b>10%</b></span>
-                <span class="weight-chip">Tokens <b>10%</b></span>
-                <span class="weight-chip">Task <b>5%</b></span>
-                <span class="weight-chip">Multimodal <b>15%</b></span>
-            </div>
-            <p class="effort-note">Without Coding, Agent and AI Index each count for 35%. Open a mean to see the measured settings.</p>
-        </header>
-
-        <div class="controls">
-            <div class="search">
-                <span class="search-icon">⌕</span>
-                <input v-model="q" type="search" placeholder="Filter by model or vendor…" autocomplete="off" spellcheck="false">
-            </div>
-            <div class="seg" role="group" aria-label="Region filter">
-                <button type="button" :class="{active: region==='all'}" @click="region='all'">All</button>
-                <button type="button" :class="{active: region==='US'}" @click="region='US'">US</button>
-                <button type="button" :class="{active: region==='CN'}" @click="region='CN'">CN</button>
-            </div>
-            <label class="toggle" :class="{on: codingOnly}" title="Only show models with an AA Coding Agent Index score">
-                <input type="checkbox" v-model="codingOnly">
-                <span class="toggle-track"><span class="toggle-knob"></span></span>
-                <span class="toggle-label">Coding only <b>{{ codingCount }}/{{ ranked.length }}</b></span>
-            </label>
-            <label class="toggle" :class="{on: hidePrior}"
-                   title="Hide models using saved AA scores">
-                <input type="checkbox" v-model="hidePrior">
-                <span class="toggle-track"><span class="toggle-knob"></span></span>
-                <span class="toggle-label">Hide prior AA <b v-if="priorCount">{{ priorCount }}</b></span>
-            </label>
-            <label class="toggle" :class="{on: currentPrice}" title="Hide models with historical prices">
-                <input type="checkbox" v-model="currentPrice">
-                <span class="toggle-track"><span class="toggle-knob"></span></span>
-                <span class="toggle-label">Live prices only</span>
-            </label>
-            <div class="meta-line" v-if="ready">
-                {{ filtered.length }} / {{ ranked.length }} models
-                <template v-if="updatedAt"> · updated {{ updatedAt }}</template>
+    <main id="main">
+        <div class="hero">
+            <svg class="waves" viewBox="0 0 920 208" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                    <linearGradient id="beam" gradientUnits="userSpaceOnUse" x1="0" x2="920">
+                        <stop stop-color="#8b79fa" stop-opacity="0"/>
+                        <stop offset=".2" stop-color="#a492fd" stop-opacity=".46"/>
+                        <stop offset=".51" stop-color="#7554f9" stop-opacity=".9"/>
+                        <stop offset=".79" stop-color="#5187ff" stop-opacity=".78"/>
+                        <stop offset="1" stop-color="#76a2ff" stop-opacity=".26"/>
+                    </linearGradient>
+                    <pattern id="grain" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".85" fill="#8885ca" opacity=".38"/></pattern>
+                </defs>
+                <path fill="url(#grain)" d="M0 0H920V208H0Z"/>
+                <g stroke="url(#beam)" stroke-width=".94" fill="none">
+                    <path v-for="(d,i) in curves" :key="i" :d="d" :opacity=".84 - i*.009"/>
+                </g>
+            </svg>
+            <div class="wrap intro">
+                <div class="title-line">
+                    <h1>LLM Leaderboard</h1>
+                    <a class="version" href="#methodology" title="View scoring methodology">Formula v6</a>
+                </div>
+                <div class="meta" v-if="ready">
+                    <span><strong>{{ ranked.length }}</strong> models</span><i></i>
+                    <span><strong>{{ providerCount }}</strong> providers</span><i></i>
+                    <span class="date"><svg class="ico"><use href="#calendar"/></svg>Updated {{ dateText }}</span>
+                </div>
+                <div class="meta" v-else>{{ err ? 'Data unavailable' : 'Loading the latest scores…' }}</div>
             </div>
         </div>
 
-        <div class="panel">
-            <p v-if="err" class="status error">Failed to load data/models.json — {{ err }}</p>
-            <p v-else-if="!ready" class="status">Loading models…</p>
-            <template v-else>
-                <div class="tbl-scroll">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th class="th-rank">#</th>
-                                <th class="th-model">Model</th>
-                                <th>Vendor</th>
-                                <th>
-                                    <a href="https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/viewer/agent_capability/latest" target="_blank" rel="noopener">Agent</a>
-                                    <span class="w">30 / 35%</span>
-                                </th>
-                                <th>
-                                    <a href="https://artificialanalysis.ai/leaderboards/models" target="_blank" rel="noopener">AI Index</a>
-                                    <span class="w">30 / 35%</span>
-                                </th>
-                                <th><a href="https://artificialanalysis.ai/agents/coding-agents">Coding</a><span class="w">10%</span></th>
-                                <th>Tokens<span class="w">10%</span></th>
-                                <th>Task<span class="w">5%</span></th>
-                                <th>Multi<span class="w">15%</span></th>
-                                <th class="th-total">Total</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="m in filtered" :key="m.id || m.name" :class="[{top3: m._rank < 3}, 'row-' + (m.status || 'verified')]">
-                                <td class="td-rank">
-                                    <span class="medal" :class="'m' + (m._rank + 1)" v-if="m._rank < 3">{{ m._rank + 1 }}</span>
-                                    <span v-else>{{ m._rank + 1 }}</span>
-                                </td>
-                                <td class="td-model">
-                                    <div class="model-cell">
-                                        <span class="region" :class="m.region === 'CN' ? 'cn' : 'us'">{{ m.region }}</span>
-                                        <div>
-                                            <a class="model-name" :href="m.url" target="_blank" rel="noopener">{{ m.name }}</a>
-                                            <span class="status-badge" :class="m.status || 'verified'"
-                                                  :title="statusTitle(m)">
-                                                <span class="dot"></span>{{ statusLabel(m.status) }}
-                                            </span>
-                                        </div>
+        <div class="wrap">
+            <section class="board" :class="{cards:isCards}" aria-label="Model rankings">
+                <div class="toolbar">
+                    <div class="search">
+                        <svg class="ico"><use href="#search"/></svg>
+                        <input id="query" v-model="q" placeholder="Search models or providers" aria-label="Search models or providers" type="search" autocomplete="off" spellcheck="false">
+                        <kbd v-if="!q" aria-hidden="true">/</kbd>
+                    </div>
+                    <label class="region select">
+                        <svg class="ico"><use href="#globe"/></svg>
+                        <select v-model="region" aria-label="Region">
+                            <option value="all">All regions</option>
+                            <option v-for="code in regions" :value="code" :key="code">{{ regionName(code) }}</option>
+                        </select>
+                        <svg class="ico drop"><use href="#chev"/></svg>
+                    </label>
+                    <div class="filters" @click.stop @focusout="closeOnExit">
+                        <button type="button" class="control" :class="{selected: filterCount || filtersOpen}" @click="filtersOpen=!filtersOpen" aria-controls="options" :aria-expanded="filtersOpen">
+                            <svg class="ico"><use href="#filter"/></svg>Filters <b v-if="filterCount">{{ filterCount }}</b>
+                        </button>
+                        <div v-if="filtersOpen" class="options" id="options">
+                            <div class="pop-head">Filter models <button type="button" @click="clearFilters">Reset</button></div>
+                            <label><input type="checkbox" v-model="codingOnly">Coding only <span>{{ codingCount }}</span></label>
+                            <label><input type="checkbox" v-model="hidePrior">Hide prior AA <span>{{ priorCount }}</span></label>
+                            <label><input type="checkbox" v-model="currentPrice">Live prices only <span>{{ liveCount }}</span></label>
+                        </div>
+                    </div>
+                    <div class="view" role="group" aria-label="Metric display">
+                        <button type="button" :aria-pressed="!raw" @click="changeMode(false)">Scores</button>
+                        <button type="button" :aria-pressed="raw" @click="changeMode(true)">Raw values</button>
+                    </div>
+                    <div class="layout" v-if="!narrow">
+                        <button type="button" class="icon-btn" @click="grid=!grid" :title="grid ? 'Table view' : 'Card view'" :aria-label="grid ? 'Table view' : 'Card view'">
+                            <svg class="ico"><use :href="grid?'#list':'#grid'"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="result-controls" v-if="hasFilters || isCards || raw">
+                    <span role="status">{{ filtered.length }} of {{ ranked.length }} models</span>
+                    <button v-if="hasFilters" @click="resetAll" type="button">Clear filters</button>
+                    <span v-if="raw && !isCards" class="unit-hint">USD per million tokens and per task · Overall stays on a 100-point scale</span>
+                    <div v-if="isCards" class="sort-mobile">
+                        <label class="select">
+                            <select aria-label="Sort by" :value="sortKey" @change="setSort($event.target.value, true)">
+                                <option v-for="c in columns" :key="c.key" :value="c.key">{{ c.label }}</option>
+                            </select>
+                            <svg class="ico drop"><use href="#chev"/></svg>
+                        </label>
+                        <button type="button" @click="ascending=!ascending" :aria-label="ascending?'Sort descending':'Sort ascending'" class="icon-btn">
+                            <svg class="ico" :class="{up:ascending}"><use href="#down"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="empty" v-if="err" role="alert"><strong>Couldn’t load the leaderboard</strong><span>{{ err }}</span><a href="">Reload</a></div>
+                <div class="empty" v-else-if="!ready">Loading models…</div>
+                <div class="empty" v-else-if="!filtered.length">
+                    <strong>{{ matchingCandidates.length ? 'No ranked matches yet' : 'No matching models' }}</strong>
+                    <button type="button" @click="resetAll">Show all models</button>
+                </div>
+                <div v-else class="matrix" :role="isCards?'list':'table'" aria-label="Ranked models">
+                    <div class="heading row" role="row" v-if="!isCards">
+                        <div role="columnheader" class="rank-label">Rank</div>
+                        <div role="columnheader" class="model-label">Model</div>
+                        <div role="columnheader" v-for="c in columns" :key="c.key" :aria-sort="sortKey===c.key ? (ascending?'ascending':'descending') : null">
+                            <button type="button" :class="{chosen:c.key===sortKey}" @click="setSort(c.key)" :title="raw?c.unit:c.description">
+                                {{ c.label }}
+                                <svg class="ico" :class="{up:c.key===sortKey && ascending}"><use :href="c.key===sortKey?'#down':'#sort'"/></svg>
+                            </button>
+                        </div>
+                        <span role="columnheader" class="sr">Details</span>
+                    </div>
+
+                    <div v-for="m in ordered" :key="m.id" class="entry" :role="isCards?'listitem':'rowgroup'" :class="{expanded:expanded===m.id}">
+                        <div class="row record" :role="isCards?null:'row'" @click="expand(m.id)">
+                            <div :role="cellRole" class="position" :class="'p'+(m._rank+1)">
+                                <svg v-if="m._rank<3" aria-hidden="true"><use href="#wreath"/></svg>
+                                <span>{{m._rank+1}}</span>
+                            </div>
+                            <div class="model" :role="cellRole">
+                                <span class="logo" aria-hidden="true">
+                                    <svg v-if="mark(m)" viewBox="0 0 24 24"><use :href="'providers.svg#'+mark(m)" width="24" height="24"/></svg>
+                                    <span v-else>{{ provider(m).slice(0,1) }}</span>
+                                </span>
+                                <div class="identity">
+                                    <a class="name" :href="m.url || aaLink(m)" target="_blank" rel="noopener" @click.stop>{{ m.name }}</a>
+                                    <div class="byline">
+                                        <a v-if="vendorUrls[provider(m)]" :href="vendorUrls[provider(m)]" target="_blank" rel="noopener" @click.stop>{{ provider(m) }}</a>
+                                        <span v-else>{{ provider(m) }}</span>
+                                        <span class="sep">·</span>{{ m.region }}
+                                        <span v-if="m.status==='prior_aa'" class="prior" :title="statusTitle(m)">Prior AA</span>
+                                        <span v-if="m.price_status==='historical'" class="prior" title="Historical price">Past price</span>
+                                        <span v-if="m.openrouter_id?.endsWith(':free')" class="free">Free</span>
                                     </div>
-                                </td>
-                                <td>
-                                    <a class="vendor-pill" :href="vendorUrls[m.vendor] || '#'" target="_blank" rel="noopener">{{ m.vendor }}</a>
-                                </td>
-                                <td v-for="cell in metrics(m)" :key="cell.name">
-                                    <div class="price-cell" :title="cell.title">
-                                        <span class="score" :class="sc(cell.score)">{{ cell.score ?? '—' }}</span>
-                                        <a v-if="cell.href" class="price-eff" :href="cell.href">{{ cell.note }}</a>
-                                        <span v-else class="price-eff">{{ cell.note }}</span>
-                                        <details v-if="cell.parts" class="samples">
+                                </div>
+                            </div>
+                            <div class="overall" :role="cellRole">
+                                <div>
+                                    <div class="total"><strong>{{ m.total.toFixed(1) }}</strong><span class="grade" :style="tierStyle(m.total)">{{ tier(m.total).l }}</span></div>
+                                    <div class="track"><i :style="{width:m.total+'%'}"></i></div>
+                                </div>
+                            </div>
+                            <div v-for="c in dimensions" :key="c.key" :role="cellRole" class="metric" :class="{missing:valueOf(m,c.key)==null,peak:best[c.key]===valueOf(m,c.key) && valueOf(m,c.key)!=null}" :title="columnHint(m,c)">
+                                <span v-if="isCards">{{ c.label }}</span>
+                                <span class="num">{{ formatted(m,c.key) }}</span>
+                            </div>
+                            <div :role="cellRole" class="reveal">
+                                <button type="button" class="icon-btn" :aria-expanded="expanded===m.id" :aria-label="(expanded===m.id?'Collapse ':'Expand ')+m.name" :aria-controls="expanded===m.id?'more-'+m.id:null" @click.stop="expand(m.id)">
+                                    <svg class="ico"><use href="#chev"/></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div v-if="expanded===m.id" :id="'more-'+m.id" class="breakdown" :role="isCards?null:'row'">
+                            <div :role="cellRole" :aria-colspan="isCards?null:10">
+                                <div class="detail-title">
+                                    <strong>Score breakdown</strong>
+                                    <span :class="{old:m.status==='prior_aa'}">{{ statusLabel(m.status) }} · {{ statusTitle(m) }}</span>
+                                </div>
+                                <p class="detail-note" v-if="m.sCoding == null">No current Coding result. Agent and AI Index each receive 35%.</p>
+                                <div class="parts">
+                                    <div v-for="(cell,i) in metrics(m)" :key="cell.name" class="part">
+                                        <div class="part-name">{{ dimensions[i].full }}<span>{{ weight(m, i) }}%</span></div>
+                                        <div class="part-score">{{ cell.score?.toFixed(1) ?? '—' }} <small v-if="cell.score!=null">/ 100</small></div>
+                                        <a v-if="cell.href" :href="cell.href" target="_blank" rel="noopener" class="link">{{ cell.note }}<svg class="ico"><use href="#arrow"/></svg></a>
+                                        <span v-else class="part-note">{{ cell.note || cell.title || 'Not reported' }}</span>
+                                        <p v-if="cell.title && i!==5">{{cell.title}}</p>
+                                        <details v-if="cell.parts">
                                             <summary>Mean · {{ Object.keys(cell.parts).length }} settings</summary>
-                                            <div v-for="(v, label) in cell.parts" :key="label">{{ label }} · {{ cell.name === 'Task' ? '$' : '' }}{{ +v.toFixed(4) }}</div>
+                                            <div v-for="(v,k) in cell.parts" :key="k" class="sample"><span>{{ k }}</span><b>{{ i===4?'$':'' }}{{ +v.toFixed(4) }}</b></div>
                                         </details>
                                     </div>
-                                </td>
-                                <td class="th-total">
-                                    <div class="total-cell">
-                                        <span class="total-num">{{ m.total.toFixed(1) }}</span>
-                                        <span class="tier" :style="tierStyle(m.total)">{{ tier(m.total).l }}</span>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr v-if="filtered.length === 0">
-                                <td colspan="10" class="status">No models match this filter.</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="mobile-list">
-                    <article
-                        class="m-card"
-                        v-for="m in filtered"
-                        :key="'m-' + (m.id || m.name)"
-                        :class="[{top3: m._rank < 3}, 'row-' + (m.status || 'verified')]"
-                    >
-                        <div class="m-card-top">
-                            <div class="m-card-left">
-                                <div class="m-rank">
-                                    <span class="medal" :class="'m' + (m._rank + 1)" v-if="m._rank < 3">{{ m._rank + 1 }}</span>
-                                    <span v-else>{{ m._rank + 1 }}</span>
-                                </div>
-                                <div class="m-identity">
-                                    <div class="m-name-row">
-                                        <a class="m-name" :href="m.url" target="_blank" rel="noopener">{{ m.name }}</a>
-                                        <span class="status-badge" :class="m.status || 'verified'" :title="statusTitle(m)">
-                                            <span class="dot"></span>{{ statusLabel(m.status) }}
-                                        </span>
-                                    </div>
-                                    <div class="m-meta">
-                                        <span class="region" :class="m.region === 'CN' ? 'cn' : 'us'">{{ m.region }}</span>
-                                        <a class="vendor-pill" :href="vendorUrls[m.vendor] || '#'" target="_blank" rel="noopener">{{ m.vendor }}</a>
-                                    </div>
                                 </div>
                             </div>
-                            <div class="m-total">
-                                <span class="total-num">{{ m.total.toFixed(1) }}</span>
-                                <span class="tier" :style="tierStyle(m.total)">{{ tier(m.total).l }}</span>
-                            </div>
                         </div>
-                        <div class="m-scores">
-                            <div class="m-score" v-for="cell in metrics(m)" :key="cell.name" :title="cell.title">
-                                <span class="k">{{ cell.name }}</span>
-                                <span class="v score" :class="sc(cell.score)">{{ cell.score ?? '—' }}</span>
-                                <a v-if="cell.href" class="sub" :href="cell.href">{{ cell.note }}</a>
-                                <span v-else class="sub">{{ cell.note }}</span>
-                                <details v-if="cell.parts" class="samples">
-                                    <summary>Mean · {{ Object.keys(cell.parts).length }} settings</summary>
-                                    <div v-for="(v, label) in cell.parts" :key="label">{{ label }} · {{ cell.name === 'Task' ? '$' : '' }}{{ +v.toFixed(4) }}</div>
-                                </details>
-                            </div>
-                        </div>
-                    </article>
-                    <div v-if="filtered.length === 0" class="m-empty">No models match this filter.</div>
-                </div>
-            </template>
-        </div>
-
-        <p v-for="m in matchingCandidates" :key="m.id" class="pending">
-            <a :href="aaLink(m)">{{ m.name }}</a> · {{ candidateText(m) }}
-        </p>
-        <section class="section" id="methodology">
-            <div class="section-head">
-                <h2>Methodology</h2>
-                <p>Normalized scores above · raw values underneath</p>
-            </div>
-            <div class="grid">
-                <article class="card" v-for="r in rules" :key="r.t">
-                    <div class="label">
-                        <h3>{{ r.t }}</h3>
-                        <span class="pct">{{ r.w }}</span>
                     </div>
-                    <p>{{ r.d }}</p>
-                </article>
-            </div>
-            <div class="legend">
-                <span class="leg" v-for="t in tiers" :key="t.l">
-                    <i :style="{background: t.c}"></i>{{ t.l }}
-                </span>
-            </div>
-        </section>
+                </div>
+                <div class="endnote" v-if="ready && filtered.length">
+                    <span>{{filtered.length}} of {{ranked.length}} ranked models</span>
+                    <a href="#top">Back to top <svg class="ico up"><use href="#down"/></svg></a>
+                </div>
+            </section>
 
-        <section class="section" id="how-it-works">
-            <div class="section-head">
-                <h2>How the ranking works</h2>
-                <p>Coverage model, data provenance, and how to read each row</p>
-            </div>
-
-            <div class="explain">
-                <h3>What qualifies</h3>
-                <p>Each ranked release needs a current Arena Agent measurement, a measured AA Intelligence Index and an OpenRouter price for input and output. Older models can retain a documented historical price. “Prior AA” means the latest check could not confirm a new AA measurement. Historical prices are marked separately.</p>
-                <p>We average measured reasoning settings within each source before normalization. Each release occupies one row. Preview and final versions stay separate. Task cost uses the settings with a reported cost, and each Coding score uses just one tool.</p>
-                <h3>Normalization and coverage</h3>
-                <p>Each capability score combines 65% fixed-scale performance and 35% percentile among ranked models with that measurement. Ties share the average percentile. A single observation receives the 50th percentile. Values outside the fixed scale are clipped.</p>
-                <p>Agent, AI Index and Coding share 70%. Missing Coding splits its 10% equally between Agent and AI Index. A measured zero counts. Missing costs or modality data redistribute weight within the 30% group. We round the total once and give equal totals the same rank. Filters preserve the ranking.</p>
-                <p>AA Coding Agent Index v2.1 covers {{ codingCount }} of {{ ranked.length }} ranked models. Tool links open the measured configurations. Routers are excluded.</p>
-                <details><summary>Candidates outside the ranking ({{ candidates.length }})</summary>
-                    <ul><li v-for="m in candidates" :key="m.id"><a :href="aaLink(m)">{{ m.name }}</a> · {{ candidateText(m) }}</li></ul>
-                </details>
-            </div>
-        </section>
-
-        <section class="section" id="sources">
-            <div class="section-head">
-                <h2>Data sources</h2>
-                <p>Canonical JSON · external leaderboards · price audit</p>
-            </div>
-            <div class="source-grid">
-                <article class="source" v-for="s in sources" :key="s.n">
-                    <h3><a :href="s.u" target="_blank" rel="noopener">{{ s.n }}</a></h3>
-                    <p>{{ s.d }}</p>
-                </article>
-            </div>
-        </section>
-
-        <footer>
-            <div>
+            <details class="waiting" v-if="ready && (!hasFilters || matchingCandidates.length)" :open="hasFilters">
+                <summary>Candidates <span>{{ hasFilters ? matchingCandidates.length : candidates.length }}</span><svg class="ico"><use href="#chev"/></svg></summary>
+                <div class="waiting-row" v-for="m in (hasFilters ? matchingCandidates : candidates)" :key="m.id">
+                    <a :href="aaLink(m)" class="link" target="_blank" rel="noopener">{{ m.name }} <svg class="ico"><use href="#arrow"/></svg></a>
+                    <span>{{candidateText(m)}}</span>
+                </div>
+            </details>
+            <section class="info" id="methodology">
+                <div class="section-title"><h2>Methodology</h2><span class="version">Formula v6</span></div>
+                <p class="intro-copy">Capability accounts for 70% of the overall score. Token prices, task costs and multimodal support account for the other 30%.</p>
+                <div class="rules">
+                    <div v-for="(r,i) in rules" :key="r.t">
+                        <h3><i :style="{'--i':i}"></i>{{ r.t }} <b>{{ r.w }}</b></h3><p>{{r.d}}</p>
+                    </div>
+                </div>
+                <div class="explain">
+                    <details open>
+                        <summary>Scoring and missing results <svg class="ico"><use href="#chev"/></svg></summary>
+                        <p>Within each source we average the measured reasoning settings for one release before normalization. Coding uses one tool per model and excludes routers. Task cost averages only reported costs. Preview and final releases stay separate.</p>
+                        <p>Each capability score combines 65% fixed-scale performance and 35% percentile among ranked models with that measurement. Ties use the average percentile. A single observation receives the 50th percentile. Fixed-scale values are clipped to the range.</p>
+                        <p>With no Coding result, Agent and AI Index each receive 35%. A measured zero counts. Any missing task cost or modality redistributes its weight inside the 30% group. We round the final total to one decimal. Equal totals share a rank. Sorting and filtering preserve overall ranks.</p>
+                        <div class="legend"><span v-for="t in tiers" :key="t.l"><b class="grade" :style="tierStyle(t.min)">{{ t.l }}</b>{{t.min ? t.min+'+' : 'Below 36'}}</span></div>
+                    </details>
+                    <details>
+                        <summary>Eligibility and data coverage <svg class="ico"><use href="#chev"/></svg></summary>
+                        <p>A release needs a current Arena Agent Capability score, a measured AA Intelligence Index, and OpenRouter input and output prices. Older releases can keep a recorded historical price. “Prior AA” marks an earlier measurement that the latest check could not confirm. A dash indicates a missing value.</p>
+                        <p>{{codingCount}} of {{ranked.length}} ranked models have an AA Coding Agent Index v2.1 result. Highlights in the table mark the strongest value in each column, including ties. Raw costs favor lower values. The comparison group stays fixed when filtered.</p>
+                    </details>
+                </div>
+            </section>
+            <section class="info" id="sources">
+                <h2>Sources</h2>
+                <div class="sources">
+                    <a v-for="s in sources" :key="s.n" :href="s.u" target="_blank" rel="noopener"><strong>{{ s.n }} <svg class="ico"><use href="#arrow"/></svg></strong><span>{{ s.d }}</span></a>
+                </div>
+            </section>
+            <footer>
+                <a href="https://zhuzihan.com" target="_blank" rel="noopener">Simon’s LLM Ranking</a>
                 <a href="https://github.com/handsomezhuzhu/LLMrank" target="_blank" rel="noopener">GitHub</a>
-                ·
-                <a href="https://zhuzihan.com" target="_blank" rel="noopener">zhuzihan.com</a>
-                ·
-                <a href="https://rank.zhuzihan.com" target="_blank" rel="noopener">rank.zhuzihan.com</a>
-            </div>
-            <div>MIT · September 2026</div>
-        </footer>
-    </div>
+                <a href="https://github.com/lobehub/lobe-icons" target="_blank" rel="noopener">Lobe Icons</a>
+                <span>MIT</span>
+            </footer>
+        </div>
+    </main>
 </div>
+<noscript>Please enable JavaScript to view the ranking or <a href="data/models.json">download the data</a>.</noscript>
 
 <script src="https://cdn.jsdelivr.net/npm/vue@3.4.21/dist/vue.global.prod.min.js"></script>
 <script>
 const { createApp, computed, ref, onMounted } = Vue
+
+const marks = {
+    Anthropic:'claude', Google:'gemini', OpenAI:'openai', Meta:'meta', Alibaba:'qwen',
+    'Z AI':'zai', Moonshot:'kimi', Xiaomi:'mimo', MiniMax:'minimax', Mistral:'mistral',
+    StepFun:'step', DeepSeek:'deepseek', xAI:'grok', Amazon:'amazon', NVIDIA:'nvidia',
+    Tencent:'tencent', Upstage:'upstage', Reflection:'reflection', Cohere:'cohere', 'Thinking Machines':'inkling'
+}
+const rawFields = {
+    sArena:'arena', sAI:'ai_index', sCoding:'coding_index',
+    sPrice:'effective_price_usd', sTask:'aa_cost_per_task_usd'
+}
+const tiers = [
+    {min:75,l:'S+',c:['#7040cc','#c2a2ff']}, {min:68,l:'S',c:['#4c52d2','#aaaaff']},
+    {min:60,l:'A+',c:['#2965b7','#87bcff']}, {min:52,l:'A',c:['#087593','#74d4ee']},
+    {min:44,l:'A-',c:['#087861','#64d9bf']}, {min:36,l:'B+',c:['#536381','#b3c1da']},
+    {min:0,l:'B',c:['#60697c','#b1b7cc']}
+]
+// Decorative contour lines, independent of any series or rank.
+const curves = Array.from({length:46},(_,i)=>{
+    const t = i/45, bend = Math.sin(t*Math.PI)
+    return 'M0 '+(146+32*t)
+        +' C150 '+(137-106*t)+' 230 '+(196-142*t)+' 338 '+(118+17*t)
+        +' S'+(487+72*t)+' '+(-45+264*t-19*bend)+' '+(630+66*t)+' '+(79+30*t)
+        +' S810 '+(147-165*t)+' 920 '+(85-54*t)
+})
 
 const vendorUrls = {
     OpenAI: 'https://openai.com',
@@ -1258,13 +666,16 @@ const vendorUrls = {
     xAI: 'https://x.ai',
     DeepSeek: 'https://deepseek.com',
     Alibaba: 'https://qwen.ai',
-    'Zhipu AI': 'https://zhipuai.cn',
+    'Z AI': 'https://zhipuai.cn',
     Moonshot: 'https://moonshot.cn',
     Xiaomi: 'https://huggingface.co/XiaomiMiMo',
     Meta: 'https://ai.meta.com',
     MiniMax: 'https://www.minimaxi.com',
     Mistral: 'https://mistral.ai',
-    StepFun: 'https://www.stepfun.com'
+    StepFun: 'https://www.stepfun.com',
+    Amazon: 'https://aws.amazon.com', NVIDIA: 'https://www.nvidia.com', Tencent: 'https://www.tencent.com',
+    Upstage: 'https://www.upstage.ai', 'Thinking Machines':'https://thinkingmachines.ai',
+    Reflection:'https://reflection.ai', Cohere:'https://cohere.com'
 }
 
 createApp({
@@ -1279,7 +690,7 @@ createApp({
         // Carried-over rows are shown by default; the toggle filters them out.
         const hidePrior = ref(false)
         const currentPrice = ref(false)
-        const theme = ref((document.documentElement.getAttribute('data-theme') === 'light') ? 'light' : 'dark')
+        const theme = ref(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light')
         const toggleTheme = () => {
             theme.value = theme.value === 'dark' ? 'light' : 'dark'
             document.documentElement.setAttribute('data-theme', theme.value)
@@ -1328,7 +739,7 @@ createApp({
                 if (!query) return true
                 return (
                     (m.name && m.name.toLowerCase().includes(query)) ||
-                    (m.vendor && m.vendor.toLowerCase().includes(query)) ||
+                    (provider(m) && provider(m).toLowerCase().includes(query)) ||
                     (m.id && m.id.toLowerCase().includes(query))
                 )
             })
@@ -1338,23 +749,129 @@ createApp({
             ranked.value.filter(m => m.status === 'prior_aa').length
         )
 
-        const sc = (v) => v == null ? '' : v >= 70 ? 'hi' : v >= 50 ? 'mid' : v >= 30 ? 'lo' : 'vlo'
-        const tier = (s) =>
-            s >= 75 ? { l: 'S+', c: '#f5d76e' } :
-            s >= 68 ? { l: 'S',  c: '#e0b85a' } :
-            s >= 60 ? { l: 'A+', c: '#a78bfa' } :
-            s >= 52 ? { l: 'A',  c: '#818cf8' } :
-            s >= 44 ? { l: 'A-', c: '#60a5fa' } :
-            s >= 36 ? { l: 'B+', c: '#34d399' } :
-                      { l: 'B',  c: '#64748b' }
-        const tierStyle = (s) => {
-            const t = tier(s)
-            return {
-                color: t.c,
-                borderColor: t.c + '40',
-                background: t.c + '18'
-            }
+        const filtersOpen = ref(false)
+        const grid = ref(false)
+        const narrow = ref(false)
+        const raw = ref(false)
+        const section = ref('top')
+        const expanded = ref(null)
+        const sortKey = ref('total')
+        const ascending = ref(false)
+        const isCards = computed(() => narrow.value || grid.value)
+        const cellRole = computed(() => isCards.value ? null : 'cell')
+        const otherTheme = computed(() => theme.value === 'dark' ? 'light' : 'dark')
+        const provider = m => m.vendor === 'thinky' ? 'Thinking Machines' : m.vendor
+        const mark = m => marks[provider(m)]
+        const providerCount = computed(() => new Set(ranked.value.map(provider)).size)
+        const regions = computed(() => [...new Set(ranked.value.map(m=>m.region).filter(Boolean))].sort())
+        const regionName = code => ({US:'United States',CN:'China',EU:'Europe',KR:'South Korea'})[code] || code
+        const dateText = computed(() => {
+            const day = new Date(updatedAt.value)
+            return isNaN(day) ? updatedAt.value : day.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})
+        })
+        const liveCount = computed(() => ranked.value.filter(m => m.price_status === 'current').length)
+        const filterCount = computed(() => [hidePrior.value, currentPrice.value, codingOnly.value].filter(Boolean).length)
+        const hasFilters = computed(() => Boolean(q.value.trim() || region.value!=='all' || filterCount.value))
+        const clearFilters = () => { codingOnly.value = hidePrior.value = currentPrice.value = false }
+        const resetAll = () => {
+            q.value = ''
+            region.value = 'all'
+            clearFilters()
         }
+        const closeOnExit = event => {
+            if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) filtersOpen.value=false
+        }
+        const expand = id => { expanded.value = expanded.value===id ? null : id }
+
+        // Sorting only changes presentation. Leave the competition rank and reference group intact.
+        const dimensions = [
+            {key:'sArena',label:'Agent',full:'Arena Agent',description:'Arena Agent Capability', unit:'Overall Agent Capability index'},
+            {key:'sAI',label:'AI Index',full:'Intelligence',description:'AA Intelligence Index',unit:'AA Intelligence Index'},
+            {key:'sCoding',label:'Coding',full:'Coding Agent',description:'AA Coding Agent Index',unit:'AA Coding Agent Index'},
+            {key:'sPrice',label:'Tokens',full:'Token price',description:'Token price efficiency',unit:'USD per million tokens'},
+            {key:'sTask',label:'Task cost',full:'Task cost',description:'Task cost efficiency',unit:'USD per Intelligence Index task'},
+            {key:'sMulti',label:'Multi',full:'Multimodal',description:'Multimodal coverage',unit:'Number of extra input modalities'}
+        ]
+        const columns = [{key:'total',label:'Overall',unit:'Overall score',description:'Overall score'},...dimensions]
+        const priceKey = key => key === 'sPrice' || key === 'sTask'
+        const lowerWins = key => raw.value && priceKey(key)
+        const valueOf = (m,key) => {
+            if (!raw.value || key==='total') return m[key]
+            if (key==='sMulti') return m.sMulti==null ? null : [50,70,85,95,100].indexOf(m.sMulti)
+            return m[rawFields[key]]
+        }
+        const formatted = (m,key) => {
+            const n = valueOf(m,key)
+            if (n == null) return '—'
+            if (raw.value && priceKey(key)) {
+                const usd = n === 0 ? '$0' : n < .001 ? '<$0.001' : '$'+fmtPrice(n)
+                return usd + (key==='sPrice' ? '/M' : '')
+            }
+            if (raw.value && key==='sMulti') return '+'+n
+            return n.toFixed(1)
+        }
+        const columnHint = (m,c) => {
+            if (m[c.key] == null) return c.key==='sCoding' ? 'No Coding result. Agent and AI Index each weigh 35%.' : 'Not reported'
+            if (c.key==='sMulti') return (m.modalities||[]).join(', ') || 'Multimodal coverage'
+            if (raw.value) return c.unit
+            return c.description+' · '+weight(m,dimensions.indexOf(c))+'% of overall'
+        }
+        const best = computed(() => Object.fromEntries(dimensions.map(c=>{
+            const values = ranked.value.map(m=>valueOf(m,c.key)).filter(Number.isFinite)
+            return [c.key,values.length ? (lowerWins(c.key)?Math.min:Math.max)(...values) : null]
+        })))
+        const ordered = computed(() => {
+            const key = sortKey.value
+            if (key==='total' && !ascending.value) return filtered.value
+            return [...filtered.value].sort((a,b)=>{
+                const x=valueOf(a,key), y=valueOf(b,key)
+                if (x==null || y==null) return Number(x==null) - Number(y==null)
+                return (ascending.value?x-y:y-x) || a._rank-b._rank || a.id.localeCompare(b.id)
+            })
+        })
+        const changeMode = next => {
+            if (next!==raw.value && priceKey(sortKey.value)) ascending.value = !ascending.value
+            raw.value = next
+        }
+        const setSort = (key, reset=false) => {
+            ascending.value = !reset && sortKey.value===key ? !ascending.value : lowerWins(key)
+            sortKey.value = key
+        }
+        // Explain the published score, including redistribution within each group.
+        const weight = (m,i) => {
+            const nominal = [30,30,10,10,5,15]
+            const present = j => m[dimensions[j].key]!=null
+            if (!present(i)) return 0
+            const group = i<3 ? [0,1,2] : [3,4,5]
+            const sum = group.reduce((a,j)=>a+(present(j)?nominal[j]:0),0)
+            return +((i<3?70:30)*nominal[i]/sum).toFixed(2)
+        }
+        const tier = n => tiers.find(t => n>=t.min)
+        const tierStyle = n => {
+            const color = tier(n).c[theme.value==='light'?0:1]
+            return { color, background:color+'19' }
+        }
+        onMounted(() => {
+            if (typeof window==='undefined') return
+            const media = window.matchMedia('(max-width: 930px)')
+            const resize = () => { narrow.value = media.matches }
+            resize()
+            media.addEventListener('change',resize)
+            document.addEventListener('keydown',event=>{
+                if (event.key!=='/' || event.ctrlKey || event.altKey || event.metaKey ||
+                    event.target.matches('input,textarea,select,[contenteditable]')) return
+                event.preventDefault()
+                filtersOpen.value=false
+                document.getElementById('query')?.focus()
+            })
+            const updateSection = () => {
+                const atEnd = window.scrollY+window.innerHeight >= document.documentElement.scrollHeight-2
+                const reached = id => document.getElementById(id).getBoundingClientRect().top <= 90
+                section.value = reached('sources') || atEnd ? 'sources' : reached('methodology') ? 'methodology' : 'top'
+            }
+            window.addEventListener('scroll',updateSection,{passive:true})
+        })
+
         const fmtPrice = (v) => {
             if (v == null || Number.isNaN(v)) return '—'
             if (v >= 10) return v.toFixed(1)
@@ -1362,15 +879,17 @@ createApp({
             return v.toFixed(3)
         }
 
+        const arenaUrl = 'https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/viewer/agent_capability/latest'
         const aaLink = m => 'https://artificialanalysis.ai/models/'+(m.aa_slug || m.slug || m.id)
         const statusLabel = s => s === 'prior_aa' ? 'Prior AA' : 'Verified'
         const statusTitle = m => m.status === 'prior_aa' ? 'Saved AA measurement, current score unconfirmed'
             : 'Arena '+m.arena_publish_date+' · AA '+(m.aa_source === 'model_page' ? 'model page' : m.aa_source)+' checked '+m.aa_checked
         const matchingCandidates = computed(() => {
             const query = q.value.trim().toLowerCase()
-            return query ? candidates.value.filter(m => (m.name+' '+m.id).toLowerCase().includes(query)
+            return hasFilters.value ? candidates.value.filter(m => (m.name+' '+m.id+' '+provider(m)).toLowerCase().includes(query)
                 && (region.value === 'all' || region.value === m.region)
-                && (!currentPrice.value || m.price_status === 'current') && !codingOnly.value) : []
+                && (!currentPrice.value || m.price_status === 'current') && !codingOnly.value
+                && (!hidePrior.value || !m.board_missing?.includes('aa'))) : []
         })
         const candidateText = m => [
             m.ai_index == null ? '' : (m.board_missing?.includes('aa') ? 'Prior AA ' : 'AA ')+Number(m.ai_index.toFixed(2)),
@@ -1385,9 +904,9 @@ createApp({
             const aaCount = Object.keys(m.aa_variants || {}).length
             return [
                 {name:'Agent', score:m.sArena, note:m.arena.toFixed(1)+' · '+w,
-                 title:m.arena_config+' · '+m.arena_publish_date, parts:m.arena_variants},
+                 title:m.arena_config+' · '+m.arena_publish_date, href:arenaUrl, parts:m.arena_variants},
                 {name:'AI Index', score:m.sAI, note:m.ai_index.toFixed(1)+' · '+w, parts:m.aa_variants,
-                 href:aaLink(m), title:statusTitle(m)+(m.aa_effort ? ' · '+m.aa_effort : '')},
+                 href:aaLink(m), title:(prior ? 'Previous AA measurement' : 'Checked '+m.aa_checked)+(m.aa_effort && m.aa_effort!=='mean' ? ' · '+m.aa_effort : '')},
                 {name:'Coding', score:m.sCoding, note:m.sCoding == null ? 'Weight split' : (+m.coding_index.toFixed(2))+' · '+m.coding.tool,
                  title:m.sCoding == null ? '5% each to Agent and AI Index' : m.coding.label+' · checked '+m.coding.checked,
                  href:m.sCoding == null ? null : m.coding.source, parts:m.sCoding == null ? null : m.coding.variants},
@@ -1401,37 +920,32 @@ createApp({
             ]
         }
         return {
-            ranked, filtered, codingOnly, codingCount, vendorUrls, sc, tier, tierStyle, metrics, candidates,
+            ranked, filtered, codingOnly, codingCount, vendorUrls, tier, tierStyle, metrics, candidates, tiers,
+            raw, isCards, cellRole, grid, narrow, curves, mark, provider, providerCount, expanded, expand,
+            filtersOpen, filterCount, closeOnExit, section, otherTheme, dateText, regions, regionName, liveCount,
+            sortKey, ascending, setSort, changeMode, columns, dimensions, best, ordered, hasFilters, resetAll,
+            valueOf, formatted, columnHint, clearFilters, weight,
             statusLabel, statusTitle, currentPrice, aaLink, candidateText, matchingCandidates,
             err, ready, updatedAt, q, region, hidePrior, priorCount, theme, toggleTheme,
-            tiers: [
-                { l: 'S+ · 75+', c: '#f5d76e' },
-                { l: 'S · 68+', c: '#e0b85a' },
-                { l: 'A+ · 60+', c: '#a78bfa' },
-                { l: 'A · 52+', c: '#818cf8' },
-                { l: 'A- · 44+', c: '#60a5fa' },
-                { l: 'B+ · 36+', c: '#34d399' },
-                { l: 'B · <36', c: '#64748b' },
-            ],
             rules: [
-                {t:'Arena Agent', w:'30%', d:'Agent Capability overall index, scaled from 800 to 1500. The raw score averages measured settings.'},
+                {t:'Arena Agent', w:'30%', d:'Agent Capability overall index, scaled from 800 to 1500. We average measured reasoning settings.'},
                 {t:'AI Index', w:'30%', d:'Artificial Analysis Intelligence Index, scaled from 0 to 70.'},
                 {t:'Coding Agent', w:'10%', d:'AA Coding Agent Index, scaled from 0 to 70. Scores expire after 30 days without confirmation at refresh.'},
                 {t:'Tokens', w:'10%', d:'Effective USD per million tokens. Input 25%, output 55%, cache read and write 10% each. Available components share the weight.'},
-                {t:'Task cost', w:'5%', d:'USD per AA Intelligence Index task. Both cost metrics use an inverse logarithmic scale from $0.05 (100) to $50 (0).'},
+                {t:'Task cost', w:'5%', d:'USD per AA Intelligence Index task. Both costs use a logarithmic scale from $0.05 (100) to $50 (0).'},
                 {t:'Multimodal', w:'15%', d:'Support for zero through four additional input types (image, audio, file, video) earns 50, 70, 85, 95 or 100.'}
             ],
             sources: [
-                { n:'AA Coding Agent Index', u:'https://artificialanalysis.ai/agents/coding-agents', d:'All non-router configurations on the public Index chart are checked for exact model matches.' },
+                { n:'AA Coding Agent Index', u:'https://artificialanalysis.ai/agents/coding-agents', d:'Coding benchmarks for matching tool and model configurations.' },
                 {
-                    n: 'data/models.json',
-                    u: 'https://github.com/handsomezhuzhu/LLMrank/blob/main/data/models.json',
-                    d: 'Canonical source of truth: Agent scores, AI Index, modality coverage and costs. All scores are derived — never hand-edited totals.'
+                    n: 'Ranking data',
+                    u: 'data/models.json',
+                    d: 'Download the full snapshot, including raw measurements and overall scores.'
                 },
                 {
                     n: 'Arena AI',
-                    u: 'https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/viewer/agent_capability/latest',
-                    d: 'Agent Capability overall. Only current measurements of the same release are combined.'
+                    u: arenaUrl,
+                    d: 'Overall Agent Capability results for each model and reasoning setting.'
                 },
                 {
                     n: 'Artificial Analysis',
@@ -1441,7 +955,7 @@ createApp({
                 {
                     n: 'OpenRouter Models API',
                     u: 'https://openrouter.ai/api/v1/models',
-                    d: 'Input and output prices must both be available. Cache prices are optional. Free listings have explicit zero prices.'
+                    d: 'Token prices, cache rates and supported input types.'
                 },
             ]
         }

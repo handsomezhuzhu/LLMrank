@@ -49,5 +49,53 @@ Promise.all(hooks.map(f=>f())).then(()=>{
   app.q.value='Step 5'
   const step=[...app.filtered.value,...app.matchingCandidates.value]
   for (const m of step) assert.ok(app.aaLink(m).endsWith('/'+m.id))
+  assert.ok(step.length)
+  assert.ok(app.hasFilters.value)
+  app.resetAll()
+  assert.equal(app.hasFilters.value,false)
+  assert.deepEqual(app.ordered.value,rows)
+  const snapshot=rows.map(m=>[m.id,m.total,m._rank])
+  for(const m of rows) {
+    assert.ok(Math.abs(app.dimensions.reduce((n,c,i)=>n+app.weight(m,i),0)-100)<.02)
+    assert.equal(app.weight(m,0),m.sCoding==null ? 35 : 30)
+    assert.equal(app.weight(m,2),m.sCoding==null ? 0 : 10)
+    if(m.sCoding==null) assert.equal(app.formatted(m,'sCoding'),'—')
+  }
+  for (const code of new Set(rows.map(m=>m.region))) {
+    assert.ok(app.regions.value.includes(code))
+    app.region.value=code
+    assert.deepEqual(app.filtered.value, rows.filter(m=>m.region===code))
+  }
+  app.resetAll()
+  for (const raw of [false,true]) {
+    app.changeMode(raw)
+    for (const {key} of app.columns) {
+      app.setSort(key,true)
+      assert.equal(app.ascending.value,raw && ['sPrice','sTask'].includes(key))
+      for(const direction of [1,-1]) {
+        const sorted=app.ordered.value.map(m=>app.valueOf(m,key))
+        for(let i=1;i<sorted.length;i++){
+          const a=sorted[i-1], b=sorted[i]
+          if(b==null)continue
+          assert.ok(a!=null && (app.ascending.value?a<=b:a>=b),key)
+        }
+        app.setSort(key)
+      }
+    }
+  }
+  assert.deepEqual(rows.map(m=>[m.id,m.total,m._rank]),snapshot)
+  app.setSort('sPrice',true)
+  app.changeMode(false)
+  assert.equal(app.ascending.value,false)
+  app.grid.value=true
+  assert.ok(app.isCards.value)
+  app.expand(rows[0].id)
+  assert.equal(app.expanded.value,rows[0].id)
+  app.expand(rows[0].id)
+  assert.equal(app.expanded.value,null)
+  app.q.value='__no_results__'
+  assert.equal(app.ordered.value.length,0)
+  app.resetAll()
+  assert.equal(app.ordered.value.length,rows.length)
   console.log(rows.length,'ranked;',app.candidates.value.length,'candidates')
 })
