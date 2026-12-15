@@ -27,6 +27,7 @@ import sys
 import unicodedata
 
 import update_rankings as u
+import releases
 
 from measurements import aa_base as _base_slug, release_name
 
@@ -91,7 +92,7 @@ def _aliases(model: dict) -> set[str]:
         val = str(val).split("/")[-1]        # openrouter_id: vendor/model
         keys.add(_normalize_name(val))
         keys.add(_normalize_name(_base_slug(val)))
-    mapping = u.MODEL_MAPPING.get(model.get("name") or "")
+    mapping = u.mapping_for(model)
     if mapping:
         arena_key, aa_slug = mapping
         if arena_key:
@@ -110,15 +111,38 @@ def find_candidates(models: list[dict]) -> list[dict]:
     for m in models:
         known |= _aliases(m)
     # An old mapping can become eligible again after an exact listing returns.
-    prices = u.openrouter_price_map(u.fetch_openrouter_models())
+    catalog = u.fetch_openrouter_models()
+    prices = u.openrouter_price_map(catalog)
+    dates = releases.DateKeys([*arena, *aa, *known])
     ids = {}
-    for oid, price in prices.items():
-        if u.v6.usable_price(price) and not oid.startswith("~") and (":" not in oid or oid.endswith(":free")):
-            ids.setdefault(_normalize_name(oid.split("/")[-1]), []).append(oid)
+    for entry in catalog:
+        oid = entry.get("id", "")
+        if not u.v6.usable_price(prices.get(oid)) or oid.startswith("~"):
+            continue
+        if ":" in oid and not oid.endswith(":free"):
+            continue
+        key = _normalize_name(oid.split("/")[-1])
+        if releases.split_stamp(key)[1] and entry.get("canonical_slug"):
+            day = releases.catalog_date(entry)
+            if not day:
+                continue
+            dates.add(key, day)
+        ids.setdefault(key, []).append(oid)
+    known = {dates.key(k) for k in known}
 
+    def unique(rows):
+        # Ambiguous year or multiple source IDs for one build require review.
+        out = {}
+        for key, row in rows.items():
+            resolved = dates.key(key)
+            if resolved:
+                out[resolved] = row if resolved not in out else None
+        return out
+
+    arena, aa, ids = unique(arena), unique(aa), unique(ids)
     found = []
     for key, a_row in arena.items():
-        if key in known:
+        if not a_row or key in known:
             continue
         if any(p in key for p in EXCLUDED_PATTERNS):
             continue
@@ -153,6 +177,10 @@ def _release_conflict(own_base: str, aa_base: str) -> bool:
     """
     if not aa_base or not own_base or aa_base == own_base:
         return False
+    own, a = releases.split_stamp(own_base)
+    target, b = releases.split_stamp(aa_base)
+    if own == target and a and b:
+        return not (a.endswith(b) or b.endswith(a))
     if ("preview" in own_base.split("-")) != ("preview" in aa_base.split("-")):
         return True
     for short, long in ((own_base, aa_base), (aa_base, own_base)):

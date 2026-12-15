@@ -69,8 +69,10 @@ def main() -> int:
     doc = u.load_doc()
     if u.AA_FETCHED_LIVE:
         aa_rows = u.supplement_aa(doc["models"], aa_rows)
-    arena = set(u.obs.arena_by_release(arena_rows))
-    aa_slugs = {(r.get("slug") or "") for r in aa_rows}
+    mappings = dict(u.MODEL_MAPPING)
+    mappings.update({m["name"]:u.mapping_for(m) for m in doc["models"] if m.get("tracking")})
+    arena = set(u.arena_releases(doc["models"], arena_rows))
+    aa_slugs = set(u.aa_releases(doc["models"], aa_rows))
     aa_by_slug = {(r.get("slug") or ""): r for r in aa_rows}
 
     ranked = {m["name"] for m in doc["models"] if m["id"] in doc["scores"]}
@@ -83,7 +85,7 @@ def main() -> int:
     # of "kimi-k3" must match the record published as "kimi-k3-low".
     aa_bases = {_base(s) for s in aa_slugs if s}
     unresolved_ranked = []
-    for name, (arena_key, slug) in u.MODEL_MAPPING.items():
+    for name, (arena_key, slug) in mappings.items():
         if not slug or slug in aa_slugs or _base(slug) in aa_bases:
             continue
         if name in prior:
@@ -104,7 +106,7 @@ def main() -> int:
 
     print("\n2. Arena aliases that do not exist on the live board")
     missing_arena = 0
-    for name, (arena_key, slug) in u.MODEL_MAPPING.items():
+    for name, (arena_key, slug) in mappings.items():
         if not arena_key or u.obs.release_name(arena_key) in arena:
             continue
         missing_arena += 1
@@ -128,6 +130,10 @@ def main() -> int:
     for m in doc["models"]:
         oid = m.get("openrouter_id")
         if not oid or oid not in orm:
+            continue
+        if not u.releases.price_matches(m, orm[oid]):
+            print(f"   {m['name']} — mismatched canonical build for {oid}")
+            problems += 1
             continue
         orname = norm(orm[oid].get("name") or "")
         own = norm(m["name"])

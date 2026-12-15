@@ -160,7 +160,7 @@ def main() -> int:
     if ranked:
         print("\nthis repo:")
         for m in ranked:
-            mp = u.MODEL_MAPPING.get(m["name"])
+            mp = u.mapping_for(m)
             total = None
             try:
                 total = next((r["total"] for r in u.recalculate_scores(u.load_doc()["models"])

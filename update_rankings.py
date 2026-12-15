@@ -25,6 +25,7 @@ import io
 import json
 import math
 import scoring_v6 as v6
+import releases
 import aa_coding
 import measurements as obs
 import os
@@ -613,7 +614,8 @@ MODEL_MAPPING = {
     "Muse Spark 1.1": ("Muse Spark 1.1", "muse-spark-1-1"),
     "MiMo V2.6 Pro": ("MiMo-V2.6-Pro", "mimo-v2-6-pro"),
     "MiMo V2.6 Flash": ("MiMo-V2.6-Flash", "mimo-v2-6-flash"),
-    "DeepSeek V4.1 Flash": ("DeepSeek-V4.1-Flash-20261017 (Max)", "deepseek-v4-1-flash-1017"),
+    "DeepSeek V4.1 Flash 1017": ("DeepSeek-V4.1-Flash-20261017 (Max)", "deepseek-v4-1-flash-1017"),
+    "DeepSeek V4.1 Flash 1214": ("DeepSeek-V4.1-Flash-20261214", "deepseek-v4-1-flash-1214"),
     "Gemini 3.5 Flash Lite": ("Gemini 3.5 Flash-Lite", "gemini-3-5-flash-lite"),
     "Gemini 3.1 Flash-Lite Preview": ("Gemini 3.1 Flash-Lite Preview", "gemini-3-1-flash-lite-preview"),
     "Qwen3.7 Plus": ("Qwen3.7-Plus", "qwen3-7-plus"),
@@ -653,7 +655,7 @@ MODEL_MAPPING = {
     "Grok 4.20": ("Grok 4.20 Beta 1", "grok-4-20"),
     "Kimi K2.7 Code": (None, "kimi-k2-7-code"),
     "Kimi K2.6": ("Kimi K2.6", "kimi-k2-6"),
-    "DeepSeek V4 Flash 0731": ("DeepSeek-V4-Flash", "deepseek-v4-flash"),
+    "DeepSeek V4 Flash 0731": ("DeepSeek-V4-Flash-20260731", "deepseek-v4-flash-0731"),
     "MiMo V2 Pro": ("MiMo-V2-Pro", "mimo-v2-pro"),
     "Qwen3.6 Max": ("Qwen3.6-Max-Preview", "qwen3-6-max"),
     "MiMo V2.5": ("MiMo-V2.5", "mimo-v2-5-pro"),
@@ -717,6 +719,25 @@ MODEL_MAPPING = {
 
 
 
+def mapping_for(m):
+    source = m.get("tracking")
+    return (source["arena"], source["aa"]) if source else MODEL_MAPPING.get(m["name"])
+
+
+def arena_releases(models, rows):
+    keys = [(obs.release_name(pair[0]), m["build_date"]) for m in models
+            if m.get("build_date") and (pair := mapping_for(m)) and pair[0]]
+    observed = {obs.release_name(r.get("model") or r.get("name") or r.get("modelKey")) for r in rows}
+    return obs.arena_by_release(rows, releases.aliases(keys, observed))
+
+
+def aa_releases(models, rows):
+    keys = [(pair[1], m["build_date"]) for m in models
+            if m.get("build_date") and (pair := mapping_for(m)) and pair[1]]
+    observed = {r.get("base_slug") or obs.aa_base(r.get("slug") or r.get("id")) for r in rows}
+    return obs.aa_by_release(rows, releases.aliases(keys, observed))
+
+
 def load_doc() -> dict:
     with open_text(MODELS_JSON) as f:
         return json.load(f)
@@ -743,12 +764,12 @@ def update_leaderboard_fields(
     """
     from datetime import date as _date
 
-    arena_map = obs.arena_by_release(arena_data)
-    aa_map = obs.aa_by_release(aa_data or [])
+    arena_map = arena_releases(models, arena_data)
+    aa_map = aa_releases(models, aa_data or [])
     changes = []
     for m in models:
         name = m["name"]
-        mapping = MODEL_MAPPING.get(name)
+        mapping = mapping_for(m)
         if not mapping:
             # No mapping: leave whatever score the row already carries.
             continue
@@ -800,7 +821,7 @@ def update_leaderboard_fields(
                 new_ii = old
             if old != new_ii:
                 changes.append(f"  {name}: AI Index {old} -> {new_ii:.4f}")
-            m.update(ai_index=new_ii, aa_effort=effort, aa_slug=aa_slug,
+            m.update(ai_index=new_ii, aa_effort=effort, aa_slug=obs.aa_base(entry.get("slug")) or aa_slug,
                      aa_source=entry.get("aa_source") or "leaderboard",
                      aa_checked=_date.today().isoformat())
             m["board_missing"] = [b for b in m.get("board_missing", []) if b != "aa"]
@@ -812,7 +833,7 @@ def update_leaderboard_fields(
             if v6.valid(entry.get(obs.COST)):
                 m["aa_cost_per_task_usd"] = float(entry[obs.COST])
             release_date = AA_LIVE_RELEASES.get(aa_slug)
-            if release_date:
+            if release_date and not m.get("build_date"):
                 m["released"] = release_date
     return changes
 
@@ -856,11 +877,12 @@ def sync_multi_from_openrouter(models: list[dict], or_models: list[dict]) -> lis
     modality data to derive from).
     """
     mmap = openrouter_modality_map(or_models)
+    entries = {r.get("id"): r for r in or_models}
     changes = []
     for m in models:
         oid = m.get("openrouter_id")
         mods = mmap.get(oid) if oid else None
-        if not mods:
+        if not mods or not releases.price_matches(m, entries.get(oid)):
             continue
         want = modalities_to_multi(mods)
         if m.get("multi") != want:
@@ -884,6 +906,52 @@ def refresh_prices_from_openrouter(
     return apply_openrouter_prices(models, or_models, cache)
 
 
+def stage_builds(models, catalog):
+    """Track a newer dated ID only within a known, explicitly priced product."""
+    parents = {}
+    known = {m.get("openrouter_id") for m in models}
+    used_ids = {m["id"] for m in models}
+    for m in models:
+        oid = m.get("openrouter_id")
+        if not oid or not v6.priced(m) or not mapping_for(m) or not m.get("released"):
+            continue
+        base = releases.split_stamp(oid)[0] if m.get("build_date") else oid
+        if base not in parents or releases.priority(m) > releases.priority(parents[base]):
+            parents[base] = m
+    fresh = []
+    used_names = {m["name"] for m in models}
+    for item in catalog:
+        oid = item.get("id") or ""
+        day = releases.catalog_date(item)
+        stem, suffix = releases.split_stamp(oid)
+        parent = parents.get(stem)
+        if (not day or not parent or oid in known or day <= parent["released"]
+                or oid.startswith("~") or ":" in oid or day > datetime.now(timezone.utc).date().isoformat()):
+            continue
+        if not v6.usable_price(openrouter_price_map([item]).get(oid)):
+            continue
+        arena, aa = mapping_for(parent)
+        if not arena or not aa:
+            continue
+        stamp = day.replace("-", "")
+        key = re.sub("[^a-z0-9]+", "-", stem.split("/")[-1]) + "-" + stamp
+        name = releases.product(parent) + " " + suffix
+        if key in used_ids or name in used_names:
+            continue
+        used_ids.add(key)
+        used_names.add(name)
+        arena_stem = releases.split_stamp(obs.release_name(arena))[0]
+        aa_stem = releases.split_stamp(aa)[0]
+        # No benchmark, pricing, modality or coding values are inherited.
+        fresh.append(dict(id=key, name=name,
+                          vendor=parent["vendor"], region=parent.get("region"),
+                          release_family=releases.family(parent), released=day, build_date=day,
+                          url="https://openrouter.ai/" + oid, openrouter_id=oid, auto_price=True,
+                          tracking=dict(arena=arena_stem + "-" + stamp, aa=aa_stem + "-" + suffix),
+                          board_missing=["aa", "arena"], status="candidate"))
+    return fresh
+
+
 def apply_openrouter_prices(models, or_models, cache=None):
     pmap = openrouter_price_map(or_models)
     if sum(v6.usable_price(p) for p in pmap.values()) < MIN_OPENROUTER_MODELS:
@@ -891,6 +959,9 @@ def apply_openrouter_prices(models, or_models, cache=None):
         return []
     if cache is not None:
         cache["or_models"] = or_models
+        if cache.get("discover_builds"):
+            models.extend(stage_builds(models, or_models))
+    entries = {r.get("id"): r for r in or_models}
     changes = []
     skipped = missing = 0
     for m in models:
@@ -899,7 +970,7 @@ def apply_openrouter_prices(models, or_models, cache=None):
             continue
         oid = m["openrouter_id"]
         src = pmap.get(oid)
-        if not v6.usable_price(src):
+        if not v6.usable_price(src) or not releases.price_matches(m, entries.get(oid)):
             if (m.get("price_source") == "openrouter" and v6.usable_price(m.get("price"))
                     and (m.get("price_checked") or m.get("price_snapshot"))):
                 m["price_status"] = "historical"
@@ -939,9 +1010,8 @@ _aa_base_slug = obs.aa_base
 def supplement_aa(models, rows):
     """A model outside the default table may still have a measured index."""
     from concurrent.futures import ThreadPoolExecutor
-    measured = obs.aa_by_release(rows)
-    targets = {MODEL_MAPPING[m["name"]][1] for m in models
-               if m["name"] in MODEL_MAPPING and v6.priced(m)}
+    measured = aa_releases(models, rows)
+    targets = {pair[1] for m in models if v6.priced(m) and (pair := mapping_for(m))}
     def fetch(slug):
         try:
             url = "https://artificialanalysis.ai/models/" + slug
@@ -984,8 +1054,22 @@ def recalculate_scores(models):
 
 def prepare(doc):
     doc["models"] = [m for m in doc["models"] if v6.priced(m)]
+    winners = releases.select(doc["models"], v6.eligible)
+    previous = doc.get("scores", {})
     for m in doc["models"]:
+        key = m["release_family"] = releases.family(m)
+        winner = winners.get(key)
         m["status"] = model_status(m)
+        if winner is not m:
+            if winner and releases.priority(m) < releases.priority(winner):
+                m["status"] = "history"
+            if m["id"] in previous:
+                # Preserve the *published* normalized total in its original cohort.
+                old = previous[m["id"]]
+                m["last_ranked"] = dict(total=old["total"], as_of=doc.get("updated_at"),
+                                        rank=old["_rank"] + 1)
+        else:
+            m.pop("last_ranked", None)
     ranked = recalculate_scores(doc["models"])
     if len({m["id"] for m in doc["models"]}) != len(doc["models"]):
         raise ValueError("Duplicate model id")
@@ -1142,7 +1226,30 @@ def main():
     else:
         print("  No AA update")
 
-    print("\n3. Updating leaderboard fields...")
+    print("\n3. Checking OpenRouter prices and dated releases...")
+    or_cache = {"discover_builds": True}
+    pchanges = refresh_prices_from_openrouter(models, cache=or_cache)
+    if pchanges:
+        for c in pchanges[:20]:
+            print(c)
+        if len(pchanges) > 20:
+            print(f"  ... +{len(pchanges)-20} more")
+    else:
+        print("  No price changes / fetch skipped")
+
+    print("\n3b. Recomputing multimodal tiers from modality coverage...")
+    if or_cache.get("or_models"):
+        mchanges = sync_multi_from_openrouter(models, or_cache["or_models"])
+        if mchanges:
+            print(f"  Updated {len(mchanges)} model(s):")
+            for c in mchanges:
+                print(c)
+        else:
+            print("  All tiers already match modality coverage")
+    else:
+        print("  Skipped (no OpenRouter payload)")
+
+    print("\n4. Updating leaderboard fields...")
     # A model missing from a fresh fetch KEEPS its last known score (the owner's
     # rule: stay listed, carry the old value forward). Only a genuinely new
     # observation overwrites a field; nothing is ever nulled out by absence.
@@ -1156,23 +1263,23 @@ def main():
     # latest board — otherwise there is nothing to carry forward.
     arena_history: dict = {}
     if arena_fresh:
-        live_names = set(obs.arena_by_release(apply_arena))
+        live_names = set(arena_releases(models, apply_arena))
         dropped = []
         for model in models:
-            mapping = MODEL_MAPPING.get(model.get("name"))
+            mapping = mapping_for(model)
             key = mapping[0] if mapping else None
-            if key and obs.release_name(key) not in live_names:
+            if key and model.get("arena") is not None and obs.release_name(key) not in live_names:
                 dropped.append(model.get("name"))
         if dropped:
             print(f"  {len(dropped)} model(s) missing from latest Arena board — "
                   f"checking history for their last published rating")
             arena_history = fetch_arena_history()
     changes = update_leaderboard_fields(models, apply_arena, apply_aa, arena_history)
-    live_arena_keys = set(obs.arena_by_release(apply_arena))
-    live_aa_slugs = set(obs.aa_by_release(apply_aa))
+    live_arena_keys = set(arena_releases(models, apply_arena))
+    live_aa_slugs = set(aa_releases(models, apply_aa))
     missing_arena, missing_aa = [], []
     for model in models:
-        mapping = MODEL_MAPPING.get(model.get("name"))
+        mapping = mapping_for(model)
         arena_key, aa_slug = mapping if mapping else (None, None)
         gone = [b for b in model.get("board_missing", []) if (b == "aa" and not aa_fresh) or (b == "arena" and not arena_fresh)]
         if arena_fresh and arena_key and obs.release_name(arena_key) not in live_arena_keys:
@@ -1196,29 +1303,6 @@ def main():
             print(c)
     else:
         print("  No leaderboard field changes")
-
-    print("\n4. Refreshing OpenRouter prices...")
-    or_cache: dict = {}
-    pchanges = refresh_prices_from_openrouter(models, cache=or_cache)
-    if pchanges:
-        for c in pchanges[:20]:
-            print(c)
-        if len(pchanges) > 20:
-            print(f"  ... +{len(pchanges)-20} more")
-    else:
-        print("  No price changes / fetch skipped")
-
-    print("\n4b. Recomputing multimodal tiers from modality coverage...")
-    if or_cache.get("or_models"):
-        mchanges = sync_multi_from_openrouter(models, or_cache["or_models"])
-        if mchanges:
-            print(f"  Updated {len(mchanges)} model(s):")
-            for c in mchanges:
-                print(c)
-        else:
-            print("  All tiers already match modality coverage")
-    else:
-        print("  Skipped (no OpenRouter payload)")
 
     print("\n5. Recalculating scores from models.json...")
     refresh_coding(models)

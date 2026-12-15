@@ -3,14 +3,13 @@ from collections import defaultdict
 from datetime import date
 from statistics import fmean
 import re
+import releases
 from urllib.parse import parse_qs, urlsplit
 
 URL = "https://artificialanalysis.ai/agents/coding-agents"
 CHART = "artificial-analysis-coding-agent-index-chart"
 VERSION = "2.1"
 EFFORT = re.compile(r" \((max|xhigh|high|medium|low|minimal)\)$", re.I)
-# A versioned AA build, explicitly tied to the corresponding Arena release.
-BUILDS = {"DeepSeek-V4.1-Flash-20261017 (Max)": "DeepSeek V4.1 Flash 1017"}
 
 
 def slug(label):
@@ -119,14 +118,17 @@ def fetch_chart():
 
 def apply_chart(models, rows):
     """Average measured efforts for one exact model and tool, never across tools."""
+    bindings = [(model_key(m["name"]), m.get("build_date")) for m in models]
+    aliases = releases.aliases(bindings, {model_key(r["model"]) for r in rows})
     by_model = defaultdict(list)
     for row in rows:
-        by_model[model_key(row["model"])].append(row)
+        key = model_key(row["model"])
+        by_model[aliases.get(key, key)].append(row)
     updates = []
     used = set()
     today = date.today().isoformat()
     for m in models:
-        name = BUILDS.get(m.get("arena_config"), m["name"])
+        name = m["name"]
         choices = by_model.get(model_key(name), [])
         old = m.get("coding") or {}
         tool = old.get("tool") or old.get("label", "").partition(" with ")[0]

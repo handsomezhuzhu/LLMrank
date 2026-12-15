@@ -14,7 +14,33 @@ new Function('Vue','fetch','document',script)(Vue,fetch,document)
 Promise.all(hooks.map(f=>f())).then(()=>{
   assert.ok(app.ready.value)
   const rows = app.filtered.value
-  assert.equal(rows.length + app.candidates.value.length,data.models.length)
+  const history=data.models.filter(m=>m.status==='history')
+  assert.equal(rows.length + app.candidates.value.length + history.length,data.models.length)
+  assert.equal(new Set(rows.map(m=>m.release_family)).size,rows.length)
+  for (const m of rows) {
+    if (m.timeline.length) assert.equal(m.timeline.filter(r=>r.state==='ranked').length,1)
+    if (m.pending) assert.ok(app.candidateText(m.pending).includes('Awaiting'))
+    for (const version of m.timeline) {
+      assert.ok(!/undefined|NaN/.test(app.releaseSummary(version)))
+      if (version.state!=='ranked') assert.equal(version.total,undefined)
+      if (version.last_ranked) assert.ok(app.releaseSummary(version).includes('Last total'))
+    }
+  }
+  for (const past of history) assert.ok(rows.some(m=>m.timeline.some(v=>v.id===past.id)))
+  const flash=rows.find(m=>m.release_family==='deepseek/deepseek-v4.1-flash')
+  if (flash) {
+    assert.equal(flash.timeline.filter(m=>!m.id).length,4)
+    assert.ok(flash.timeline.some(v=>v.released==='2026-12-14'))
+    app.q.value='20261214'
+    assert.ok(app.filtered.value.includes(flash))
+    if (flash.build_date==='2026-10-17' && flash.pending?.build_date==='2026-12-14') {
+      assert.equal(app.buildLabel(flash),'1017')
+      assert.equal(app.modelTitle(flash),'DeepSeek V4.1 Flash')
+      assert.ok(app.matchingCandidates.value.some(m=>m.id===flash.pending.id))
+      assert.ok(app.releaseLink(flash.pending).endsWith('flash-1214'))
+    }
+    app.resetAll()
+  }
   assert.ok(rows.length)
   for(const [i,m] of rows.entries()){
     assert.equal(app.metrics(m).length,6)

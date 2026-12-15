@@ -23,6 +23,10 @@ Scores are **not** hand-maintained. Python computes Formula v6 during each save.
 | `price.output` | $/¥ per **1M output** tokens |
 | `price.cache_read` | $/¥ per **1M cache-read** tokens |
 | `price.cache_write` | $/¥ per **1M cache-write** tokens |
+| `release_family` | Vendor and product including major/minor version and tier. Only one qualifying row per family ranks. |
+| `build_date`, `released` | Pinned ISO build day, when available, and public release date. Neither is the board publication date. |
+| `tracking` | Exact Arena and AA release keys for automatically tracked dated builds |
+| `last_ranked` | Last published total, rank and snapshot time when a release leaves the main ranking |
 | `openrouter_id` | Exact release ID from the OpenRouter catalog |
 | `price_source` | `openrouter` or an explicitly migrated `historical` price |
 | `price_status` | `current` or `historical`, independent of benchmark status |
@@ -62,6 +66,14 @@ For each source separately, take the arithmetic mean of distinct measured effort
 
 Run `python3 new_models.py --json` for exact, priced candidate matches. The updater can promote an existing priced candidate after Arena and AA both report a measurement for that version.
 
+### Dated builds and previews
+
+A release must qualify on its own. Within each product the latest eligible final release takes precedence, with the latest eligible preview as fallback. Selection happens before all three percentile calculations. Version numbers, sizes, Max, Flash and experimental variants remain distinct. An incomplete replacement stays a candidate. An older release superseded by an eligible one has status `history`, keeps its own measurements and last published total, and leaves both `scores` and the legacy export. If no release qualifies, none ranks.
+
+The daily job stages newer, individually priced OpenRouter IDs under an existing dated product or a known product with a release date. This requires the same vendor and product stem and a full matching date in `canonical_slug`. Short MMDD and full YYYYMMDD or YYYY-MM-DD spellings match only when the year is unambiguous. A conflicting canonical date never updates a saved price or modality. For other products run `new_models.py` and review the proposed aliases before adding them. Do not map a floating API alias to a dated build.
+
+The UI opens a release timeline from the model name. `release_events` adds dated public milestones without ranking rows or imputed scores. The older DeepSeek Flash milestones follow the [official release log](https://api-docs.deepseek.com/zh-cn/updates/). April's public announcement and provider build labels are kept separate. The October and December builds of V4.1 Flash use independent OpenRouter IDs, agent measurements, AA indexes and coding configurations.
+
 ### AA Coding Agent Index coverage
 
 The [public AA Index chart](https://artificialanalysis.ai/agents/coding-agents#artificial-analysis-coding-agent-index-chart) initially shows a subset of configurations. The updater selects all with routers disabled in a fresh browser. No AA login or paid coding endpoint is required. For this step install Chromium alongside Playwright in the environment that runs the daily updater.
@@ -73,7 +85,7 @@ python3 -m playwright install chromium
 
 Each release contributes once to the percentile distribution. Keep one tool per release and average its measured reasoning settings. Ambiguous tool matches stay unscored. Chart links select all included configuration IDs. If the chart fails, an exact summary can update a single configuration. A summary cannot replace a multi-setting average. Unconfirmed scores keep their original check date and expire at the first refresh after 30 days.
 
-For offline regeneration call `u.save_doc(doc)` and `u.export_legacy(u.recalculate_scores(doc["models"]))` with `import update_rankings as u`. Run `python3 -m unittest test_v6 test_aa_coding test_measurements` and `node test_ui.cjs` before publishing.
+For offline regeneration call `u.save_doc(doc)` and `u.export_legacy(u.recalculate_scores(doc["models"]))` with `import update_rankings as u`. Run `python3 -m unittest test_v6 test_aa_coding test_measurements test_releases` and `node test_ui.cjs` before publishing.
 
 ### Effective price blend
 
@@ -96,8 +108,8 @@ python3 update_rankings.py
 
 1. Fetch Agent Capability overall from Hugging Face. Reject incomplete or older snapshots.
 2. Check the AA language model feed or public leaderboard and exact model summaries. A local fallback cannot mark scores as freshly checked.
-3. Refresh prices from the public OpenRouter catalog, reuse its input modalities and check AA Coding Agent coverage.
-4. Recalculate from `data/models.json`, export `corrected_models.json`, update `last_check.txt` and publish changes.
+3. Check the OpenRouter catalog for newer dated builds and complete prices. Reuse its input modalities, match each release to the two boards and refresh AA Coding Agent coverage.
+4. Select one eligible release per product. Recalculate from `data/models.json`, export `corrected_models.json`, update `last_check.txt` and publish changes.
 
 ## Local preview
 

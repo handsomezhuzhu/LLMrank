@@ -1,5 +1,6 @@
 """Formula v6. All displayed scores are derived from the same snapshot."""
 import math
+import releases
 from datetime import date
 
 WEIGHTS = dict(sArena=30, sAI=30, sCoding=10, sPrice=10, sTask=5, sMulti=15)
@@ -66,7 +67,7 @@ def coding_score(m):
 
 
 def rank(models, percentile, price):
-    rows = [m.copy() for m in models if eligible(m)]
+    rows = [m.copy() for m in releases.select(models, eligible).values()]
     for m in rows:
         m.pop("sCoding", None)
         m["coding_index"] = coding_score(m)

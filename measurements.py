@@ -11,11 +11,12 @@ from scoring_v6 import valid
 EFFORTS = ("non-reasoning", "reasoning", "minimal", "medium", "xhigh", "high",
            "max", "low", "none", "thinking", "persistent", "off")
 EFFORT = re.compile(r" \((" + "|".join(EFFORTS) + r")\)$", re.I)
+DATED_EFFORT = re.compile(r" \((" + "|".join(EFFORTS) + r"), (20\d{6})\)$", re.I)
 COST = "intelligence_index_cost_per_task"
 
 
 def release_name(name):
-    return EFFORT.sub("", name or "")
+    return DATED_EFFORT.sub(r"-\2", EFFORT.sub("", name or ""))
 
 
 def aa_base(slug):
@@ -28,21 +29,27 @@ def aa_base(slug):
     return slug
 
 
-def arena_by_release(rows):
+def arena_by_release(rows, aliases=None):
     groups = defaultdict(dict)
     for row in rows:
         name = row.get("model") or row.get("name") or row.get("modelKey")
         if name and valid(row.get("rating")):
-            groups[release_name(name)][name] = row
+            base = release_name(name)
+            key = (aliases or {}).get(base, base)
+            if key:
+                effort = EFFORT.search(name) or DATED_EFFORT.search(name)
+                setting = effort[1].lower() if effort else "default"
+                groups[key][setting] = (name, row)
     result = {}
     for base, variants in groups.items():
-        configs = {k: variants[k]["rating"] for k in sorted(variants)}
-        result[base] = dict(variants[min(variants)], rating=fmean(configs.values()),
+        samples = dict(variants.values())
+        configs = {k: samples[k]["rating"] for k in sorted(samples)}
+        result[base] = dict(samples[min(samples)], rating=fmean(configs.values()),
                             arena_variants=configs)
     return result
 
 
-def aa_by_release(rows):
+def aa_by_release(rows, aliases=None):
     """Prefer explicit effort rows to an unlabelled duplicate of the default."""
     groups = defaultdict(dict)
     for row in rows:
@@ -52,6 +59,9 @@ def aa_by_release(rows):
             continue
         base = row.get("base_slug") or aa_base(slug)
         effort = row.get("aa_effort") or slug[len(base)+1:] or "default"
+        base = (aliases or {}).get(base, base)
+        if not base:
+            continue
         # A previously grouped row retains its original sample and precision.
         groups[base][effort.casefold()] = dict(row, intelligence_index=float(score), base_slug=base)
     result = {}
