@@ -774,7 +774,7 @@ createApp({
                     .sort((a,b) => a._rank - b._rank || a.id.localeCompare(b.id))
                 if (doc.updated_at) {
                     try {
-                        updatedAt.value = new Date(doc.updated_at).toISOString().slice(0, 10)
+                        updatedAt.value = new Date(doc.updated_at).toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'})
                     } catch (_) {
                         updatedAt.value = String(doc.updated_at).slice(0, 10)
                     }
@@ -963,7 +963,9 @@ createApp({
         const missingAgent = m => m.arena == null || m.arena_carried_over || m.board_missing?.includes('arena')
         const candidateText = m => [
             missingAgent(m) ? '' : 'Agent '+Number(m.arena.toFixed(2)),
-            m.ai_index == null ? '' : (m.board_missing?.includes('aa') ? 'Prior AA ' : 'AA ')+Number(m.ai_index.toFixed(2)),
+            m.ai_index == null ? '' : (m.board_missing?.includes('aa') ? 'Prior AA ' : 'AA ')+Number(m.ai_index.toFixed(2))+
+                (m.aa_effort && !['mean','default'].includes(m.aa_effort) ? ' ('+m.aa_effort+')' : ''),
+            m.aa_cost_per_task_usd == null ? '' : '$'+Number(m.aa_cost_per_task_usd.toFixed(4))+'/task',
             m.price_status === 'historical' ? 'Historical price' : '',
             'Awaiting '+[missingAgent(m) && 'Agent Capability', (m.ai_index == null || m.ai_index_imputed) && 'AA Intelligence'].filter(Boolean).join(' & ')
         ].filter(Boolean).join(' · ')
