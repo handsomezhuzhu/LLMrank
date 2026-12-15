@@ -16,14 +16,41 @@ def cost_score(x):
     return 100 * (1 - math.log10(min(50, max(.05, x)) / .05) / 3)
 
 
+def effective_weights(scores):
+    """Hold 70% for capability, 30% for the remaining dimensions."""
+    weights = {}
+    for names, budget in ((("sArena", "sAI", "sCoding"), 70),
+                          (("sPrice", "sTask", "sMulti"), 30)):
+        present = [k for k in names if valid(scores.get(k))]
+        denom = sum(WEIGHTS[k] for k in present)
+        for k in present:
+            weights[k] = budget * WEIGHTS[k] / denom
+    return weights
+
+
 def combine(scores):
-    present = [(scores[k], w) for k, w in WEIGHTS.items() if valid(scores.get(k))]
-    weight = sum(w for _, w in present)
-    return round(sum(x*w for x,w in present)/weight, 1) if weight else None
+    weights = effective_weights(scores)
+    if not weights:
+        return None
+    return round(sum(scores[k]*w for k,w in weights.items()) / sum(weights.values()), 1)
+
+
+def usable_price(price):
+    return all(valid((price or {}).get(k)) for k in ("input", "output"))
+
+
+def priced(m):
+    if not usable_price(m.get("price")):
+        return False
+    if m.get("price_source") == "openrouter" and m.get("openrouter_id"):
+        return (m.get("price_status") == "current" or
+                (m.get("price_status") == "historical" and bool(m.get("price_checked") or m.get("price_snapshot"))))
+    # Only explicitly migrated legacy rows can use archived manual prices.
+    return m.get("price_source") == "historical" and bool(m.get("price_snapshot"))
 
 
 def eligible(m):
-    return (m.get("arena_source") == "agent_capability" and valid(m.get("arena"))
+    return (priced(m) and m.get("arena_source") == "agent_capability" and valid(m.get("arena"))
             and valid(m.get("ai_index")) and not m.get("ai_index_imputed")
             and not m.get("arena_carried_over") and "arena" not in m.get("board_missing", []))
 
@@ -41,6 +68,7 @@ def coding_score(m):
 def rank(models, percentile, price):
     rows = [m.copy() for m in models if eligible(m)]
     for m in rows:
+        m.pop("sCoding", None)
         m["coding_index"] = coding_score(m)
     for key, out, lo, hi in (("arena","sArena",800,1500), ("ai_index","sAI",0,70),
                              ("coding_index","sCoding",0,70)):

@@ -13,7 +13,7 @@ Usage:
 Sources, in order of authority:
     Arena  = lmarena-ai/leaderboard-dataset on Hugging Face (agent_capability/overall)
     AA     = artificialanalysis.ai/leaderboards/models (rendered RSC payload)
-    Price  = OpenRouter /api/v1/models + AA fallback
+    Price  = OpenRouter /api/v1/models
 
 Exit: 0 found somewhere, 1 not found anywhere, 2 a source failed.
 """
@@ -41,7 +41,7 @@ def fetch_all() -> dict:
 
     try:
         arena = u.fetch_arena_leaderboard() or []
-        out["arena"] = {r["model"]: r for r in arena}
+        out["arena"] = u.obs.arena_by_release(arena)
         out["arena_live"] = u.ARENA_FETCHED_LIVE
     except Exception as e:
         out["arena"], out["arena_live"] = {}, False
@@ -49,14 +49,9 @@ def fetch_all() -> dict:
 
     try:
         aa = u.fetch_aa_intelligence() or []
-        out["aa"] = {}
-        for r in aa:
-            slug = r.get("slug") or r.get("id")
-            if not slug:
-                continue
-            prev = out["aa"].get(slug)
-            if prev is None or float(r.get("intelligence_index") or 0) > float(prev.get("intelligence_index") or 0):
-                out["aa"][slug] = r
+        if u.AA_FETCHED_LIVE:
+            aa = u.supplement_aa(u.load_doc()["models"], aa)
+        out["aa"] = u.obs.aa_by_release(aa)
         out["aa_live"] = u.AA_FETCHED_LIVE
     except Exception as e:
         out["aa"], out["aa_live"] = {}, False
@@ -64,7 +59,8 @@ def fetch_all() -> dict:
 
     try:
         orm = u.fetch_openrouter_models()
-        out["or"] = {m["id"]: m for m in orm}
+        prices = u.openrouter_price_map(orm)
+        out["or"] = {m["id"]: m for m in orm if u.v6.usable_price(prices.get(m.get("id")))}
     except Exception as e:
         out["or"] = {}
         out["errors"].append(f"OpenRouter: {e}")
@@ -182,7 +178,8 @@ def main() -> int:
         n_arena = len(hits["arena"])
         n_aa = len(hits["aa"])
         if n_arena and n_aa:
-            verdict = "SCORED on both boards — ready to add/refresh"
+            verdict = ("Matches across sources. Check the exact release and price ID."
+                       if hits["or"] else "No current OpenRouter match. Only saved historical prices qualify.")
         elif n_arena:
             verdict = "Arena only — no AI Index yet, can't be ranked without imputation"
         elif n_aa:

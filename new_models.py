@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Detect models that NEWLY appear on BOTH leaderboards at once.
 
-The owner's rule: a model joins the ranking only when both the Arena board and
-the Artificial Analysis Intelligence Index list it. This tool finds exactly those
-candidates and never edits data/models.json itself — it prints a proposal.
+Report exact release matches with Arena, AA and a complete OpenRouter price.
+This command only prints a proposal.
 
 Usage (from the repo root):
 
@@ -29,39 +28,23 @@ import unicodedata
 
 import update_rankings as u
 
-# AA lists one row per reasoning-effort variant (…-low, …-high, …-xhigh,
-# …-non-reasoning). For "is this model on the board?" collapse them to the base
-# slug and keep the best score.
-_VARIANT_SUFFIX = re.compile(
-    r"-(low|medium|high|xhigh|minimal|none|non-reasoning|non_reasoning|"
-    r"thinking|thinking-\d+|reasoning)$"
-)
+from measurements import aa_base as _base_slug, release_name
 
 # Families the owner keeps off the ranking even when both boards list them.
 # Matched against the normalized candidate name.
 EXCLUDED_PATTERNS = ("granite",)
 
-# Vendor noise that differs between the two boards ("-preview", "-it", dates).
+# Vendor noise that differs between the two boards ("-it", "-instruct").
 _NAME_NOISE = re.compile(
-    r"(-preview|-it|-instruct|-\d{2}-\d{2}|-\d{4}\d{2}\d{2}|:\s*free|\bfree\b)$"
+    r"(-it|-instruct|:\s*free|\bfree\b)$"
 )
-
-
-def _base_slug(slug: str) -> str:
-    """Collapse an AA variant slug to the model it belongs to."""
-    base = slug
-    while True:
-        stripped = _VARIANT_SUFFIX.sub("", base)
-        if stripped == base:
-            return base
-        base = stripped
 
 
 def _normalize_name(name: str) -> str:
     """Loose key for matching a display name across boards."""
     s = unicodedata.normalize("NFKD", str(name)).lower().strip()
     s = s.replace("&", " and ")
-    s = re.sub(r"\(.*?\)", " ", s)          # drop "(High)"-style qualifiers
+    s = release_name(s)
     s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
     while True:
         stripped = _NAME_NOISE.sub("", s)
@@ -78,18 +61,8 @@ def collect_arena() -> dict[str, dict]:
         raise RuntimeError(
             "Arena board unavailable (HF snapshot fetch/validation failed)"
         )
-    out: dict[str, dict] = {}
-    for r in rows:
-        name = r.get("model")
-        if not name:
-            continue
-        key = _normalize_name(name)
-        prev = out.get(key)
-        if prev is None or float(r["rating"]) > float(prev["rating"]):
-            out[key] = {"name": name, "rating": float(r["rating"]),
-                        "organization": r.get("organization", ""),
-                        "publish_date": r.get("publish_date")}
-    return out
+    return {_normalize_name(name): dict(row, name=name)
+            for name, row in u.obs.arena_by_release(rows).items()}
 
 
 def collect_aa() -> dict[str, dict]:
@@ -103,21 +76,9 @@ def collect_aa() -> dict[str, dict]:
         raise RuntimeError(
             "AI Index unavailable (no trusted live refresh; local cache is not evidence)"
         )
-    out: dict[str, dict] = {}
-    for r in rows:
-        slug = r.get("slug") or r.get("id")
-        score = r.get("intelligence_index")
-        if not slug or score is None:
-            continue
-        base = _base_slug(str(slug))
-        prev = out.get(base)
-        if prev is None or float(score) > float(prev["ai_index"]):
-            out[base] = {
-                "name": r.get("model") or slug,
-                "ai_index": float(score),
-                "best_slug": str(slug),
-            }
-    return out
+    return {name: {"name": row.get("model") or name, "ai_index": row["intelligence_index"],
+                   "best_slug": name}
+            for name, row in u.obs.aa_by_release(rows).items()}
 
 
 def _aliases(model: dict) -> set[str]:
@@ -148,13 +109,12 @@ def find_candidates(models: list[dict]) -> list[dict]:
     known: set[str] = set()
     for m in models:
         known |= _aliases(m)
-    # A mapping that already exists for a retired model still counts as known.
-    for display, (arena_key, aa_slug) in u.MODEL_MAPPING.items():
-        known.add(_normalize_name(display))
-        if arena_key:
-            known.add(_normalize_name(arena_key))
-        if aa_slug:
-            known.add(_normalize_name(_base_slug(str(aa_slug))))
+    # An old mapping can become eligible again after an exact listing returns.
+    prices = u.openrouter_price_map(u.fetch_openrouter_models())
+    ids = {}
+    for oid, price in prices.items():
+        if u.v6.usable_price(price) and not oid.startswith("~") and (":" not in oid or oid.endswith(":free")):
+            ids.setdefault(_normalize_name(oid.split("/")[-1]), []).append(oid)
 
     found = []
     for key, a_row in arena.items():
@@ -163,19 +123,14 @@ def find_candidates(models: list[dict]) -> list[dict]:
         if any(p in key for p in EXCLUDED_PATTERNS):
             continue
         aa_row = aa.get(key)
-        if not aa_row:
-            # Try a looser pass: AA base slug contained in the Arena key or vice versa.
-            hits = [
-                (k, v) for k, v in aa.items()
-                if k == key or (len(k) > 6 and (k in key or key in k))
-            ]
-            if len(hits) != 1:
-                continue
-            key, aa_row = hits[0]
-            if key in known:
-                continue
+        if not aa_row or not ids.get(key):
+            continue
+        choices = [oid for oid in ids[key] if ":" not in oid] or ids[key]
+        if len(choices) != 1:
+            continue
         found.append({
             "suggested_name": a_row["name"],
+            "openrouter_id": choices[0],
             "arena": a_row["rating"],
             "arena_source": "agent_capability",
             "arena_config": a_row["name"],
@@ -198,6 +153,8 @@ def _release_conflict(own_base: str, aa_base: str) -> bool:
     """
     if not aa_base or not own_base or aa_base == own_base:
         return False
+    if ("preview" in own_base.split("-")) != ("preview" in aa_base.split("-")):
+        return True
     for short, long in ((own_base, aa_base), (aa_base, own_base)):
         if long.startswith(short + "-"):
             extra = long[len(short) + 1:].split("-")
@@ -243,7 +200,7 @@ def main() -> int:
     models = doc["models"]
     try:
         candidates = find_candidates(models)
-    except RuntimeError as e:
+    except (OSError, RuntimeError) as e:
         print(f"new_models: {e}", file=sys.stderr)
         return 1
 

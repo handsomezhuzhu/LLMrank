@@ -17,18 +17,24 @@ Scores are **not** hand-maintained. Python computes Formula v6 during each save.
 | `arena` | Arena Agent Capability overall index_score |
 | `ai_index` | Artificial Analysis Intelligence Index |
 | `multi` | Multimodal tier, derived from modality coverage (50/70/85/95/100) |
-| `eco` | Eco score (display only; not in v4 total) |
+| `eco` | Legacy eco score, excluded from v6 |
 | `price.currency` | `USD` or `CNY` |
 | `price.input` | $/¥ per **1M input** tokens |
 | `price.output` | $/¥ per **1M output** tokens |
 | `price.cache_read` | $/¥ per **1M cache-read** tokens |
 | `price.cache_write` | $/¥ per **1M cache-write** tokens |
-| `openrouter_id` | Optional OpenRouter model id for price refresh |
-| `price_source` | `openrouter` \| `manual` |
+| `openrouter_id` | Exact release ID from the OpenRouter catalog |
+| `price_source` | `openrouter` or an explicitly migrated `historical` price |
+| `price_status` | `current` or `historical`, independent of benchmark status |
+| `arena_variants`, `aa_variants`, `coding.variants` | Measured raw scores by setting when a release has several |
+| `aa_task_variants` | USD per task by setting, excluding missing task costs |
+| `aa_source`, `aa_checked` | Last confirmed source and check date, when known |
 | `auto_price` | `false` freezes price (manual/official/deprecated); auto OpenRouter refresh skips these |
 | `note` | Unused (kept empty for a clean UI) |
 
-**Missing price components use `-1`** (not null). They are ignored when blending the effective price.
+Both input and output prices are required. Missing cache components use `-1` and drop out of the blend. A listed free route with two explicit zeros is valid and labeled Free. An unpriced new release is excluded from both the ranking and the published candidates. No price is copied from AA or a similar model.
+
+If a previously priced release disappears from a valid catalog, keep its last complete rate and mark it Historical price. The next exact match restores live pricing. A failed or incomplete catalog leaves prices and price status untouched. The legacy Kimi K2 and Kimi K2 Thinking manual rates have a dated snapshot and remain frozen.
 
 Excluded families: **Granite / IBM** is deliberately kept off the ranking even when
 both boards list it (`EXCLUDED_PATTERNS` in `new_models.py`).
@@ -46,9 +52,15 @@ both boards list it (`EXCLUDED_PATTERNS` in `new_models.py`).
 | AA Intelligence Index task cost | 5% | USD per task |
 | Multimodal | 15% | 0–4 extra modalities earn 50, 70, 85, 95, 100 |
 
-The first three dimensions blend 65% clipped linear score with 35% percentile among ranked models with a measurement. Ties use average ranks, singleton samples use 50. Both cost scores fall linearly in log space from 100 at $0.05 to 0 at $50 and clamp outside that interval. Zero cost earns 100. Missing optional dimensions drop from the denominator. Round the final weighted mean to one decimal before assigning competition ranks.
+The first three dimensions blend 65% clipped linear score with 35% percentile among ranked models with a measurement. Ties use average ranks, singleton samples use 50. Both cost scores fall linearly in log space from 100 at $0.05 to 0 at $50 and clamp outside that interval. Zero cost earns 100. With missing or expired Coding, Agent and Intelligence each receive 35%. A real zero keeps its 10% weight. Any missing task cost or modality redistributes within the 30% price, task and modality group. Round the final weighted mean to one decimal before assigning competition ranks.
 
-Each ranked model needs a current Arena Agent measurement and a measured AA Intelligence Index. A previous AA value is labeled stale. Records with only Text Arena data remain candidates. Historical `arena_text_legacy` is never scored. Set `arena_source` to `agent_capability` only for verified Agent data. Run `python3 new_models.py --json` to review new matches.
+Each ranked release needs a current Arena Agent measurement, a measured AA Intelligence Index and a qualifying price. The [full AA table](https://artificialanalysis.ai/leaderboards/models?status=all) includes releases outside the default Current view. If a model is absent, check its exact AA model page. A previously measured index with no current confirmation is marked **Prior AA**. Candidates with no current Agent measurement receive no total. Text Arena history never enters the score.
+
+### Reasoning settings
+
+For each source separately, take the arithmetic mean of distinct measured effort settings of the same release before computing percentiles. Preserve Preview, build dates and product names such as Qwen4 Max. Exclude missing observations and count identical configurations once. An unlabelled headline that repeats a scored effort adds no extra vote. Average task costs across the scored efforts that report a cost and show partial coverage. Keep the raw components in the snapshot for inspection.
+
+Run `python3 new_models.py --json` for exact, priced candidate matches. The updater can promote an existing priced candidate after Arena and AA both report a measurement for that version.
 
 ### AA Coding Agent Index coverage
 
@@ -59,11 +71,9 @@ python3 -m pip install playwright
 python3 -m playwright install chromium
 ```
 
-Each ranked model contributes at most one observation to the percentile distribution. Match complete model names, preserving versions and Preview/Max suffixes. Keep existing tool and effort choices pinned. For a new match, use a unique available configuration or select the unique one with the Arena reasoning effort. Ambiguous matches stay unscored. A build-specific alias must be explicit. Each record includes a direct chart link, AA configuration ID, tool, effort, benchmark version and check date.
+Each release contributes once to the percentile distribution. Keep one tool per release and average its measured reasoning settings. Ambiguous tool matches stay unscored. Chart links select all included configuration IDs. If the chart fails, an exact summary can update a single configuration. A summary cannot replace a multi-setting average. Unconfirmed scores keep their original check date and expire at the first refresh after 30 days.
 
-Version changes, malformed charts and browser failures trigger a fallback to exact tool summaries. Unconfirmed scores retain their original check date and expire at the first refresh after 30 days. A missing optional score carries no weight.
-
-For offline regeneration call `u.save_doc(doc)` and `u.export_legacy(u.recalculate_scores(doc["models"]))` with `import update_rankings as u`. Run `python3 -m unittest test_v6 test_aa_coding` and `node test_ui.cjs` before publishing.
+For offline regeneration call `u.save_doc(doc)` and `u.export_legacy(u.recalculate_scores(doc["models"]))` with `import update_rankings as u`. Run `python3 -m unittest test_v6 test_aa_coding test_measurements` and `node test_ui.cjs` before publishing.
 
 ### Effective price blend
 
@@ -76,21 +86,7 @@ CNY amounts convert with `CNY_PER_USD = 7.2` before scoring.
 
 ### AI Index precision
 
-The Artificial Analysis API publishes the Intelligence Index as **bare integers**.
-A row that already holds a full-precision value (from the old page scrape) must
-not be overwritten by the API's integer unless the number actually changed:
-
-```python
-api_is_rounded = api == round(api)          # API gave an integer
-stored_precise = stored != round(stored)    # we hold decimals
-if api_is_rounded and stored_precise and abs(api - stored) <= 1.0:
-    keep stored                             # same number, truncated
-```
-
-A genuine re-measurement moves the index by more than one point and still lands.
-On 2026-12-12 a plain overwrite downgraded 65 rows to integers and shifted every
-total (`gemini-4-neon` 61.4 → 62); `gemma-4-26b-a4b` 16.67 → 4.0 is the reference
-case for a **real** change.
+For a single matching measurement, preserve stored decimals when a new integer observation differs by at most one index point. A change of effort or a new set of measured settings triggers a fresh calculation. Multi-setting means use the actual observations from one snapshot, with no intermediate rounding.
 
 ## Daily update
 
@@ -98,10 +94,10 @@ case for a **real** change.
 python3 update_rankings.py
 ```
 
-1. **Arena**: Hugging Face `lmarena-ai/leaderboard-dataset` (agent_capability / overall). On failure or incomplete payload → **skip Arena field writes** (no partial overwrite).
-2. **AI Index**: trusted remote only. Current default skips writes when no remote refresh is available (local cache is not force-applied).
-3. **OpenRouter prices**: only models with `auto_price=true` and a live `openrouter_id`. Manual / deprecated / missing-id rows are frozen.
-4. Recalculate scores from `data/models.json`, export legacy `corrected_models.json`, touch `last_check.txt`, commit/push when there are real diffs.
+1. Fetch Agent Capability overall from Hugging Face. Reject incomplete or older snapshots.
+2. Check the AA language model feed or public leaderboard and exact model summaries. A local fallback cannot mark scores as freshly checked.
+3. Refresh prices from the public OpenRouter catalog, reuse its input modalities and check AA Coding Agent coverage.
+4. Recalculate from `data/models.json`, export `corrected_models.json`, update `last_check.txt` and publish changes.
 
 ## Local preview
 

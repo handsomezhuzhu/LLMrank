@@ -12,15 +12,15 @@ def chart(pairs):
 
 
 class CodingTests(unittest.TestCase):
-    def test_multi_effort_and_pinned(self):
+    def test_multi_effort_and_order(self):
         rows = chart([("Tool - Model 3 (xhigh)", "58"), ("Tool - Model 3 (max)", "49")])
         m = dict(name="Model 3", arena_config="Model 3 (Max)")
         ac.apply_chart([m], rows)
-        self.assertEqual(m["coding"]["score"], 49)
+        self.assertEqual(m["coding"]["score"], 53.5)
         m["arena_config"] = "Model 3 (xHigh)"
-        ac.apply_chart([m], rows)
-        self.assertEqual(m["coding"]["config"], "tool-model-3-max")
-        self.assertIn("?agents=tool-model-3-max#", m["coding"]["source"])
+        ac.apply_chart([m], rows[::-1])
+        self.assertEqual(m["coding"]["variants"], {"max":49, "xhigh":58})
+        self.assertIn("?agents=tool-model-3-max,tool-model-3-xhigh#", m["coding"]["source"])
 
     def test_config_label_and_fallback(self):
         config = "cli-fable-5-2-high-default-fallback"
@@ -54,15 +54,16 @@ class CodingTests(unittest.TestCase):
             ac.apply_chart(models, chart([("Tool - Model 1","70")]))
         self.assertFalse(any("coding" in m for m in models))
 
-    def test_new_model_and_missing_pin(self):
+    def test_new_model_and_changed_efforts(self):
         rows = chart([("Tool - New", "43"), ("Tool - Old (low)", "39")])
-        old = dict(config="tool-old-max", score=47, checked="2020-01-01")
+        old = dict(tool="Tool",config="tool-old-max", score=47, checked="2020-01-01")
         models = [dict(name="New"), dict(name="Old", coding=old.copy())]
         with patch.object(ac, "fetch_chart", return_value=rows):
             u.refresh_coding(models)
         self.assertEqual(models[0]["coding"]["score"], 43)
         self.assertEqual(models[0]["coding"]["checked"], date.today().isoformat())
-        self.assertEqual(models[1]["coding"], old)
+        self.assertEqual(models[1]["coding"]["score"], 39)
+        self.assertNotIn("variants",models[1]["coding"])
 
     def test_summary_fallback(self):
         models = [dict(name="A"), dict(name="B")]

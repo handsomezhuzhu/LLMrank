@@ -7,7 +7,7 @@ Catches the failure mode this repo hit: a typo'd slug makes a model look
 still reports success.
 
     python audit_mappings.py            # report only
-    python audit_mappings.py --fix      # rewrite the three slug typos in place
+    python audit_mappings.py --fix      # rewrite known slug typos in place
 
 Checks
   1. aa slug with no exact match on AA  -> maybe a typo, proposes a near match
@@ -32,7 +32,6 @@ import update_rankings as u
 # Confirmed corrections found by this audit (literal slug typos).
 KNOWN_FIXES = {
     "solar-pro4": "solar-pro-4",
-    "step-5": "step-5-preview",
     "nvidia-nemotron-3-ultra-550b-a55b": "nemotron-3-ultra-550b-a55b",
 }
 
@@ -41,16 +40,7 @@ def norm(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "", str(s).lower())
 
 
-_EFFORT_SUFFIXES = ("non-reasoning", "reasoning", "minimal", "medium", "xhigh", "high", "max", "low", "none")
-
-
-def _base(slug: str) -> str:
-    """Strip one reasoning-effort suffix ('kimi-k3-low' -> 'kimi-k3')."""
-    s = str(slug)
-    for suf in _EFFORT_SUFFIXES:
-        if s.endswith("-" + suf):
-            return s[: -(len(suf) + 1)]
-    return s
+_base = u.obs.aa_base
 
 
 def main() -> int:
@@ -76,22 +66,28 @@ def main() -> int:
         print("FATAL: AA unavailable", file=sys.stderr)
         return 2
 
-    arena = {r["model"] for r in arena_rows}
+    doc = u.load_doc()
+    if u.AA_FETCHED_LIVE:
+        aa_rows = u.supplement_aa(doc["models"], aa_rows)
+    arena = set(u.obs.arena_by_release(arena_rows))
     aa_slugs = {(r.get("slug") or "") for r in aa_rows}
     aa_by_slug = {(r.get("slug") or ""): r for r in aa_rows}
 
-    doc = u.load_doc()
-    ranked = {m["name"] for m in doc["models"]}
+    ranked = {m["name"] for m in doc["models"] if m["id"] in doc["scores"]}
+    prior = {m["name"] for m in doc["models"] if m.get("status") == "prior_aa"}
     problems = 0
 
     print("1. AA slugs that do not exist on the live index")
-    print("   (typed wrongly / AA retired it — either way the score cannot refresh)")
+    print("   (check name or missing measurement)")
     # AA's API keys records by base slug (effort suffix stripped), so a mapping
     # of "kimi-k3" must match the record published as "kimi-k3-low".
     aa_bases = {_base(s) for s in aa_slugs if s}
     unresolved_ranked = []
     for name, (arena_key, slug) in u.MODEL_MAPPING.items():
         if not slug or slug in aa_slugs or _base(slug) in aa_bases:
+            continue
+        if name in prior:
+            print(f"   PRIOR AA {name} — saved measurement")
             continue
         if name in ranked:
             problems += 1
@@ -109,7 +105,7 @@ def main() -> int:
     print("\n2. Arena aliases that do not exist on the live board")
     missing_arena = 0
     for name, (arena_key, slug) in u.MODEL_MAPPING.items():
-        if not arena_key or arena_key in arena:
+        if not arena_key or u.obs.release_name(arena_key) in arena:
             continue
         missing_arena += 1
         mark = "RANKED  " if name in ranked else "retired "
@@ -129,9 +125,6 @@ def main() -> int:
         orm = {}
 
     # A vendored alias is fine when it is the *only* listing for that model:
-    # `openai/gpt-5.5` is the price proxy for GPT-5.5 Instant because OpenRouter
-    # publishes no Instant SKU. Only flag an id whose price visibly disagrees
-    # with what the row already stores - that is the symptom of a real mismatch.
     for m in doc["models"]:
         oid = m.get("openrouter_id")
         if not oid or oid not in orm:
@@ -160,10 +153,13 @@ def main() -> int:
             print(f"   RANKED  {m['name']:26s} openrouter_id={oid!r} is really "
                   f"{orm[oid].get('name')!r} — price will be grafted from the wrong model")
 
-    print("\n4. openrouter_id absent from OpenRouter (price frozen silently)")
+    print("\n4. openrouter_id absent from OpenRouter (check historical price status)")
     for m in doc["models"]:
         oid = m.get("openrouter_id")
         if oid and orm and oid not in orm:
+            if m.get("price_status") == "historical":
+                print(f"   HISTORICAL {m['name']} ({oid})")
+                continue
             problems += 1
             print(f"   RANKED  {m['name']:26s} openrouter_id={oid!r} not found")
 

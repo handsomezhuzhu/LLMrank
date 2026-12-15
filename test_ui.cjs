@@ -32,7 +32,22 @@ Promise.all(hooks.map(f=>f())).then(()=>{
     assert.equal(m.coding_index,m.coding.score)
   }
   app.codingOnly.value=false
-  app.showStale.value=false
-  assert.equal(app.filtered.value.length,rows.length-app.staleCount.value)
+  app.hidePrior.value=true
+  assert.equal(app.filtered.value.length,rows.length-app.priorCount.value)
+  app.hidePrior.value=false
+  app.currentPrice.value=true
+  assert.deepEqual(app.filtered.value, rows.filter(m=>m.price_status==='current'))
+  app.currentPrice.value=false
+  for (const m of rows) {
+    const [agent,ai,coding,price] = app.metrics(m)
+    assert.ok(agent.note.endsWith(m.sCoding == null ? '35%' : '30%'))
+    assert.ok(ai.note.endsWith(m.sCoding == null ? '35%' : '30%'))
+    assert.equal(price.note.includes("Historical price"), m.price_status==='historical')
+    assert.equal(app.statusLabel(m.status)==='Prior AA',m.board_missing.includes('aa'))
+    for(const c of [agent,ai,coding]) if(c.parts) assert.ok(Object.keys(c.parts).length>1)
+  }
+  app.q.value='Step 5'
+  const step=[...app.filtered.value,...app.matchingCandidates.value]
+  for (const m of step) assert.ok(app.aaLink(m).endsWith('/'+m.id))
   console.log(rows.length,'ranked;',app.candidates.value.length,'candidates')
 })

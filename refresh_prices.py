@@ -51,7 +51,7 @@ def main() -> int:
             continue
         oid = m["openrouter_id"]
         src = pmap.get(oid)
-        if not src or (src["input"] is None and src["output"] is None):
+        if not u.v6.usable_price(src):
             missing.append((m["name"], oid))
             continue
         p = m.get("price") or {}
@@ -98,12 +98,9 @@ def main() -> int:
     if args.dry_run:
         print("\n--dry-run: nothing written")
         return 0
-    if not moved:
-        print("\nNothing to write.")
-        return 0
-
-    changed = u.refresh_prices_from_openrouter(models, u.find_openrouter_key())
+    changed = u.apply_openrouter_prices(models, or_models)
     u.save_doc(doc)
+    u.export_legacy(u.recalculate_scores(doc["models"]))
     print(f"\nWrote data/models.json ({len(changed)} row(s) updated).")
     return 0
 

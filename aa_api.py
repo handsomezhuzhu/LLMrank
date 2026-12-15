@@ -29,6 +29,7 @@ import urllib.error
 import urllib.request
 
 import update_rankings as u
+from measurements import aa_base as _base_slug, aa_by_release
 
 BASE = "https://artificialanalysis.ai/api/v2/language/models"
 FREE = BASE + "/free"
@@ -61,11 +62,6 @@ def _save_cache(rows: list[dict]) -> None:
             json.dump({"fetched_at": time.time(), "rows": rows}, f)
     except OSError:
         pass
-
-# One AA slug carries a row per reasoning effort. Rank them so "the strongest"
-# is picked deterministically instead of "whichever we saw last".
-EFFORT_RANK = {"non-reasoning": 0, "low": 1, "medium": 2, "high": 3, "xhigh": 4, "max": 5}
-
 
 def api_key() -> str | None:
     key = os.environ.get(KEY_ENV)
@@ -117,70 +113,23 @@ def fetch_models(key: str, free: bool = True, use_cache: bool = True) -> list[di
     return rows
 
 
-def _effort(slug: str) -> str:
-    for suffix in EFFORT_RANK:
-        if str(slug).endswith("-" + suffix):
-            return suffix
-    return "max"  # unsuffixed slug = the model's headline row
-
-
-_EFFORT_SUFFIX = ("non-reasoning", "reasoning", "minimal", "medium", "xhigh", "high", "max", "low", "none")
-
-
-def _base_slug(slug: str) -> str:
-    """'kimi-k3-low' -> 'kimi-k3'  (strip one reasoning-effort suffix)."""
-    s = str(slug)
-    for suf in _EFFORT_SUFFIX:
-        if s.endswith("-" + suf):
-            return s[: -(len(suf) + 1)]
-    return s
-
-
 def to_records(rows: list[dict]) -> list[dict]:
-    """Flatten API rows into the shape update_rankings expects.
-
-    One record per *base* slug, because that is what MODEL_MAPPING points at.
-
-    Effort selection is the subtle part. AA publishes a row per reasoning
-    effort, and a single model can be scored at one effort and null at another
-    (Kimi K3: `kimi-k3` is null, `kimi-k3-low`=17.4; Grok 4.6 is the reverse,
-    only `grok-4-6-xhigh`=31). So:
-      1. the unsuffixed slug wins if it is scored (it is AA's headline row);
-      2. otherwise take the highest *scored* effort;
-      3. the effort actually used is recorded in `aa_effort` so a surprising
-         pick is visible rather than silent.
-    """
-    families: dict[str, list[dict]] = {}
-    for m in rows:
-        slug = m.get("slug")
-        if not slug:
+    """Ignore performance metadata. Merge only scored efforts of each release."""
+    out = []
+    for pick in rows:
+        if not pick.get("slug"):
             continue
-        families.setdefault(_base_slug(slug), []).append(m)
-
-    out: list[dict] = []
-    for base, members in families.items():
-        scored = []
-        for m in members:
-            ev = m.get("evaluations") or {}
-            ii = ev.get("artificial_analysis_intelligence_index")
-            if isinstance(ii, (int, float)):
-                scored.append(m)
-        if not scored:
-            continue
-        # Prefer AA's headline row (exact base slug), else the strongest effort.
-        pick = next((m for m in scored if m["slug"] == base), None)
-        if pick is None:
-            pick = max(scored, key=lambda m: EFFORT_RANK.get(_effort(m["slug"]), 9))
+        base = _base_slug(pick["slug"])
         ev = pick.get("evaluations") or {}
         pri = pick.get("pricing") or {}
         out.append({
             "slug": pick["slug"],
             "base_slug": base,
             "model": pick.get("name") or base,
-            "intelligence_index": float(ev["artificial_analysis_intelligence_index"]),
+            "intelligence_index": ev.get("artificial_analysis_intelligence_index"),
             "deprecated": False,
             "released": pick.get("release_date"),
-            "aa_effort": _effort(pick["slug"]),
+            "aa_source": "api",
             "price_input": pri.get("price_1m_input_tokens"),
             "price_output": pri.get("price_1m_output_tokens"),
             "cache_read": pri.get("price_1m_cache_hit_tokens"),
@@ -190,7 +139,7 @@ def to_records(rows: list[dict]) -> list[dict]:
                  .get("cost_per_task") or {}).get("total_cost")
             ),
         })
-    return out
+    return list(aa_by_release(out).values())
 
 
 def fetch_aa_api(key: str | None = None, free: bool = True) -> list[dict] | None:
@@ -293,29 +242,12 @@ def main() -> int:
         print("\nReport only. Re-run with --apply to write the measured values.")
         return 0
 
-    by_base = {r["base_slug"]: r for r in records}
-    by_slug = {r["slug"]: r for r in records}
-    written = 0
-    for m in doc["models"]:
-        mapping = u.MODEL_MAPPING.get(m["name"])
-        slug = mapping[1] if mapping else None
-        if not slug:
-            continue
-        rec = by_slug.get(slug) or by_base.get(_base_slug(slug))
-        if not rec:
-            continue
-        if abs(rec["intelligence_index"] - float(m.get("ai_index") or 0)) > 0.05:
-            m["ai_index"] = rec["intelligence_index"]
-            m.pop("ai_index_imputed", None)
-            m.pop("ai_index_neighbours", None)
-            m["ai_index_source"] = "aa-api"
-            m["ai_index_aa_slug"] = rec["slug"]
-            written += 1
-    if written:
+    before = json.dumps(doc["models"], sort_keys=True)
+    u.update_leaderboard_fields(doc["models"], [], records)
+    if before != json.dumps(doc["models"], sort_keys=True):
         u.save_doc(doc)
-        print(f"\nWrote {written} measured value(s) to data/models.json")
-    else:
-        print("\nNothing to write; every stored value already matches the API.")
+        u.export_legacy(u.recalculate_scores(doc["models"]))
+        print("Saved measured AA data and recalculated scores.")
     return 0
 
 

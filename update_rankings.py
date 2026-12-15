@@ -26,6 +26,7 @@ import json
 import math
 import scoring_v6 as v6
 import aa_coding
+import measurements as obs
 import os
 import re
 import subprocess
@@ -166,7 +167,7 @@ MIN_ARENA_ROWS = 50
 MIN_AA_ROWS = 50
 MIN_OPENROUTER_MODELS = 50
 
-AA_LIVE_URL = "https://artificialanalysis.ai/leaderboards/models"
+AA_LIVE_URL = "https://artificialanalysis.ai/leaderboards/models?status=all"
 AA_FETCH_HEADERS = {
     "User-Agent": "Mozilla/5.0 (compatible; LLMrank/1.0; +https://rank.zhuzihan.com)",
     "Accept": "text/html,application/xhtml+xml",
@@ -400,7 +401,7 @@ def _parse_aa_live_page(page: str) -> list[dict] | None:
     except Exception:
         return None
     decoder = json.JSONDecoder()
-    best: dict[str, dict] = {}
+    records = []
     # Release dates are separate sibling records in the RSC payload, e.g.
     # {"slug":"gpt-6-luna","name":"GPT-6 Luna","deprecated":false,"releaseDate":"2026-09-22",...}
     release_date_pattern = re.compile(r'\{"slug":"([^"\\]+)","name":"[^"\\]+","deprecated":(?:true|false),"releaseDate":"([^"\\]+)"')
@@ -433,21 +434,15 @@ def _parse_aa_live_page(page: str) -> list[dict] | None:
         except Exception:
             continue
         release = row.get("release") if isinstance(row.get("release"), dict) else {}
-        slug = row.get("slug") or release.get("slug")
+        slug = release.get("slug") or row.get("slug")
         score = row.get("intelligenceIndex")
-        if not slug or not isinstance(score, (int, float)):
+        if not slug or not v6.valid(score):
             continue
-        # One slug carries one record per reasoning effort (Low/Medium/High/Xhigh/
-        # Max); keep the strongest so the score is not whichever row happened to be
-        # parsed last.
-        tier = (row.get("suffix") or "").lower()
-        rank = 4 if "max" in tier else 3 if "xhigh" in tier else 2 if "high" in tier \
-            else 1 if "medium" in tier else 0
-        prev = best.get(slug)
-        if prev is not None and prev["_rank"] > rank:
-            continue
-        best[slug] = {
-            "_rank": rank,
+        suffix = str(row.get("suffix") or "").lower().strip(" ()")
+        effort = suffix.split(",")[0].strip()
+        records.append({
+            "aa_effort": effort if effort in obs.EFFORTS else "",
+            "aa_source": "leaderboard",
             "slug": slug,
             "model": row.get("name") or release.get("name") or slug,
             "intelligence_index": float(score),
@@ -458,13 +453,10 @@ def _parse_aa_live_page(page: str) -> list[dict] | None:
             "cache_read": row.get("cacheHitPrice"),
             "cache_write": row.get("cacheWritePrice"),
             "intelligence_index_cost_per_task": row.get("intelligenceIndexCostPerTask"),
-        }
+        })
     global AA_LIVE_RELEASES
     AA_LIVE_RELEASES = releases
-    out = []
-    for rec in best.values():
-        rec.pop("_rank", None)
-        out.append(rec)
+    out = list(obs.aa_by_release(records).values())
     return out if len(out) >= MIN_AA_ROWS else None
 
 
@@ -498,18 +490,18 @@ def fetch_aa_intelligence() -> list[dict] | None:
         print("  AA_API_KEY not set - using the page scrape (set it for measured values)")
 
     # 2. Page scrape.
-    try:
-        req = urllib.request.Request(AA_LIVE_URL, headers=AA_FETCH_HEADERS)
-        with urllib.request.urlopen(req, timeout=60) as response:
-            page = response.read().decode("utf-8", "replace")
-        live = _parse_aa_live_page(page)
-        if live:
-            AA_FETCHED_LIVE = True
-            print(f"  AA live fetch ok: {len(live)} models")
-            return live
-        print("  AA live page did not yield a validated index — trying local cache")
-    except Exception as e:
-        print(f"  AA live fetch failed — trying local cache: {e}")
+    for url in (AA_LIVE_URL, AA_LIVE_URL.split("?")[0]):
+        try:
+            req = urllib.request.Request(url, headers=AA_FETCH_HEADERS)
+            with urllib.request.urlopen(req, timeout=60) as response:
+                page = response.read().decode("utf-8", "replace")
+            live = _parse_aa_live_page(page)
+            if live:
+                AA_FETCHED_LIVE = True
+                print(f"  AA live fetch ok: {len(live)} models")
+                return live
+        except Exception as exc:
+            print(f"  AA live fetch failed: {type(exc).__name__}")
     try:
         if os.path.exists(AA_JSON):
             with open_text(AA_JSON) as f:
@@ -542,17 +534,21 @@ def fetch_openrouter_models(api_key: str | None = None) -> list[dict]:
     req = urllib.request.Request("https://openrouter.ai/api/v1/models", headers=headers)
     with urllib.request.urlopen(req, timeout=60) as r:
         data = json.load(r)
-    models = data.get("data", data)
+    models = data.get("data") if isinstance(data, dict) else data
+    if isinstance(data, dict) and ((data.get("links") or {}).get("next")
+                                   or (data.get("total_count") or 0) > len(models or [])):
+        raise RuntimeError("Incomplete OpenRouter catalog")
     if not isinstance(models, list) or len(models) < MIN_OPENROUTER_MODELS:
         raise RuntimeError(f"OpenRouter payload too small: {type(models)} len={len(models) if isinstance(models, list) else 'n/a'}")
     return models
 
 
 def to_per_m(v) -> float | None:
-    if v is None:
+    if v is None or isinstance(v, bool):
         return None
     try:
-        return round(float(v) * 1_000_000, 6)
+        number = float(v)
+        return round(number * 1_000_000, 6) if v6.valid(number) else None
     except Exception:
         return None
 
@@ -603,7 +599,7 @@ MODEL_MAPPING = {
     "Muse Spark 1.3": ("Muse Spark 1.3 (Max)", "muse-spark-1-3"),
     "GPT-5.6 Terra": ("GPT-5.6 Terra (xHigh)", "gpt-5-6-terra"),
     "MiniMax M3": ("MiniMax-M3", "minimax-m3"),
-    "Claude Opus 5": ("Claude Opus 5 (High)", "claude-opus-5"),
+    "Claude Opus 5": ("Claude Opus 5 (Max)", "claude-opus-5"),
     "Gemini 3.8 Flash": ("Gemini 3.8 Flash (High)", "gemini-3-8-flash"),
     "GLM-5.3": ("GLM-5.3 (Max)", "glm-5-3"),
     "GLM-5.3 Flash": ("GLM-5.3-Flash", "glm-5-3-flash"),
@@ -637,7 +633,7 @@ MODEL_MAPPING = {
     "GPT-5.5 High": ("GPT-5.5 (High)", "gpt-5-5-high"),
     "Claude Opus 4.8": ("Claude Opus 4.8", "claude-opus-4-8"),
     "Gemini 3.5 Flash": ("Gemini 3.5 Flash (High)", "gemini-3-5-flash"),
-    "Gemini 3.1 Pro": ("Gemini 3.1 Pro Preview", "gemini-3-1-pro-preview"),
+    "Gemini 3.1 Pro Preview": ("Gemini 3.1 Pro Preview", "gemini-3-1-pro-preview"),
     "GPT-5.4 High": ("GPT-5.4 (High)", "gpt-5-4"),
     "Claude Opus 4.6": ("Claude Opus 4.6", "claude-opus-4-6"),
     "GLM-5.2": ("GLM-5.2 (Max)", "glm-5-2"),
@@ -653,7 +649,7 @@ MODEL_MAPPING = {
     "GLM-5.1": ("GLM-5.1", "glm-5-1"),
     "DeepSeek V4 Pro 0813": ("DeepSeek-V4-Pro (High, 20260813)", "deepseek-v4-pro"),
     "GPT-5.4": ("GPT-5.4", "gpt-5-4"),
-    "Grok 4.6": ("Grok 4.6 (High)", "grok-4-6"),
+    "Grok 4.6": ("Grok 4.6 (xHigh)", "grok-4-6"),
     "Grok 4.20": ("Grok 4.20 Beta 1", "grok-4-20"),
     "Kimi K2.7 Code": (None, "kimi-k2-7-code"),
     "Kimi K2.6": ("Kimi K2.6", "kimi-k2-6"),
@@ -706,6 +702,8 @@ MODEL_MAPPING = {
     "Kimi K3.1 Pro": ("Kimi K3.1 Pro (Max)", "kimi-k3-1-pro"),
     "Muse Wonder": ("Muse Wonder (Max)", "muse-wonder"),
     "Gemini 4 Argon": ("Gemini 4 Argon (High)", "gemini-4-argon"),
+    "Step 5": ("Step 5", "step-5"),
+    "Muse Ember": ("Muse Ember (Max)", "muse-ember"),
     "Step 5 Preview": ("Step 5 Preview", "step-5-preview"),
     "GPT-6.1 Sol": ("GPT-6.1 Sol (Max)", "gpt-6-1-sol"),
     "Claude Sonnet 5.5": ("Claude Sonnet 5.5 (Max)", "claude-sonnet-5-5"),
@@ -745,25 +743,8 @@ def update_leaderboard_fields(
     """
     from datetime import date as _date
 
-    arena_map = {}
-    for row in arena_data:
-        if not isinstance(row, dict):
-            continue
-        model_name = row.get("model") or row.get("name")
-        model_key = row.get("modelKey")
-        for key in (model_name, model_key):
-            if key:
-                prev = arena_map.get(key)
-                if prev is None or float(row.get("rating", 0)) > float(prev.get("rating", 0)):
-                    arena_map[key] = row
-    aa_map = {}
-    for m in aa_data if isinstance(aa_data, list) else []:
-        if not isinstance(m, dict):
-            continue
-        slug = m.get("slug") or m.get("id") or m.get("name")
-        if slug:
-            aa_map[slug] = m
-            aa_map.setdefault(_aa_base_slug(slug), m)
+    arena_map = obs.arena_by_release(arena_data)
+    aa_map = obs.aa_by_release(aa_data or [])
     changes = []
     for m in models:
         name = m["name"]
@@ -772,14 +753,20 @@ def update_leaderboard_fields(
             # No mapping: leave whatever score the row already carries.
             continue
         arena_key, aa_slug = mapping
-        arena_row = arena_map.get(arena_key) if arena_key else None
+        arena_row = arena_map.get(obs.release_name(arena_key)) if arena_key else None
         if arena_row and arena_row.get("rating") is not None:
             new_rating = float(arena_row["rating"])
             old = m.get("arena")
             if old is None or abs(new_rating - float(old)) > 0.01:
                 changes.append(f"  {name}: Arena {old} -> {new_rating:.2f}")
             m["arena_source"] = "agent_capability"
-            m["arena_config"] = arena_key
+            configs = arena_row["arena_variants"]
+            m["arena_config"] = next(iter(configs)) if len(configs) == 1 else obs.release_name(arena_key)
+            if len(configs) > 1:
+                m["arena_variants"] = configs
+            else:
+                m.pop("arena_variants", None)
+            m["board_missing"] = [b for b in m.get("board_missing", []) if b != "arena"]
             m["arena"] = new_rating
             m["arena_publish_date"] = str(arena_row.get("publish_date") or "")[:10] or None
             m.pop("arena_carried_over", None)
@@ -795,73 +782,38 @@ def update_leaderboard_fields(
                     f"(last published {rec['publish_date']}, {days}d ago)"
                 )
             m["arena_source"] = "agent_capability"
+            m.pop("arena_variants", None)
             m["arena"] = rec["rating"]
             m["arena_publish_date"] = str(rec["publish_date"])
             m["arena_carried_over"] = True
             m["arena_age_days"] = days
         # Absent from a fresh board: keep the last known rating untouched.
-        entry = aa_map.get(aa_slug) if aa_slug else None
-        new_ii = None
+        entry = aa_map.get(aa_slug)
         if entry:
-            new_ii = entry.get("intelligence_index", entry.get("index", entry.get("score")))
-        if v6.valid(new_ii):
-            new_ii = float(new_ii)
             old = m.get("ai_index")
-            # The Data API rounds the index to 1 decimal while the scraped page
-            # carried full precision. Two separate artefacts follow from that:
-            #
-            #   1. a sub-0.05 wobble is rounding, not a new measurement;
-            #   2. the API value is a *truncated* view of a value we already
-            #      hold at higher precision. Overwriting it silently downgrades
-            #      the whole ranking (65 rows lost their decimals on 2026-12-12).
-            #
-            # So: if the API value is integral (1-decimal API vs. a full
-            # precision stored value) and agrees with the stored number to
-            # within one index point, keep the stored precision. The API
-            # publishes bare integers, so 61.4 vs 62 (0.6 apart) is the same
-            # number through a 1-decimal window. A real re-measurement moves the
-            # index by more than a point and still lands (Gemma 4: 16.67 -> 4).
-            if old is not None:
-                old_f = float(old)
-                api_is_rounded = abs(new_ii - round(new_ii)) < 1e-9
-                stored_is_precise = abs(old_f - round(old_f)) > 1e-9
-                if api_is_rounded and stored_is_precise and abs(new_ii - old_f) <= 1.0 + 1e-9:
-                    new_ii = old_f
-            if old is not None and abs(new_ii - float(old)) < 0.05:
-                new_ii = float(old)
-            elif old is None or abs(new_ii - float(old)) > 0.01:
+            new_ii = float(entry["intelligence_index"])
+            effort = entry.get("aa_effort") or "default"
+            # Keep finer precision only on a comparable, single observation.
+            if (v6.valid(old) and not m.get("ai_index_imputed") and not entry.get("aa_variants")
+                    and not m.get("aa_variants") and m.get("aa_effort", effort) == effort
+                    and new_ii.is_integer() and not float(old).is_integer() and abs(old-new_ii) <= 1):
+                new_ii = old
+            if old != new_ii:
                 changes.append(f"  {name}: AI Index {old} -> {new_ii:.4f}")
-            m["ai_index"] = new_ii
-            m.pop("ai_index_imputed", None)
-        # Absent from a fresh index: keep the last known AI Index untouched.
-        if entry and v6.valid(new_ii):
-            if "intelligence_index_cost_per_task" in entry:
-                m.pop("aa_cost_per_task_usd", None)
-            if v6.valid(entry.get("intelligence_index_cost_per_task")):
-                m["aa_cost_per_task_usd"] = float(entry["intelligence_index_cost_per_task"])
-            price = m.setdefault("price", {"currency": "USD"})
-            if price.get("currency", "USD") not in ("USD", "US$"):
-                continue
-            price["currency"] = "USD"
-            if not m.get("openrouter_id") and isinstance(entry.get("price_input"), (int, float)) and isinstance(entry.get("price_output"), (int, float)):
-                price.update({
-                    "input": float(entry["price_input"]),
-                    "output": float(entry["price_output"]),
-                    "cache_read": float(entry["cache_read"]) if isinstance(entry.get("cache_read"), (int, float)) else -1,
-                    "cache_write": float(entry["cache_write"]) if isinstance(entry.get("cache_write"), (int, float)) else -1,
-                })
-                m["price_source"] = "artificialanalysis"
-            else:
-                for field, aa_field in (("input", "price_input"), ("output", "price_output"), ("cache_read", "cache_read"), ("cache_write", "cache_write")):
-                    value = entry.get(aa_field)
-                    if isinstance(value, (int, float)) and (price.get(field) is None or float(price.get(field, -1)) < 0):
-                        price[field] = float(value)
+            m.update(ai_index=new_ii, aa_effort=effort, aa_slug=aa_slug,
+                     aa_source=entry.get("aa_source") or "leaderboard",
+                     aa_checked=_date.today().isoformat())
+            m["board_missing"] = [b for b in m.get("board_missing", []) if b != "aa"]
+            for key in ("ai_index_imputed", "ai_index_neighbours", "aa_variants", "aa_task_variants", "aa_cost_per_task_usd"):
+                m.pop(key, None)
+            if entry.get("aa_variants"):
+                m["aa_variants"] = entry["aa_variants"]
+                m["aa_task_variants"] = entry.get("aa_task_variants", {})
+            if v6.valid(entry.get(obs.COST)):
+                m["aa_cost_per_task_usd"] = float(entry[obs.COST])
             release_date = AA_LIVE_RELEASES.get(aa_slug)
             if release_date:
                 m["released"] = release_date
-                if name in {"GPT-6 Luna", "GPT-6 Sol", "Claude Opus 5.5"}:
-                    arena_status = "Arena已收录" if m.get("arena") is not None else "Arena尚未收录"
-                    m["note"] = f"新模型收录 {release_date} · {arena_status} · price/OpenRouter"
     return changes
 
 
@@ -927,30 +879,34 @@ def refresh_prices_from_openrouter(
     try:
         or_models = fetch_openrouter_models(api_key)
     except Exception as e:
-        print(f"  OpenRouter fetch failed — keeping existing prices: {e}")
+        print(f"  OpenRouter fetch failed — keeping existing prices: {type(e).__name__}")
+        return []
+    return apply_openrouter_prices(models, or_models, cache)
+
+
+def apply_openrouter_prices(models, or_models, cache=None):
+    pmap = openrouter_price_map(or_models)
+    if sum(v6.usable_price(p) for p in pmap.values()) < MIN_OPENROUTER_MODELS:
+        print("  OpenRouter catalog incomplete — skip price update")
         return []
     if cache is not None:
         cache["or_models"] = or_models
-    pmap = openrouter_price_map(or_models)
-    if len(pmap) < MIN_OPENROUTER_MODELS:
-        print(f"  OpenRouter map too small ({len(pmap)}) — skip price update")
-        return []
     changes = []
-    skipped = 0
-    missing = 0
+    skipped = missing = 0
     for m in models:
         if not should_auto_refresh_price(m):
             skipped += 1
             continue
-        oid = m.get("openrouter_id")
-        if oid not in pmap:
+        oid = m["openrouter_id"]
+        src = pmap.get(oid)
+        if not v6.usable_price(src):
+            if (m.get("price_source") == "openrouter" and v6.usable_price(m.get("price"))
+                    and (m.get("price_checked") or m.get("price_snapshot"))):
+                m["price_status"] = "historical"
             missing += 1
             continue
-        src = pmap[oid]
-        # If OR returns no usable IO prices, do not clobber manual/official values
-        if src["input"] is None and src["output"] is None:
-            missing += 1
-            continue
+        m["price_status"] = "current"
+        m["price_checked"] = datetime.now(timezone.utc).date().isoformat()
         price = m.setdefault("price", {"currency": "USD"})
         price["currency"] = "USD"
         before = (
@@ -977,17 +933,32 @@ def refresh_prices_from_openrouter(
     return changes
 
 
-def _aa_base_slug(slug: str) -> str:
-    """'kimi-k3-low' -> 'kimi-k3'.
+_aa_base_slug = obs.aa_base
 
-    The AA Data API publishes one record per reasoning effort and appends the
-    effort to the slug, while MODEL_MAPPING is written against the base slug.
-    """
-    s = str(slug or "")
-    for suf in ("non-reasoning", "reasoning", "minimal", "medium", "xhigh", "high", "max", "low", "none"):
-        if s.endswith("-" + suf):
-            return s[: -(len(suf) + 1)]
-    return s
+
+def supplement_aa(models, rows):
+    """A model outside the default table may still have a measured index."""
+    from concurrent.futures import ThreadPoolExecutor
+    measured = obs.aa_by_release(rows)
+    targets = {MODEL_MAPPING[m["name"]][1] for m in models
+               if m["name"] in MODEL_MAPPING and v6.priced(m)}
+    def fetch(slug):
+        try:
+            url = "https://artificialanalysis.ai/models/" + slug
+            req = urllib.request.Request(url, headers=AA_FETCH_HEADERS)
+            with urllib.request.urlopen(req, timeout=10) as response:
+                if response.geturl().rstrip("/") != url:
+                    return None
+                page = response.read().decode("utf-8", "replace")
+            return obs.parse_detail(page, slug)
+        except (OSError, ValueError):
+            return None
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        for item in pool.map(fetch, sorted(targets - set(measured) - {None})):
+            if item:
+                measured[item["slug"]] = item
+    return list(measured.values())
 
 
 def arena_expired(m: dict, max_age_days: int = ARENA_STALE_DAYS) -> bool:
@@ -1002,28 +973,9 @@ def arena_expired(m: dict, max_age_days: int = ARENA_STALE_DAYS) -> bool:
 
 
 def model_status(m: dict) -> str:
-    """How much of this row is actually measured.
-
-    verified  — Arena and AI Index both observed on their boards
-    estimated — at least one value imputed from comparable models, or an Arena
-                rating carried forward from history that is still fresh
-    stale     — a board no longer lists it, or the carried-forward Arena rating
-                is older than ARENA_STALE_DAYS; values carried over from earlier runs
-    """
-    if m.get("ai_index_imputed"):
-        return "estimated"
-    has_arena = m.get("arena") is not None
-    has_ai = m.get("ai_index") is not None
-    if not (has_arena and has_ai):
-        return "stale"
-    if arena_expired(m):
-        return "stale"
-    if m.get("arena_carried_over"):
-        # Rating from an older snapshot but still inside the window: usable, not measured today.
-        return "estimated"
-    if m.get("board_missing"):
-        return "stale"
-    return "verified"
+    if not v6.eligible(m):
+        return "candidate"
+    return "prior_aa" if "aa" in m.get("board_missing", []) else "verified"
 
 
 def recalculate_scores(models):
@@ -1031,8 +983,9 @@ def recalculate_scores(models):
 
 
 def prepare(doc):
+    doc["models"] = [m for m in doc["models"] if v6.priced(m)]
     for m in doc["models"]:
-        m["status"] = model_status(m) if v6.eligible(m) else "candidate"
+        m["status"] = model_status(m)
     ranked = recalculate_scores(doc["models"])
     if len({m["id"] for m in doc["models"]}) != len(doc["models"]):
         raise ValueError("Duplicate model id")
@@ -1057,7 +1010,7 @@ def refresh_coding(models):
     pages = {}
     for m in models:
         entry = m.get("coding")
-        if not entry:
+        if not entry or entry.get("variants"):
             continue
         tool = entry.get("tool")
         source = aa_coding.URL + "/" + aa_coding.slug(tool) if tool else entry["source"]
@@ -1102,6 +1055,8 @@ def export_legacy(scored: list[dict]) -> None:
                 "note": m.get("note", ""),
                 "url": m.get("url", ""),
                 "openrouter_id": m.get("openrouter_id"),
+                "price_status": m.get("price_status"),
+                "status": m["status"],
                 "sArena": m["sArena"],
                 "sCoding": m["sCoding"], "sTask": m["sTask"],
                 "sAI": m["sAI"],
@@ -1139,17 +1094,6 @@ def git_commit_push(message: str) -> bool:
     return True
 
 
-def find_openrouter_key() -> str | None:
-    for p in ("/root/openrouter_monitor.py", os.path.expanduser("~/.hermes/.env"), "/root/.env"):
-        if not os.path.exists(p):
-            continue
-        text = open(p).read()
-        m = re.search(r"sk-or-v1-[A-Za-z0-9]+", text)
-        if m:
-            return m.group(0)
-    return os.environ.get("OPENROUTER_API_KEY")
-
-
 def main():
     today = datetime.now().strftime("%Y-%m-%d")
     print(f"=== LLM Ranking Update: {today} ===\n")
@@ -1174,9 +1118,8 @@ def main():
     if new_arena and max(r["publish_date"] for r in new_arena) < previous:
         print("Refusing older Agent Capability snapshot")
         new_arena, arena_fresh = None, False
-    if new_arena:
+    if arena_fresh:
         arena_data = new_arena
-        arena_fresh = True
         with open_text(ARENA_JSON, "w") as f:
             json.dump(arena_data, f, indent=2, ensure_ascii=False)
             f.write("\n")
@@ -1204,7 +1147,7 @@ def main():
     # rule: stay listed, carry the old value forward). Only a genuinely new
     # observation overwrites a field; nothing is ever nulled out by absence.
     apply_arena = arena_data if arena_fresh else []
-    apply_aa = aa_data if aa_fresh else []
+    apply_aa = supplement_aa(models, aa_data) if aa_fresh else []
     if not arena_fresh:
         print("  Skipping Arena field writes (fetch not fresh)")
     if not aa_fresh:
@@ -1213,43 +1156,32 @@ def main():
     # latest board — otherwise there is nothing to carry forward.
     arena_history: dict = {}
     if arena_fresh:
-        live_names = {row.get("model") or row.get("name") for row in apply_arena}
+        live_names = set(obs.arena_by_release(apply_arena))
         dropped = []
         for model in models:
             mapping = MODEL_MAPPING.get(model.get("name"))
             key = mapping[0] if mapping else None
-            if key and key not in live_names:
+            if key and obs.release_name(key) not in live_names:
                 dropped.append(model.get("name"))
         if dropped:
             print(f"  {len(dropped)} model(s) missing from latest Arena board — "
                   f"checking history for their last published rating")
             arena_history = fetch_arena_history()
     changes = update_leaderboard_fields(models, apply_arena, apply_aa, arena_history)
-    live_arena_keys = set()
-    live_aa_slugs = set()
-    live_aa_bases = set()
-    if arena_fresh:
-        live_arena_keys = {row.get("model") or row.get("name") for row in apply_arena}
-    if aa_fresh:
-        live_aa_slugs = {row.get("slug") or row.get("id") for row in apply_aa}
-        # The API keys records by base slug and encodes the reasoning effort in a
-        # suffix ("kimi-k3" is published as "kimi-k3-low"). A mapping written
-        # against the base slug is still present, so match on the base too or a
-        # scored model gets mislabelled stale.
-        live_aa_bases = {_aa_base_slug(s) for s in live_aa_slugs if s}
-    # Report (never mutate) how each listed model stands against the two boards.
+    live_arena_keys = set(obs.arena_by_release(apply_arena))
+    live_aa_slugs = set(obs.aa_by_release(apply_aa))
     missing_arena, missing_aa = [], []
     for model in models:
         mapping = MODEL_MAPPING.get(model.get("name"))
         arena_key, aa_slug = mapping if mapping else (None, None)
         gone = [b for b in model.get("board_missing", []) if (b == "aa" and not aa_fresh) or (b == "arena" and not arena_fresh)]
-        if arena_fresh and arena_key and arena_key not in live_arena_keys:
+        if arena_fresh and arena_key and obs.release_name(arena_key) not in live_arena_keys:
             missing_arena.append(model.get("name"))
             gone.append("arena")
-        if aa_fresh and aa_slug and aa_slug not in live_aa_slugs and _aa_base_slug(aa_slug) not in live_aa_bases:
+        if aa_fresh and aa_slug and aa_slug not in live_aa_slugs:
             missing_aa.append(model.get("name"))
             gone.append("aa")
-        # Remember which board dropped it, so the row can be labelled stale.
+
         model["board_missing"] = sorted(gone)
     if missing_arena:
         print(f"  Not on current Arena board ({len(missing_arena)}) — keeping last known rating:")
@@ -1259,8 +1191,6 @@ def main():
         print(f"  Not on current AI Index ({len(missing_aa)}) — keeping last known index:")
         for name in missing_aa:
             print(f"    {name}")
-    unaffected = len(models) - len(set(missing_arena) | set(missing_aa))
-    print(f"  Models still on both boards: {unaffected}/{len(models)}; none dropped.")
     if changes:
         for c in changes:
             print(c)
@@ -1269,7 +1199,7 @@ def main():
 
     print("\n4. Refreshing OpenRouter prices...")
     or_cache: dict = {}
-    pchanges = refresh_prices_from_openrouter(models, find_openrouter_key(), or_cache)
+    pchanges = refresh_prices_from_openrouter(models, cache=or_cache)
     if pchanges:
         for c in pchanges[:20]:
             print(c)

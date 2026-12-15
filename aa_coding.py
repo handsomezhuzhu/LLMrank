@@ -1,6 +1,7 @@
 """Public AA Coding Agent Index. No account, API credentials or router scores."""
 from collections import defaultdict
 from datetime import date
+from statistics import fmean
 import re
 from urllib.parse import parse_qs, urlsplit
 
@@ -117,7 +118,7 @@ def fetch_chart():
 
 
 def apply_chart(models, rows):
-    """Pin known configurations. Discover only unambiguous new matches."""
+    """Average measured efforts for one exact model and tool, never across tools."""
     by_model = defaultdict(list)
     for row in rows:
         by_model[model_key(row["model"])].append(row)
@@ -125,25 +126,31 @@ def apply_chart(models, rows):
     used = set()
     today = date.today().isoformat()
     for m in models:
-        arena = m.get("arena_config") or ""
-        name = BUILDS.get(arena, m["name"])
+        name = BUILDS.get(m.get("arena_config"), m["name"])
         choices = by_model.get(model_key(name), [])
-        if not choices:
+        old = m.get("coding") or {}
+        tool = old.get("tool") or old.get("label", "").partition(" with ")[0]
+        if tool:
+            choices = [r for r in choices if r["tool"] == tool]
+        if len({r["tool"] for r in choices}) != 1:
             continue
-        previous = m.get("coding") or {}
-        effort = EFFORT.search(arena)
-        if previous.get("config"):
-            choices = [r for r in choices if r["config"] == previous["config"]]
-        elif previous.get("label"):
-            choices = [r for r in choices if r["label"].casefold() == previous["label"].casefold()]
-        elif len(choices) > 1 and effort:
-            choices = [r for r in choices if r["effort"] == effort[1].lower()]
-        if len(choices) == 1:
-            key = choices[0]["config"]
-            if key in used:
-                raise ValueError("One configuration matched multiple ranked models")
-            used.add(key)
-            updates.append((m, dict(choices[0], checked=today)))
+        variants = {r["effort"]: r for r in choices}
+        if len(variants) != len(choices):
+            continue  # ambiguous tool configurations at the same effort
+        if len(variants) > 1:
+            variants.pop("", None)
+        rows_for_model = [variants[k] for k in sorted(variants)]
+        ids = [r["config"] for r in rows_for_model]
+        if used.intersection(ids):
+            raise ValueError("One configuration matched multiple ranked models")
+        used.update(ids)
+        item = dict(rows_for_model[0], checked=today)
+        if len(ids) > 1:
+            parts = {r["effort"]: r["score"] for r in rows_for_model}
+            item.update(config=",".join(ids), variants=parts, score=fmean(parts.values()),
+                        effort="mean", label=f"{item['tool']} with {name}",
+                        source=f"{URL}?agents={','.join(ids)}#{CHART}")
+        updates.append((m, item))
     if not updates:
         raise ValueError("No unambiguous chart matches")
     for m, row in updates:
