@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T17:55:17Z",
+  "updated_at": "2026-12-18T18:27:48Z",
   "currency_default": "USD",
   "price_unit": "USD_per_1M_tokens",
   "missing_price_sentinel": -1,
@@ -11,7 +11,7 @@
       "name": "Gemini 4 Carbon",
       "vendor": "Google",
       "region": "US",
-      "ai_index": 57.333333333333336,
+      "ai_index": 52.91143875655286,
       "multi": 100,
       "eco": 95,
       "price": {
@@ -19,7 +19,7 @@
         "input": 4.0,
         "output": 20.0,
         "cache_read": 0.2,
-        "cache_write": 0.375
+        "cache_write": -1
       },
       "price_source": "openrouter",
       "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/",
@@ -38,10 +38,10 @@
         "video"
       ],
       "arena_text_legacy": 1538.8733656178997,
-      "arena": 1308.586972,
+      "arena": 1314.5058860659656,
       "arena_source": "agent_capability",
       "arena_config": "Gemini 4 Carbon (High)",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "coding": {
         "model": "Gemini 4 Carbon",
         "tool": "Antigravity CLI",
@@ -51,26 +51,26 @@
         "score": 55,
         "source": "https://artificialanalysis.ai/agents/coding-agents?agents=antigravity-cli-gemini-4-carbon-high#artificial-analysis-coding-agent-index-chart",
         "version": "2.1",
-        "checked": "2026-12-15"
+        "checked": "2026-12-19"
       },
       "aa_slug": "gemini-4-carbon",
       "aa_effort": "mean",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
+      "aa_checked": "2026-12-19",
+      "price_status": "current",
+      "price_checked": "2026-12-18",
+      "release_family": "google/gemini-4-carbon",
       "aa_variants": {
-        "high": 60.0,
-        "low": 54.0,
-        "medium": 58.0
+        "high": 55.1224907887534,
+        "low": 50.217171956498,
+        "medium": 53.3946535244072
       },
       "aa_task_variants": {
-        "high": 7.76,
-        "low": 7.19,
-        "medium": 6.59
+        "high": 8.799811008672666,
+        "low": 8.010827956072456,
+        "medium": 7.526251186771976
       },
-      "aa_cost_per_task_usd": 7.18,
-      "price_status": "current",
-      "price_checked": "2026-12-15",
-      "release_family": "google/gemini-4-carbon"
+      "aa_cost_per_task_usd": 8.112296717172365
     },
     {
       "id": "gemini-4-argon",
@@ -85,7 +85,7 @@
         "input": 4.0,
         "output": 20.0,
         "cache_read": 0.2,
-        "cache_write": 0.375
+        "cache_write": -1
       },
       "price_source": "openrouter",
       "openrouter_id": "google/gemini-4-argon",
@@ -94,8 +94,10 @@
       "auto_price": true,
       "slug": "gemini-4-argon",
       "released": "2026-09-30",
-      "board_missing": [],
-      "status": "verified",
+      "board_missing": [
+        "aa"
+      ],
+      "status": "prior_aa",
       "modalities": [
         "audio",
         "file",
@@ -104,10 +106,10 @@
         "video"
       ],
       "arena_text_legacy": 1527.6707454486746,
-      "arena": 1227.269427,
+      "arena": 1228.495428215065,
       "arena_source": "agent_capability",
       "arena_config": "Gemini 4 Argon (High)",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "coding": {
         "model": "Gemini 4 Argon",
         "tool": "Antigravity CLI",
@@ -117,7 +119,7 @@
         "score": 45,
         "source": "https://artificialanalysis.ai/agents/coding-agents?agents=antigravity-cli-gemini-4-argon-high#artificial-analysis-coding-agent-index-chart",
         "version": "2.1",
-        "checked": "2026-12-15"
+        "checked": "2026-12-19"
       },
       "aa_slug": "gemini-4-argon",
       "aa_effort": "mean",
@@ -133,7 +135,7 @@
       },
       "aa_cost_per_task_usd": 7.845000000000001,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "google/gemini-4-argon"
     },
     {
@@ -141,7 +143,7 @@
       "name": "Gemini 4 Neon",
       "vendor": "Google",
       "region": "US",
-      "ai_index": 55.25,
+      "ai_index": 51.31022773661073,
       "multi": 100,
       "eco": 85,
       "price": {
@@ -149,7 +151,7 @@
         "input": 3.0,
         "output": 15.0,
         "cache_read": 0.15,
-        "cache_write": 0.083333
+        "cache_write": -1
       },
       "price_source": "openrouter",
       "openrouter_id": "google/gemini-4-neon",
@@ -168,48 +170,52 @@
         "video"
       ],
       "arena_text_legacy": 1522.8896905416118,
-      "arena": 1318.379866,
+      "arena": 1343.6274201511685,
       "arena_source": "agent_capability",
       "arena_config": "Gemini 4 Neon (xHigh)",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "coding": {
         "model": "Gemini 4 Neon",
         "tool": "Antigravity CLI",
-        "effort": "xhigh",
-        "config": "antigravity-cli-gemini-4-neon-xhigh",
-        "label": "Antigravity CLI with Gemini 4 Neon (Xhigh)",
-        "score": 59,
-        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=antigravity-cli-gemini-4-neon-xhigh#artificial-analysis-coding-agent-index-chart",
+        "effort": "mean",
+        "config": "antigravity-cli-gemini-4-neon-high,antigravity-cli-gemini-4-neon-xhigh",
+        "label": "Antigravity CLI with Gemini 4 Neon",
+        "score": 57.0,
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=antigravity-cli-gemini-4-neon-high,antigravity-cli-gemini-4-neon-xhigh#artificial-analysis-coding-agent-index-chart",
         "version": "2.1",
-        "checked": "2026-12-15"
+        "checked": "2026-12-19",
+        "variants": {
+          "high": 55,
+          "xhigh": 59
+        }
       },
       "aa_slug": "gemini-4-neon",
       "aa_effort": "mean",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
+      "aa_checked": "2026-12-19",
+      "price_status": "current",
+      "price_checked": "2026-12-18",
+      "release_family": "google/gemini-4-neon",
       "aa_variants": {
-        "high": 60.0,
-        "low": 44.0,
-        "medium": 55.0,
-        "xhigh": 62.0
+        "high": 56.8318463351923,
+        "low": 38.7964784032115,
+        "medium": 50.5078511325897,
+        "xhigh": 59.1047350754494
       },
       "aa_task_variants": {
-        "high": 3.74,
-        "low": 0.88,
-        "medium": 1.9,
-        "xhigh": 6.44
+        "high": 4.38868099517253,
+        "low": 1.0164353217586686,
+        "medium": 2.1792960661412897,
+        "xhigh": 7.520994304010371
       },
-      "aa_cost_per_task_usd": 3.24,
-      "price_status": "current",
-      "price_checked": "2026-12-15",
-      "release_family": "google/gemini-4-neon"
+      "aa_cost_per_task_usd": 3.7763516717707146
     },
     {
       "id": "claude-opus-5-5",
       "name": "Claude Opus 5.5",
       "vendor": "Anthropic",
       "region": "US",
-      "ai_index": 50.4,
+      "ai_index": 46.5643195578186,
       "multi": 85,
       "eco": 88,
       "price": {
@@ -234,47 +240,51 @@
         "text"
       ],
       "arena_text_legacy": 1514.1182801107798,
-      "arena": 1321.9804135,
+      "arena": 1330.5478367640367,
       "arena_source": "agent_capability",
       "arena_config": "Claude Opus 5.5",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "coding": {
         "model": "Claude Opus 5.5",
         "tool": "Claude Code",
-        "effort": "max",
-        "config": "claude-code-claude-opus-5-5-max-default-fallback",
-        "label": "Claude Code with Claude Opus 5.5 (Max, Default Fallback)",
-        "score": 58,
-        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=claude-code-claude-opus-5-5-max-default-fallback#artificial-analysis-coding-agent-index-chart",
+        "effort": "mean",
+        "config": "claude-code-claude-opus-5-5-max-default-fallback,claude-code-claude-opus-5-5-medium-default-fallback",
+        "label": "Claude Code with Claude Opus 5.5",
+        "score": 52.5,
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=claude-code-claude-opus-5-5-max-default-fallback,claude-code-claude-opus-5-5-medium-default-fallback#artificial-analysis-coding-agent-index-chart",
         "version": "2.1",
-        "checked": "2026-12-15"
+        "checked": "2026-12-19",
+        "variants": {
+          "max": 58,
+          "medium": 47
+        }
       },
       "aa_slug": "claude-opus-5-5",
       "arena_variants": {
-        "Claude Opus 5.5 (High)": 1282.7674,
-        "Claude Opus 5.5 (Max)": 1361.193427
+        "Claude Opus 5.5 (High)": 1283.3204474620861,
+        "Claude Opus 5.5 (Max)": 1377.7752260659872
       },
       "aa_effort": "mean",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
+      "aa_checked": "2026-12-19",
+      "price_status": "current",
+      "price_checked": "2026-12-18",
+      "release_family": "anthropic/claude-opus-5.5",
       "aa_variants": {
-        "high": 52.0,
-        "low": 35.0,
-        "max": 59.0,
-        "medium": 48.0,
-        "xhigh": 58.0
+        "high": 47.6419973115874,
+        "low": 31.7665146569328,
+        "max": 55.1326026904028,
+        "medium": 44.7075793419515,
+        "xhigh": 53.5729037882185
       },
       "aa_task_variants": {
-        "high": 3.46,
-        "low": 0.98,
-        "max": 10.04,
-        "medium": 2.45,
-        "xhigh": 6.05
+        "high": 4.166621663755001,
+        "low": 1.1643154296254485,
+        "max": 12.222114525505983,
+        "medium": 2.911699442759619,
+        "xhigh": 7.398021526556972
       },
-      "aa_cost_per_task_usd": 4.596,
-      "price_status": "current",
-      "price_checked": "2026-12-15",
-      "release_family": "anthropic/claude-opus-5.5"
+      "aa_cost_per_task_usd": 5.572554517640605
     },
     {
       "name": "Claude Fable 5.1",
@@ -298,8 +308,10 @@
       "id": "claude-fable-5-1",
       "slug": "claude-fable-5-1",
       "url": "https://www.anthropic.com/claude-fable-and-mythos-5-1",
-      "board_missing": [],
-      "status": "verified",
+      "board_missing": [
+        "aa"
+      ],
+      "status": "prior_aa",
       "modalities": [
         "file",
         "image",
@@ -308,10 +320,10 @@
       "ai_index_source": "aa-api",
       "ai_index_aa_slug": "claude-fable-5-1",
       "arena_text_legacy": 1511.7703155455783,
-      "arena": 1278.481926,
+      "arena": 1266.2305495096793,
       "arena_source": "agent_capability",
       "arena_config": "Claude Fable 5.1 (Max)",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "coding": {
         "model": "Claude Fable 5.1",
         "tool": "Claude Code",
@@ -321,7 +333,7 @@
         "score": 52,
         "source": "https://artificialanalysis.ai/agents/coding-agents?agents=claude-code-claude-fable-5-1-max-default-fallback#artificial-analysis-coding-agent-index-chart",
         "version": "2.1",
-        "checked": "2026-12-15"
+        "checked": "2026-12-19"
       },
       "aa_slug": "claude-fable-5-1",
       "aa_effort": "mean",
@@ -343,7 +355,7 @@
       },
       "aa_cost_per_task_usd": 8.282,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "anthropic/claude-fable-5.1"
     },
     {
@@ -351,7 +363,7 @@
       "name": "Muse Wonder",
       "vendor": "Meta",
       "region": "US",
-      "ai_index": 42.5,
+      "ai_index": 38.0089773671815,
       "multi": 100,
       "eco": 100,
       "price": {
@@ -378,10 +390,10 @@
         "video"
       ],
       "arena_text_legacy": 1503.6619735295121,
-      "arena": 1117.178597,
+      "arena": 1115.6499198448166,
       "arena_source": "agent_capability",
       "arena_config": "Muse Wonder (Max)",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "coding": {
         "model": "Muse Wonder",
         "tool": "Muse Code",
@@ -391,31 +403,31 @@
         "score": 44,
         "source": "https://artificialanalysis.ai/agents/coding-agents?agents=muse-code-muse-wonder-max#artificial-analysis-coding-agent-index-chart",
         "version": "2.1",
-        "checked": "2026-12-15"
+        "checked": "2026-12-19"
       },
       "aa_slug": "muse-wonder",
       "aa_effort": "mean",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
+      "aa_checked": "2026-12-19",
+      "price_status": "current",
+      "price_checked": "2026-12-18",
+      "release_family": "meta/muse-wonder",
       "aa_variants": {
-        "high": 41.0,
-        "max": 44.0
+        "high": 36.1362584986098,
+        "max": 39.8816962357532
       },
       "aa_task_variants": {
-        "high": 4.56,
-        "max": 6.95
+        "high": 5.209641408775326,
+        "max": 7.8260777668118156
       },
-      "aa_cost_per_task_usd": 5.755,
-      "price_status": "current",
-      "price_checked": "2026-12-15",
-      "release_family": "meta/muse-wonder"
+      "aa_cost_per_task_usd": 6.517859587793571
     },
     {
       "id": "gemini-4-hydrogen",
       "name": "Gemini 4 Hydrogen",
       "vendor": "Google",
       "region": "US",
-      "ai_index": 43.25,
+      "ai_index": 38.67804020170308,
       "multi": 100,
       "eco": 85,
       "price": {
@@ -423,7 +435,7 @@
         "input": 1.5,
         "output": 7.5,
         "cache_read": 0.075,
-        "cache_write": 0.083333
+        "cache_write": -1
       },
       "price_source": "openrouter",
       "openrouter_id": "google/gemini-4-hydrogen",
@@ -442,41 +454,45 @@
         "video"
       ],
       "arena_text_legacy": 1502.1451228167848,
-      "arena": 1266.030368,
+      "arena": 1265.2364213341623,
       "arena_source": "agent_capability",
       "arena_config": "Gemini 4 Hydrogen (xHigh)",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "coding": {
         "model": "Gemini 4 Hydrogen",
         "tool": "Antigravity CLI",
-        "effort": "xhigh",
-        "config": "antigravity-cli-gemini-4-hydrogen-xhigh",
-        "label": "Antigravity CLI with Gemini 4 Hydrogen (Xhigh)",
-        "score": 52,
-        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=antigravity-cli-gemini-4-hydrogen-xhigh#artificial-analysis-coding-agent-index-chart",
+        "effort": "mean",
+        "config": "antigravity-cli-gemini-4-hydrogen-high,antigravity-cli-gemini-4-hydrogen-xhigh",
+        "label": "Antigravity CLI with Gemini 4 Hydrogen",
+        "score": 51.0,
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=antigravity-cli-gemini-4-hydrogen-high,antigravity-cli-gemini-4-hydrogen-xhigh#artificial-analysis-coding-agent-index-chart",
         "version": "2.1",
-        "checked": "2026-12-15"
+        "checked": "2026-12-19",
+        "variants": {
+          "high": 50,
+          "xhigh": 52
+        }
       },
       "aa_slug": "gemini-4-hydrogen",
       "aa_effort": "mean",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
+      "aa_checked": "2026-12-19",
+      "price_status": "current",
+      "price_checked": "2026-12-18",
+      "release_family": "google/gemini-4-hydrogen",
       "aa_variants": {
-        "high": 51.0,
-        "low": 27.0,
-        "medium": 41.0,
-        "xhigh": 54.0
+        "high": 46.772830123134,
+        "low": 22.0302924315659,
+        "medium": 35.9804283726483,
+        "xhigh": 49.9286098794641
       },
       "aa_task_variants": {
-        "high": 1.87,
-        "low": 0.37,
-        "medium": 0.8,
-        "xhigh": 3.16
+        "high": 2.1653767055079887,
+        "low": 0.41049526265382497,
+        "medium": 0.9025166145486208,
+        "xhigh": 3.606091858262653
       },
-      "aa_cost_per_task_usd": 1.55,
-      "price_status": "current",
-      "price_checked": "2026-12-15",
-      "release_family": "google/gemini-4-hydrogen"
+      "aa_cost_per_task_usd": 1.7711201102432719
     },
     {
       "name": "Gemini 3.8 Flash",
@@ -500,8 +516,10 @@
       "id": "gemini-3-8-flash",
       "slug": "gemini-3-8-flash",
       "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/3-8-flash-and-3-8-flash-cyber/",
-      "board_missing": [],
-      "status": "verified",
+      "board_missing": [
+        "aa"
+      ],
+      "status": "prior_aa",
       "modalities": [
         "audio",
         "file",
@@ -510,10 +528,10 @@
         "video"
       ],
       "arena_text_legacy": 1500.8803494450558,
-      "arena": 1124.646377,
+      "arena": 1107.810919059389,
       "arena_source": "agent_capability",
       "arena_config": "Gemini 3.8 Flash (High)",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "aa_slug": "gemini-3-8-flash",
       "aa_effort": "mean",
       "aa_source": "leaderboard",
@@ -529,7 +547,7 @@
       },
       "aa_cost_per_task_usd": 2.815,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "google/gemini-3.8-flash"
     },
     {
@@ -537,7 +555,7 @@
       "name": "MiMo V2.6 Pro",
       "vendor": "Xiaomi",
       "region": "CN",
-      "ai_index": 29.9,
+      "ai_index": 27.4263502861891,
       "multi": 95,
       "eco": 12,
       "price": {
@@ -563,18 +581,18 @@
         "video"
       ],
       "arena_text_legacy": 1492.8697235495856,
-      "arena": 1101.182863,
+      "arena": 1108.0486957176565,
       "arena_source": "agent_capability",
       "arena_config": "MiMo-V2.6-Pro",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "aa_slug": "mimo-v2-6-pro",
       "aa_effort": "default",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
-      "aa_cost_per_task_usd": 0.26,
+      "aa_checked": "2026-12-19",
       "price_status": "current",
-      "price_checked": "2026-12-15",
-      "release_family": "xiaomi/mimo-v2.6-pro"
+      "price_checked": "2026-12-18",
+      "release_family": "xiaomi/mimo-v2.6-pro",
+      "aa_cost_per_task_usd": 0.32291697156896065
     },
     {
       "id": "claude-fable-5",
@@ -609,14 +627,14 @@
         "text"
       ],
       "arena_text_legacy": 1491.7552175389037,
-      "arena": 1173.690165,
+      "arena": 1178.9647680025441,
       "arena_source": "agent_capability",
       "arena_config": "Claude Fable 5 (High)",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "aa_slug": "claude-fable-5",
       "aa_source": "saved",
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "anthropic/claude-fable-5"
     },
     {
@@ -641,18 +659,20 @@
       "id": "qwen3-8-max",
       "slug": "qwen3-8-max",
       "url": "https://www.qwencloud.com/models/qwen3.8-max",
-      "board_missing": [],
-      "status": "verified",
+      "board_missing": [
+        "aa"
+      ],
+      "status": "prior_aa",
       "modalities": [
         "image",
         "text",
         "video"
       ],
       "arena_text_legacy": 1484.9138435273762,
-      "arena": 1091.368389,
+      "arena": 1099.2766490947974,
       "arena_source": "agent_capability",
       "arena_config": "Qwen3.8-Max",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "coding": {
         "model": "Qwen3.8 Max",
         "tool": "Claude Code",
@@ -662,7 +682,7 @@
         "score": 33,
         "source": "https://artificialanalysis.ai/agents/coding-agents?agents=claude-code-qwen3-8-max#artificial-analysis-coding-agent-index-chart",
         "version": "2.1",
-        "checked": "2026-12-15"
+        "checked": "2026-12-19"
       },
       "aa_slug": "qwen3-8-max",
       "aa_effort": "default",
@@ -670,7 +690,7 @@
       "aa_checked": "2026-12-15",
       "aa_cost_per_task_usd": 10.03,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "build_date": "2026-09-02",
       "release_family": "alibaba/qwen3.8-max"
     },
@@ -709,14 +729,14 @@
         "video"
       ],
       "arena_text_legacy": 1480.0053904777624,
-      "arena": 1035.909007,
+      "arena": 1003.6260018851237,
       "arena_source": "agent_capability",
       "arena_config": "Gemini 3.1 Pro Preview",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "aa_slug": "gemini-3-1-pro-preview",
       "aa_source": "saved",
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "google/gemini-3.1-pro"
     },
     {
@@ -724,7 +744,7 @@
       "name": "Claude Fable 5.2",
       "vendor": "Anthropic",
       "region": "US",
-      "ai_index": 59.8,
+      "ai_index": 56.567843752464924,
       "multi": 85,
       "eco": 0,
       "price": {
@@ -749,10 +769,10 @@
       ],
       "status": "verified",
       "arena_text_legacy": 1477.2239486461922,
-      "arena": 1430.790869,
+      "arena": 1448.6563028875153,
       "arena_source": "agent_capability",
       "arena_config": "Claude Fable 5.2 (Max)",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "coding": {
         "model": "Claude Fable 5.2",
         "tool": "Claude Code",
@@ -762,7 +782,7 @@
         "score": 54.6,
         "source": "https://artificialanalysis.ai/agents/coding-agents?agents=claude-code-claude-fable-5-2-high-default-fallback,claude-code-claude-fable-5-2-low-default-fallback,claude-code-claude-fable-5-2-max-default-fallback,claude-code-claude-fable-5-2-medium-default-fallback,claude-code-claude-fable-5-2-xhigh-default-fallback#artificial-analysis-coding-agent-index-chart",
         "version": "2.1",
-        "checked": "2026-12-15",
+        "checked": "2026-12-19",
         "variants": {
           "high": 58,
           "low": 48,
@@ -774,25 +794,25 @@
       "aa_slug": "claude-fable-5-2",
       "aa_effort": "mean",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
+      "aa_checked": "2026-12-19",
+      "price_status": "current",
+      "price_checked": "2026-12-18",
+      "release_family": "anthropic/claude-fable-5.2",
       "aa_variants": {
-        "high": 62.0,
-        "low": 54.0,
-        "max": 65.0,
-        "medium": 56.0,
-        "xhigh": 62.0
+        "high": 58.0533971742478,
+        "low": 50.6421645700685,
+        "max": 61.6210085199667,
+        "medium": 53.5376399869308,
+        "xhigh": 58.9850085111108
       },
       "aa_task_variants": {
-        "high": 9.08,
-        "low": 3.1,
-        "max": 26.54,
-        "medium": 3.8,
-        "xhigh": 14.83
+        "high": 11.003059116911079,
+        "low": 3.7400687168296955,
+        "max": 32.62961090672733,
+        "medium": 4.611611158657207,
+        "xhigh": 18.259961335094822
       },
-      "aa_cost_per_task_usd": 11.47,
-      "price_status": "current",
-      "price_checked": "2026-12-15",
-      "release_family": "anthropic/claude-fable-5.2"
+      "aa_cost_per_task_usd": 14.048862246844028
     },
     {
       "id": "kimi-k3",
@@ -804,9 +824,9 @@
       "eco": 45,
       "price": {
         "currency": "USD",
-        "input": 1.5,
-        "output": 7.5,
-        "cache_read": 0.15,
+        "input": 0.192,
+        "output": 15.9,
+        "cache_read": 0.182,
         "cache_write": -1
       },
       "price_source": "openrouter",
@@ -816,25 +836,27 @@
       "auto_price": true,
       "slug": "kimi-k3",
       "released": "2026-07-16",
-      "board_missing": [],
-      "status": "verified",
+      "board_missing": [
+        "aa"
+      ],
+      "status": "prior_aa",
       "modalities": [
         "image",
         "text",
         "video"
       ],
       "arena_text_legacy": 1474.7761478917705,
-      "arena": 1106.012166,
+      "arena": 1097.3447854203753,
       "arena_source": "agent_capability",
       "arena_config": "Kimi K3 (Max)",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "aa_slug": "kimi-k3",
       "aa_effort": "low",
       "aa_source": "model_page",
       "aa_checked": "2026-12-15",
       "aa_cost_per_task_usd": 2.37,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "moonshot/kimi-k3"
     },
     {
@@ -859,16 +881,18 @@
       "id": "glm-5-3",
       "slug": "glm-5-3",
       "url": "https://z.ai/blog/glm-5.3",
-      "board_missing": [],
-      "status": "verified",
+      "board_missing": [
+        "aa"
+      ],
+      "status": "prior_aa",
       "modalities": [
         "text"
       ],
       "arena_text_legacy": 1474.5716420587655,
-      "arena": 1097.567988,
+      "arena": 1097.359069775812,
       "arena_source": "agent_capability",
       "arena_config": "GLM-5.3 (Max)",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "coding": {
         "model": "GLM-5.3",
         "tool": "OpenCode",
@@ -878,7 +902,7 @@
         "score": 40,
         "source": "https://artificialanalysis.ai/agents/coding-agents?agents=opencode-glm-5-3-max#artificial-analysis-coding-agent-index-chart",
         "version": "2.1",
-        "checked": "2026-12-15"
+        "checked": "2026-12-19"
       },
       "aa_slug": "glm-5-3",
       "aa_effort": "mean",
@@ -894,14 +918,14 @@
       },
       "aa_cost_per_task_usd": 3.29,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "z ai/glm-5.3"
     },
     {
       "name": "GLM-5.3 Flash",
       "vendor": "Z AI",
       "region": "CN",
-      "ai_index": 27.8,
+      "ai_index": 25.8963797387377,
       "multi": 85,
       "eco": 50,
       "price": {
@@ -927,10 +951,10 @@
         "video"
       ],
       "arena_text_legacy": 1471.739804277805,
-      "arena": 1055.651986,
+      "arena": 1064.0385357981431,
       "arena_source": "agent_capability",
       "arena_config": "GLM-5.3-Flash",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "coding": {
         "model": "GLM-5.3-Flash",
         "tool": "ZCode",
@@ -940,23 +964,23 @@
         "score": 37,
         "source": "https://artificialanalysis.ai/agents/coding-agents?agents=zcode-glm-5-3-flash-max#artificial-analysis-coding-agent-index-chart",
         "version": "2.1",
-        "checked": "2026-12-15"
+        "checked": "2026-12-19"
       },
       "aa_slug": "glm-5-3-flash",
       "aa_effort": "max",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
-      "aa_cost_per_task_usd": 0.58,
+      "aa_checked": "2026-12-19",
       "price_status": "current",
-      "price_checked": "2026-12-15",
-      "release_family": "z ai/glm-5.3-flash"
+      "price_checked": "2026-12-18",
+      "release_family": "z ai/glm-5.3-flash",
+      "aa_cost_per_task_usd": 0.8080643187969901
     },
     {
       "id": "claude-sonnet-5.5",
       "name": "Claude Sonnet 5.5",
       "vendor": "Anthropic",
       "region": "US",
-      "ai_index": 40.6,
+      "ai_index": 37.3963512134853,
       "multi": 85,
       "eco": 70,
       "price": {
@@ -981,61 +1005,65 @@
         "text"
       ],
       "arena_text_legacy": 1469.3610736670175,
-      "arena": 1244.3631785,
+      "arena": 1255.004318356195,
       "arena_source": "agent_capability",
       "arena_config": "Claude Sonnet 5.5",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "coding": {
         "model": "Claude Sonnet 5.5",
         "tool": "Claude Code",
-        "effort": "max",
-        "config": "claude-code-claude-sonnet-5-5-max-default-fallback",
-        "label": "Claude Code with Claude Sonnet 5.5 (Max, Default Fallback)",
-        "score": 56,
-        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=claude-code-claude-sonnet-5-5-max-default-fallback#artificial-analysis-coding-agent-index-chart",
+        "effort": "mean",
+        "config": "claude-code-claude-sonnet-5-5-max-default-fallback,claude-code-claude-sonnet-5-5-medium-default-fallback",
+        "label": "Claude Code with Claude Sonnet 5.5",
+        "score": 42.5,
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=claude-code-claude-sonnet-5-5-max-default-fallback,claude-code-claude-sonnet-5-5-medium-default-fallback#artificial-analysis-coding-agent-index-chart",
         "version": "2.1",
-        "checked": "2026-12-15"
+        "checked": "2026-12-19",
+        "variants": {
+          "max": 56,
+          "medium": 29
+        }
       },
       "aa_slug": "claude-sonnet-5-5",
       "arena_variants": {
-        "Claude Sonnet 5.5 (High)": 1212.426295,
-        "Claude Sonnet 5.5 (Max)": 1276.300062
+        "Claude Sonnet 5.5 (High)": 1229.5426978484622,
+        "Claude Sonnet 5.5 (Max)": 1280.4659388639277
       },
       "aa_effort": "mean",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
+      "aa_checked": "2026-12-19",
+      "price_status": "current",
+      "price_checked": "2026-12-18",
+      "release_family": "anthropic/claude-sonnet-5.5",
       "aa_variants": {
-        "high": 41.0,
-        "low": 26.0,
-        "max": 55.0,
-        "medium": 31.0,
-        "xhigh": 50.0
+        "high": 37.6668881691849,
+        "low": 23.0915454560917,
+        "max": 51.9579804656421,
+        "medium": 27.8701246680907,
+        "xhigh": 46.3952173084171
       },
       "aa_task_variants": {
-        "high": 1.64,
-        "low": 0.51,
-        "max": 10.02,
-        "medium": 0.78,
-        "xhigh": 4.09
+        "high": 1.9795951107128391,
+        "low": 0.6284054090739423,
+        "max": 12.248178830218317,
+        "medium": 0.9412243220212245,
+        "xhigh": 4.963604427944783
       },
-      "aa_cost_per_task_usd": 3.408,
-      "price_status": "current",
-      "price_checked": "2026-12-15",
-      "release_family": "anthropic/claude-sonnet-5.5"
+      "aa_cost_per_task_usd": 4.152201619994221
     },
     {
       "id": "deepseek-v4-1-flash",
       "name": "DeepSeek V4.1 Flash 1017",
       "vendor": "DeepSeek",
       "region": "CN",
-      "ai_index": 26.666666666666668,
+      "ai_index": 31.0,
       "multi": 70,
       "eco": 45,
       "price": {
         "currency": "USD",
-        "input": 0.036,
-        "output": 0.5,
-        "cache_read": 0.01,
+        "input": 0.1,
+        "output": 0.4,
+        "cache_read": 0.002,
         "cache_write": -1
       },
       "price_source": "openrouter",
@@ -1046,46 +1074,41 @@
       "auto_price": true,
       "slug": "deepseek-v4-1-flash-1017",
       "board_missing": [],
-      "status": "verified",
+      "status": "history",
       "modalities": [
         "image",
         "text"
       ],
       "arena_text_legacy": 1462.7856555605854,
-      "arena": 1097.114619,
+      "arena": 1102.8481239334226,
       "arena_source": "agent_capability",
       "arena_config": "DeepSeek-V4.1-Flash-20261017 (Max)",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "coding": {
         "model": "DeepSeek V4.1 Flash 1017",
-        "tool": "DeepSeek Harness",
+        "tool": "DSH",
         "effort": "max",
-        "config": "deepseek-harness-deepseek-v4-1-flash-1017-max",
-        "label": "DeepSeek Harness with DeepSeek V4.1 Flash 1017 (Max)",
+        "config": "dsh-deepseek-v4-1-flash-1017-max",
+        "label": "DSH with DeepSeek V4.1 Flash 1017 (Max)",
         "score": 37,
-        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=deepseek-harness-deepseek-v4-1-flash-1017-max#artificial-analysis-coding-agent-index-chart",
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=dsh-deepseek-v4-1-flash-1017-max#artificial-analysis-coding-agent-index-chart",
         "version": "2.1",
-        "checked": "2026-12-15"
+        "checked": "2026-12-19"
       },
       "aa_slug": "deepseek-v4-1-flash-1017",
-      "aa_effort": "mean",
-      "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
-      "aa_variants": {
-        "high": 29.0,
-        "max": 32.0,
-        "non-reasoning": 19.0
-      },
-      "aa_task_variants": {
-        "high": 0.46,
-        "max": 0.6,
-        "non-reasoning": 0.43
-      },
-      "aa_cost_per_task_usd": 0.49666666666666665,
+      "aa_effort": "max",
+      "aa_source": "model_page",
+      "aa_checked": "2026-12-19",
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "build_date": "2026-10-17",
-      "release_family": "deepseek/deepseek-v4.1-flash"
+      "release_family": "deepseek/deepseek-v4.1-flash",
+      "aa_cost_per_task_usd": 0.69,
+      "last_ranked": {
+        "total": 48.8,
+        "as_of": "2026-12-15T17:55:17Z",
+        "rank": 35
+      }
     },
     {
       "id": "deepseek-v4-1-flash-1214",
@@ -1098,17 +1121,15 @@
       "url": "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214",
       "openrouter_id": "deepseek/deepseek-v4.1-flash-1214",
       "auto_price": true,
-      "board_missing": [
-        "arena"
-      ],
-      "status": "candidate",
+      "board_missing": [],
+      "status": "verified",
       "price_status": "current",
-      "price_checked": "2026-12-16",
+      "price_checked": "2026-12-18",
       "price": {
         "currency": "USD",
-        "input": 0.15,
-        "output": 0.6,
-        "cache_read": 0.003,
+        "input": 0.034,
+        "output": 0.55,
+        "cache_read": 0.0135,
         "cache_write": -1
       },
       "price_source": "openrouter",
@@ -1117,26 +1138,52 @@
         "image",
         "text"
       ],
-      "ai_index": 41.0,
-      "aa_effort": "max",
+      "ai_index": 36.6296013896699,
+      "aa_effort": "mean",
       "aa_slug": "deepseek-v4-1-flash",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-16",
-      "aa_cost_per_task_usd": 0.86
+      "aa_checked": "2026-12-19",
+      "arena_source": "agent_capability",
+      "arena_config": "DeepSeek-V4.1-Flash-20261214 (Max)",
+      "arena": 1155.5983642813187,
+      "arena_publish_date": "2026-12-17",
+      "aa_variants": {
+        "high": 35.5895500632918,
+        "max": 37.669652716048
+      },
+      "aa_task_variants": {
+        "max": 0.9747266452306731
+      },
+      "aa_cost_per_task_usd": 0.9747266452306731,
+      "coding": {
+        "model": "DeepSeek V4.1 Flash 1214",
+        "tool": "DSH",
+        "effort": "mean",
+        "config": "dsh-deepseek-v4-1-flash-1214-high,dsh-deepseek-v4-1-flash-1214-max",
+        "label": "DSH with DeepSeek V4.1 Flash 1214",
+        "score": 48.0,
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=dsh-deepseek-v4-1-flash-1214-high,dsh-deepseek-v4-1-flash-1214-max#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
+        "checked": "2026-12-19",
+        "variants": {
+          "high": 47,
+          "max": 49
+        }
+      }
     },
     {
       "id": "kimi-k3-1-pro",
       "name": "Kimi K3.1 Pro",
       "vendor": "Moonshot",
       "region": "CN",
-      "ai_index": 46.5,
+      "ai_index": 43.0565261944611,
       "multi": 85,
       "eco": 45,
       "price": {
         "currency": "USD",
-        "input": 0.21,
+        "input": 0.207,
         "output": 8.1,
-        "cache_read": 0.18,
+        "cache_read": 0.155,
         "cache_write": -1
       },
       "price_source": "openrouter",
@@ -1154,29 +1201,33 @@
       ],
       "status": "verified",
       "arena_text_legacy": 1458.934117265021,
-      "arena": 1154.79689,
+      "arena": 1156.77558129187,
       "arena_source": "agent_capability",
       "arena_config": "Kimi K3.1 Pro (Max)",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "coding": {
         "model": "Kimi K3.1 Pro",
         "tool": "Kimi Code CLI",
-        "effort": "",
-        "config": "kimi-code-cli-kimi-k3-1-pro",
+        "effort": "mean",
+        "config": "kimi-code-cli-kimi-k3-1-pro-high,kimi-code-cli-kimi-k3-1-pro",
         "label": "Kimi Code CLI with Kimi K3.1 Pro",
-        "score": 49,
-        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=kimi-code-cli-kimi-k3-1-pro#artificial-analysis-coding-agent-index-chart",
+        "score": 44.0,
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=kimi-code-cli-kimi-k3-1-pro-high,kimi-code-cli-kimi-k3-1-pro#artificial-analysis-coding-agent-index-chart",
         "version": "2.1",
-        "checked": "2026-12-15"
+        "checked": "2026-12-19",
+        "variants": {
+          "high": 39,
+          "standard": 49
+        }
       },
       "aa_slug": "kimi-k3-1-pro",
       "aa_effort": "default",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
-      "aa_cost_per_task_usd": 3.68,
+      "aa_checked": "2026-12-19",
       "price_status": "current",
-      "price_checked": "2026-12-15",
-      "release_family": "moonshot/kimi-k3.1-pro"
+      "price_checked": "2026-12-18",
+      "release_family": "moonshot/kimi-k3.1-pro",
+      "aa_cost_per_task_usd": 4.59363842865948
     },
     {
       "id": "kimi-k2-6",
@@ -1220,7 +1271,7 @@
       "aa_slug": "kimi-k2-6",
       "aa_source": "saved",
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "moonshot/kimi-k2.6"
     },
     {
@@ -1255,14 +1306,14 @@
         "text"
       ],
       "arena_text_legacy": 1454.3687889519456,
-      "arena": 982.007987,
+      "arena": 958.2038628893793,
       "arena_source": "agent_capability",
       "arena_config": "Qwen3.7-Plus",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "aa_slug": "qwen3-7-plus",
       "aa_source": "saved",
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "alibaba/qwen3.7-plus"
     },
     {
@@ -1275,9 +1326,9 @@
       "eco": 45,
       "price": {
         "currency": "USD",
-        "input": 0.55,
-        "output": 2.0,
-        "cache_read": 0.3,
+        "input": 0.66,
+        "output": 1.98,
+        "cache_read": 0.022,
         "cache_write": -1
       },
       "price_source": "openrouter",
@@ -1287,16 +1338,19 @@
       "auto_price": true,
       "slug": "deepseek-v4-pro",
       "released": "2026-08-13",
-      "board_missing": [],
-      "status": "verified",
+      "board_missing": [
+        "aa",
+        "arena"
+      ],
+      "status": "candidate",
       "modalities": [
         "text"
       ],
       "arena_text_legacy": 1451.3484307730323,
-      "arena": 1071.91936,
+      "arena": 1071.7992817623278,
       "arena_source": "agent_capability",
       "arena_config": "DeepSeek-V4-Pro (High, 20260813)",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-15",
       "aa_slug": "deepseek-v4-pro",
       "aa_effort": "mean",
       "aa_source": "leaderboard",
@@ -1313,9 +1367,16 @@
       },
       "aa_cost_per_task_usd": 1.2,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "build_date": "2026-08-13",
-      "release_family": "deepseek/deepseek-v4-pro"
+      "release_family": "deepseek/deepseek-v4-pro",
+      "arena_carried_over": true,
+      "arena_age_days": 4,
+      "last_ranked": {
+        "total": 36.9,
+        "as_of": "2026-12-15T17:55:17Z",
+        "rank": 51
+      }
     },
     {
       "id": "mimo-v2-6-flash",
@@ -1339,8 +1400,10 @@
       "note": "雙榜收錄 · release 2026-09-21 · OR modalities text,image,video,audio; multi/eco are coarse estimates",
       "auto_price": true,
       "slug": "mimo-v2-6-flash",
-      "board_missing": [],
-      "status": "verified",
+      "board_missing": [
+        "aa"
+      ],
+      "status": "prior_aa",
       "modalities": [
         "audio",
         "image",
@@ -1348,17 +1411,17 @@
         "video"
       ],
       "arena_text_legacy": 1450.328652041152,
-      "arena": 1080.07766,
+      "arena": 1088.1977119536248,
       "arena_source": "agent_capability",
       "arena_config": "MiMo-V2.6-Flash",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "aa_slug": "mimo-v2-6-flash",
       "aa_effort": "default",
       "aa_source": "leaderboard",
       "aa_checked": "2026-12-15",
       "aa_cost_per_task_usd": 0.13,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "xiaomi/mimo-v2.6-flash"
     },
     {
@@ -1383,8 +1446,10 @@
       "auto_price": true,
       "slug": "gpt-5-6-terra",
       "released": "2026-07-09",
-      "board_missing": [],
-      "status": "verified",
+      "board_missing": [
+        "aa"
+      ],
+      "status": "prior_aa",
       "modalities": [
         "file",
         "image",
@@ -1393,17 +1458,17 @@
       "ai_index_source": "aa-api",
       "ai_index_aa_slug": "gpt-5-6-terra",
       "arena_text_legacy": 1448.9217174606842,
-      "arena": 1067.520469,
+      "arena": 1068.3113405733097,
       "arena_source": "agent_capability",
       "arena_config": "GPT-5.6 Terra (xHigh)",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "aa_slug": "gpt-5-6-terra",
       "aa_effort": "max",
       "aa_source": "model_page",
       "aa_checked": "2026-12-15",
       "aa_cost_per_task_usd": 3.87,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "openai/gpt-5.6-terra"
     },
     {
@@ -1428,18 +1493,20 @@
       "auto_price": true,
       "slug": "gpt-6-1-sol",
       "released": "2026-09-29",
-      "board_missing": [],
-      "status": "verified",
+      "board_missing": [
+        "aa"
+      ],
+      "status": "prior_aa",
       "modalities": [
         "file",
         "image",
         "text"
       ],
       "arena_text_legacy": 1445.7343463885259,
-      "arena": 1216.181838,
+      "arena": 1220.2963269303646,
       "arena_source": "agent_capability",
       "arena_config": "GPT-6.1 Sol",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "coding": {
         "model": "GPT-6.1 Sol",
         "tool": "Codex",
@@ -1449,12 +1516,12 @@
         "score": 52,
         "source": "https://artificialanalysis.ai/agents/coding-agents?agents=codex-gpt-6-1-sol-max#artificial-analysis-coding-agent-index-chart",
         "version": "2.1",
-        "checked": "2026-12-15"
+        "checked": "2026-12-19"
       },
       "aa_slug": "gpt-6-1-sol",
       "arena_variants": {
-        "GPT-6.1 Sol (Max)": 1236.062767,
-        "GPT-6.1 Sol (Medium)": 1196.300909
+        "GPT-6.1 Sol (Max)": 1233.8794941496126,
+        "GPT-6.1 Sol (Medium)": 1206.7131597111168
       },
       "aa_effort": "mean",
       "aa_source": "leaderboard",
@@ -1475,7 +1542,7 @@
       },
       "aa_cost_per_task_usd": 0.7,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "openai/gpt-6.1-sol"
     },
     {
@@ -1500,23 +1567,25 @@
       "auto_price": true,
       "slug": "nvidia-nemotron-3-ultra-550b-a55b",
       "released": "2026-06-04",
-      "board_missing": [],
-      "status": "verified",
+      "board_missing": [
+        "aa"
+      ],
+      "status": "prior_aa",
       "modalities": [
         "text"
       ],
       "arena_text_legacy": 1445.5764533467532,
-      "arena": 869.583181,
+      "arena": 857.3241304385651,
       "arena_source": "agent_capability",
       "arena_config": "Nemotron 3 Ultra",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "aa_slug": "nemotron-3-ultra-550b-a55b",
       "aa_effort": "reasoning",
       "aa_source": "leaderboard",
       "aa_checked": "2026-12-15",
       "aa_cost_per_task_usd": 2.5,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "nvidia/nemotron-3-ultra-550b"
     },
     {
@@ -1560,7 +1629,7 @@
       "aa_slug": "kimi-k2-5",
       "aa_source": "saved",
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "moonshot/kimi-k2.5"
     },
     {
@@ -1585,18 +1654,20 @@
       "note": "雙榜收錄 · release 2026-07-15 · OR modalities text,image,audio; multi/eco are coarse estimates (補錄 2026-10-20)",
       "auto_price": true,
       "slug": "inkling",
-      "board_missing": [],
-      "status": "verified",
+      "board_missing": [
+        "aa"
+      ],
+      "status": "prior_aa",
       "modalities": [
         "audio",
         "image",
         "text"
       ],
       "arena_text_legacy": 1443.99520904758,
-      "arena": 861.362421,
+      "arena": 799.3294324873925,
       "arena_source": "agent_capability",
       "arena_config": "Inkling",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "aa_slug": "inkling",
       "aa_effort": "mean",
       "aa_source": "leaderboard",
@@ -1611,7 +1682,7 @@
       },
       "aa_cost_per_task_usd": 0.9850000000000001,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "thinking machines/inkling"
     },
     {
@@ -1636,18 +1707,20 @@
       "auto_price": true,
       "slug": "step-5-preview",
       "released": "2026-09-18",
-      "board_missing": [],
-      "status": "verified",
+      "board_missing": [
+        "aa"
+      ],
+      "status": "prior_aa",
       "modalities": [
         "image",
         "text",
         "video"
       ],
       "arena_text_legacy": 1443.8043207305,
-      "arena": 1041.732167,
+      "arena": 1042.7740818062782,
       "arena_source": "agent_capability",
       "arena_config": "Step 5 Preview",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "coding": {
         "model": "Step 5 Preview",
         "tool": "Claude Code",
@@ -1657,7 +1730,7 @@
         "score": 36,
         "source": "https://artificialanalysis.ai/agents/coding-agents?agents=claude-code-step-5-preview#artificial-analysis-coding-agent-index-chart",
         "version": "2.1",
-        "checked": "2026-12-15"
+        "checked": "2026-12-19"
       },
       "price_snapshot": "2026-12-12",
       "aa_slug": "step-5-preview",
@@ -1691,6 +1764,7 @@
       "auto_price": true,
       "slug": "gemma-4-31b",
       "board_missing": [
+        "aa",
         "arena"
       ],
       "status": "candidate",
@@ -1709,7 +1783,7 @@
       "aa_source": "leaderboard",
       "aa_checked": "2026-12-15",
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "google/gemma-4-31b"
     },
     {
@@ -1734,18 +1808,20 @@
       "auto_price": true,
       "slug": "gpt-6-astra",
       "released": "2026-09-03",
-      "board_missing": [],
-      "status": "verified",
+      "board_missing": [
+        "aa"
+      ],
+      "status": "prior_aa",
       "modalities": [
         "file",
         "image",
         "text"
       ],
       "arena_text_legacy": 1441.0866317204095,
-      "arena": 1260.854165,
+      "arena": 1259.375794287468,
       "arena_source": "agent_capability",
       "arena_config": "GPT-6 Astra (Max)",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "coding": {
         "model": "GPT-6 Astra",
         "tool": "Codex",
@@ -1755,7 +1831,7 @@
         "score": 53,
         "source": "https://artificialanalysis.ai/agents/coding-agents?agents=codex-gpt-6-astra-max#artificial-analysis-coding-agent-index-chart",
         "version": "2.1",
-        "checked": "2026-12-15"
+        "checked": "2026-12-19"
       },
       "aa_slug": "gpt-6-astra",
       "aa_effort": "mean",
@@ -1777,7 +1853,7 @@
       },
       "aa_cost_per_task_usd": 3.7980000000000005,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "openai/gpt-6-astra"
     },
     {
@@ -1811,10 +1887,10 @@
         "text"
       ],
       "arena_text_legacy": 1440.249691881732,
-      "arena": 1000.462854,
+      "arena": 1001.682743196731,
       "arena_source": "agent_capability",
       "arena_config": "Hy3",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "price_snapshot": "2026-12-12",
       "aa_slug": "hy3",
       "aa_source": "saved",
@@ -1831,9 +1907,9 @@
       "eco": 72,
       "price": {
         "currency": "USD",
-        "input": 0.035,
-        "output": 1.5,
-        "cache_read": 0.0175,
+        "input": 0.04,
+        "output": 1.35,
+        "cache_read": 0.018,
         "cache_write": -1
       },
       "price_source": "openrouter",
@@ -1843,18 +1919,20 @@
       "note": "",
       "auto_price": true,
       "slug": "qwen3-8-27b",
-      "board_missing": [],
-      "status": "verified",
+      "board_missing": [
+        "aa"
+      ],
+      "status": "prior_aa",
       "modalities": [
         "image",
         "text",
         "video"
       ],
       "arena_text_legacy": 1437.7051143246026,
-      "arena": 1034.804298,
+      "arena": 1037.3766047471768,
       "arena_source": "agent_capability",
       "arena_config": "Qwen3.8-27B",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "aa_slug": "qwen3-8-27b",
       "aa_effort": "mean",
       "aa_source": "leaderboard",
@@ -1873,7 +1951,7 @@
       },
       "aa_cost_per_task_usd": 3.145,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "alibaba/qwen3.8-27b"
     },
     {
@@ -1886,9 +1964,9 @@
       "eco": 72,
       "price": {
         "currency": "USD",
-        "input": 0.6,
-        "output": 3.6,
-        "cache_read": 0.12,
+        "input": 0.45,
+        "output": 3.0,
+        "cache_read": 0.22,
         "cache_write": -1
       },
       "price_source": "openrouter",
@@ -1917,7 +1995,7 @@
       "aa_slug": "qwen3-5-397b-a17b",
       "aa_source": "saved",
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "alibaba/qwen3.5-397b"
     },
     {
@@ -1943,6 +2021,7 @@
       "auto_price": true,
       "slug": "gemini-3-5-flash-lite",
       "board_missing": [
+        "aa",
         "arena"
       ],
       "status": "candidate",
@@ -1964,7 +2043,7 @@
       "aa_checked": "2026-12-15",
       "aa_cost_per_task_usd": 0.69,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "google/gemini-3.5-flash-lite"
     },
     {
@@ -1977,9 +2056,9 @@
       "eco": 94,
       "price": {
         "currency": "USD",
-        "input": 0.0765,
-        "output": 0.2295,
-        "cache_read": 0.03825,
+        "input": 0.032878,
+        "output": 0.120553,
+        "cache_read": 0.009225,
         "cache_write": -1
       },
       "price_source": "openrouter",
@@ -1990,6 +2069,7 @@
       "auto_price": true,
       "slug": "gemma-4-26b-a4b",
       "board_missing": [
+        "aa",
         "arena"
       ],
       "status": "candidate",
@@ -2009,7 +2089,7 @@
       "aa_checked": "2026-12-15",
       "aa_cost_per_task_usd": 0.16,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "google/gemma-4-26b-a4b"
     },
     {
@@ -2034,25 +2114,27 @@
       "auto_price": true,
       "slug": "minimax-m3",
       "released": "2026-06-01",
-      "board_missing": [],
-      "status": "verified",
+      "board_missing": [
+        "aa"
+      ],
+      "status": "prior_aa",
       "modalities": [
         "image",
         "text",
         "video"
       ],
       "arena_text_legacy": 1426.2467490898684,
-      "arena": 963.993587,
+      "arena": 947.8270339703639,
       "arena_source": "agent_capability",
       "arena_config": "MiniMax-M3",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "aa_slug": "minimax-m3",
       "aa_effort": "default",
       "aa_source": "model_page",
       "aa_checked": "2026-12-15",
       "aa_cost_per_task_usd": 1.29,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "minimax/minimax-m3"
     },
     {
@@ -2060,7 +2142,7 @@
       "name": "GPT-6.1 Terra",
       "vendor": "OpenAI",
       "region": "US",
-      "ai_index": 39.333333333333336,
+      "ai_index": 35.48620917893388,
       "multi": 85,
       "eco": 0,
       "price": {
@@ -2085,10 +2167,10 @@
       ],
       "status": "verified",
       "arena_text_legacy": 1426.0173531911273,
-      "arena": 1197.4060749999999,
+      "arena": 1199.3605408601397,
       "arena_source": "agent_capability",
       "arena_config": "GPT-6.1 Terra",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "coding": {
         "model": "GPT-6.1 Terra",
         "tool": "Codex",
@@ -2098,36 +2180,36 @@
         "score": 49,
         "source": "https://artificialanalysis.ai/agents/coding-agents?agents=codex-gpt-6-1-terra-max#artificial-analysis-coding-agent-index-chart",
         "version": "2.1",
-        "checked": "2026-12-15"
+        "checked": "2026-12-19"
       },
       "aa_slug": "gpt-6-1-terra",
       "arena_variants": {
-        "GPT-6.1 Terra (Max)": 1236.557558,
-        "GPT-6.1 Terra (Medium)": 1158.254592
+        "GPT-6.1 Terra (Max)": 1234.156943463448,
+        "GPT-6.1 Terra (Medium)": 1164.5641382568317
       },
       "aa_effort": "mean",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
+      "aa_checked": "2026-12-19",
+      "price_status": "current",
+      "price_checked": "2026-12-18",
+      "release_family": "openai/gpt-6.1-terra",
       "aa_variants": {
-        "high": 43.0,
-        "low": 29.0,
-        "max": 51.0,
-        "medium": 38.0,
-        "non-reasoning": 30.0,
-        "xhigh": 45.0
+        "high": 37.9312786790921,
+        "low": 25.0242179884643,
+        "max": 46.9858536044553,
+        "medium": 33.6983098706993,
+        "non-reasoning": 28.2089352768765,
+        "xhigh": 41.0686596540158
       },
       "aa_task_variants": {
-        "high": 0.26,
-        "low": 0.0713,
-        "max": 0.96,
-        "medium": 0.17,
-        "non-reasoning": 0.23,
-        "xhigh": 0.4
+        "high": 0.31206547309018495,
+        "low": 0.07827097824045087,
+        "max": 1.0823609654084305,
+        "medium": 0.20366863960818793,
+        "non-reasoning": 0.2693965964200591,
+        "xhigh": 0.459187080196894
       },
-      "aa_cost_per_task_usd": 0.34854999999999997,
-      "price_status": "current",
-      "price_checked": "2026-12-15",
-      "release_family": "openai/gpt-6.1-terra"
+      "aa_cost_per_task_usd": 0.4008249554940346
     },
     {
       "id": "mistral-medium-3-5",
@@ -2151,25 +2233,27 @@
       "note": "雙榜收錄 · release 2026-04-29 · OR modalities text,image,file; multi/eco are coarse estimates",
       "auto_price": true,
       "slug": "mistral-medium-3-5",
-      "board_missing": [],
-      "status": "verified",
+      "board_missing": [
+        "aa"
+      ],
+      "status": "prior_aa",
       "modalities": [
         "file",
         "image",
         "text"
       ],
       "arena_text_legacy": 1420.729941316447,
-      "arena": 939.234506,
+      "arena": 905.4773982962939,
       "arena_source": "agent_capability",
       "arena_config": "Mistral Medium 3.5",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "aa_slug": "mistral-medium-3-5",
       "aa_effort": "default",
       "aa_source": "leaderboard",
       "aa_checked": "2026-12-15",
       "aa_cost_per_task_usd": 1.04,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "mistral/mistral-medium-3.5"
     },
     {
@@ -2213,7 +2297,7 @@
       "aa_slug": "qwen3-5-122b-a10b",
       "aa_source": "saved",
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "alibaba/qwen3.5-122b"
     },
     {
@@ -2259,7 +2343,7 @@
       "aa_slug": "gemini-3-1-flash-lite-preview",
       "aa_source": "saved",
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "google/gemini-3.1-flash-lite"
     },
     {
@@ -2328,18 +2412,20 @@
       "note": "",
       "auto_price": true,
       "slug": "inkling-small",
-      "board_missing": [],
-      "status": "verified",
+      "board_missing": [
+        "aa"
+      ],
+      "status": "prior_aa",
       "modalities": [
         "audio",
         "image",
         "text"
       ],
       "arena_text_legacy": 1413.9550610439883,
-      "arena": 864.959425,
+      "arena": 784.9272777865101,
       "arena_source": "agent_capability",
       "arena_config": "Inkling-Small",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "aa_slug": "inkling-small",
       "aa_effort": "mean",
       "aa_source": "leaderboard",
@@ -2354,7 +2440,7 @@
       },
       "aa_cost_per_task_usd": 0.1307,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "thinking machines/inkling-small"
     },
     {
@@ -2362,7 +2448,7 @@
       "name": "Mistral Large 4",
       "vendor": "Mistral",
       "region": "EU",
-      "ai_index": 24.5,
+      "ai_index": 24.4039183130241,
       "multi": 70,
       "eco": 60,
       "price": {
@@ -2386,10 +2472,10 @@
         "text"
       ],
       "arena_text_legacy": 1413.6650228865892,
-      "arena": 1014.923638,
+      "arena": 1015.4891622159062,
       "arena_source": "agent_capability",
       "arena_config": "Mistral Large 4",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "coding": {
         "model": "Mistral Large 4",
         "tool": "Mistral Vibe",
@@ -2399,35 +2485,27 @@
         "score": 35.5,
         "source": "https://artificialanalysis.ai/agents/coding-agents?agents=mistral-vibe-mistral-large-4-high,mistral-vibe-mistral-large-4-medium#artificial-analysis-coding-agent-index-chart",
         "version": "2.1",
-        "checked": "2026-12-15",
+        "checked": "2026-12-19",
         "variants": {
           "high": 41,
           "medium": 30
         }
       },
       "aa_slug": "mistral-large-4",
-      "aa_effort": "mean",
+      "aa_effort": "high",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
-      "aa_variants": {
-        "high": 26.0,
-        "medium": 23.0
-      },
-      "aa_task_variants": {
-        "high": 2.06,
-        "medium": 1.41
-      },
-      "aa_cost_per_task_usd": 1.7349999999999999,
+      "aa_checked": "2026-12-19",
       "price_status": "current",
-      "price_checked": "2026-12-15",
-      "release_family": "mistral/mistral-large-4"
+      "price_checked": "2026-12-18",
+      "release_family": "mistral/mistral-large-4",
+      "aa_cost_per_task_usd": 2.7715834060577045
     },
     {
       "id": "gpt-6-2-sol",
       "name": "GPT-6.2 Sol",
       "vendor": "OpenAI",
       "region": "US",
-      "ai_index": 52.2,
+      "ai_index": 48.09386739735246,
       "multi": 85,
       "eco": 0,
       "price": {
@@ -2452,10 +2530,10 @@
       ],
       "status": "verified",
       "arena_text_legacy": 1413.6613007109495,
-      "arena": 1168.496739,
+      "arena": 1217.9075901965512,
       "arena_source": "agent_capability",
       "arena_config": "GPT-6.2 Sol (Max)",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "coding": {
         "model": "GPT-6.2 Sol",
         "tool": "Codex",
@@ -2465,7 +2543,7 @@
         "score": 45.6,
         "source": "https://artificialanalysis.ai/agents/coding-agents?agents=codex-gpt-6-2-sol-high,codex-gpt-6-2-sol-low,codex-gpt-6-2-sol-max,codex-gpt-6-2-sol-medium,codex-gpt-6-2-sol-xhigh#artificial-analysis-coding-agent-index-chart",
         "version": "2.1",
-        "checked": "2026-12-15",
+        "checked": "2026-12-19",
         "variants": {
           "high": 47,
           "low": 37,
@@ -2477,25 +2555,25 @@
       "aa_slug": "gpt-6-2-sol",
       "aa_effort": "mean",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
+      "aa_checked": "2026-12-19",
+      "price_status": "current",
+      "price_checked": "2026-12-18",
+      "release_family": "openai/gpt-6.2-sol",
       "aa_variants": {
-        "high": 55.0,
-        "low": 41.0,
-        "max": 57.0,
-        "medium": 52.0,
-        "xhigh": 56.0
+        "high": 51.0594778465979,
+        "low": 35.9125644548588,
+        "max": 53.8089402758824,
+        "medium": 47.8942122420326,
+        "xhigh": 51.7941421673906
       },
       "aa_task_variants": {
-        "high": 0.56,
-        "low": 0.18,
-        "max": 1.01,
-        "medium": 0.41,
-        "xhigh": 0.65
+        "high": 0.6483269773873895,
+        "low": 0.22011754333939446,
+        "max": 1.142096342383229,
+        "medium": 0.47363610343910506,
+        "xhigh": 0.7326194437725491
       },
-      "aa_cost_per_task_usd": 0.562,
-      "price_status": "current",
-      "price_checked": "2026-12-15",
-      "release_family": "openai/gpt-6.2-sol"
+      "aa_cost_per_task_usd": 0.6433592820643335
     },
     {
       "id": "gpt-6-2-astra",
@@ -2519,18 +2597,20 @@
       "auto_price": true,
       "slug": "gpt-6-2-astra",
       "released": "2026-11-17",
-      "board_missing": [],
+      "board_missing": [
+        "aa"
+      ],
       "modalities": [
         "file",
         "image",
         "text"
       ],
-      "status": "verified",
+      "status": "prior_aa",
       "arena_text_legacy": 1413.329882319853,
-      "arena": 1231.344693,
+      "arena": 1245.103270021171,
       "arena_source": "agent_capability",
       "arena_config": "GPT-6.2 Astra (Max)",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "coding": {
         "model": "GPT-6.2 Astra",
         "tool": "Codex",
@@ -2540,7 +2620,7 @@
         "score": 48.6,
         "source": "https://artificialanalysis.ai/agents/coding-agents?agents=codex-gpt-6-2-astra-high,codex-gpt-6-2-astra-low,codex-gpt-6-2-astra-max,codex-gpt-6-2-astra-medium,codex-gpt-6-2-astra-xhigh#artificial-analysis-coding-agent-index-chart",
         "version": "2.1",
-        "checked": "2026-12-15",
+        "checked": "2026-12-19",
         "variants": {
           "high": 52,
           "low": 36,
@@ -2569,7 +2649,7 @@
       },
       "aa_cost_per_task_usd": 2.174,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "openai/gpt-6.2-astra"
     },
     {
@@ -2620,7 +2700,7 @@
       "name": "Nemotron 3.5 Super VL",
       "vendor": "NVIDIA",
       "region": "US",
-      "ai_index": 13.6,
+      "ai_index": 12.5096467208245,
       "multi": 85,
       "eco": 95,
       "price": {
@@ -2645,31 +2725,31 @@
         "video"
       ],
       "arena_text_legacy": 1407.4620830030485,
-      "arena": 896.129122,
+      "arena": 880.5241190299015,
       "arena_source": "agent_capability",
       "arena_config": "NVIDIA-Nemotron-3.5-Super-VL-120B-A12B (NVFP4)",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "aa_slug": "nemotron-3-5-super-vl",
       "aa_effort": "default",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
-      "aa_cost_per_task_usd": 0.51,
+      "aa_checked": "2026-12-19",
       "price_status": "current",
-      "price_checked": "2026-12-15",
-      "release_family": "nvidia/nemotron-3.5-super-vl"
+      "price_checked": "2026-12-18",
+      "release_family": "nvidia/nemotron-3.5-super-vl",
+      "aa_cost_per_task_usd": 0.8729801426436559
     },
     {
       "id": "inkling-2-small",
       "name": "Inkling 2 Small",
       "vendor": "thinky",
       "region": "US",
-      "ai_index": 30.6,
+      "ai_index": 27.7608015824852,
       "multi": 70,
       "eco": 0,
       "price": {
         "currency": "USD",
-        "input": 0.3,
-        "output": 1.0,
+        "input": 0.15,
+        "output": 0.5,
         "cache_read": 0.03,
         "cache_write": -1
       },
@@ -2687,25 +2767,25 @@
       ],
       "status": "verified",
       "arena_text_legacy": 1402.8287841496954,
-      "arena": 1099.765961,
+      "arena": 1102.9565253983353,
       "arena_source": "agent_capability",
       "arena_config": "Inkling 2 Small",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "aa_slug": "inkling-2-small",
       "aa_effort": "default",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
-      "aa_cost_per_task_usd": 1.18,
+      "aa_checked": "2026-12-19",
       "price_status": "current",
-      "price_checked": "2026-12-15",
-      "release_family": "thinky/inkling-2-small"
+      "price_checked": "2026-12-18",
+      "release_family": "thinky/inkling-2-small",
+      "aa_cost_per_task_usd": 1.3730934271920248
     },
     {
       "id": "grok-4-7",
       "name": "Grok 4.7",
       "vendor": "xAI",
       "region": "US",
-      "ai_index": 33.666666666666664,
+      "ai_index": 31.708748270562964,
       "multi": 85,
       "eco": 58,
       "price": {
@@ -2730,10 +2810,10 @@
         "text"
       ],
       "arena_text_legacy": 1400.5535384650093,
-      "arena": 1121.884173,
+      "arena": 1104.0409341554594,
       "arena_source": "agent_capability",
       "arena_config": "Grok 4.7 (xHigh)",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "coding": {
         "model": "Grok 4.7",
         "tool": "Grok Build",
@@ -2743,33 +2823,33 @@
         "score": 42,
         "source": "https://artificialanalysis.ai/agents/coding-agents?agents=grok-build-grok-4-7-xhigh#artificial-analysis-coding-agent-index-chart",
         "version": "2.1",
-        "checked": "2026-12-15"
+        "checked": "2026-12-19"
       },
       "aa_slug": "grok-4-7",
       "aa_effort": "mean",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
+      "aa_checked": "2026-12-19",
+      "price_status": "current",
+      "price_checked": "2026-12-18",
+      "release_family": "xai/grok-4.7",
       "aa_variants": {
-        "high": 35.0,
-        "low": 31.0,
-        "xhigh": 35.0
+        "high": 33.307066149745,
+        "low": 27.8133482552854,
+        "xhigh": 34.0058304066585
       },
       "aa_task_variants": {
-        "high": 9.39,
-        "low": 3.72,
-        "xhigh": 12.43
+        "high": 11.311905439521741,
+        "low": 4.276149266602067,
+        "xhigh": 14.886069131806668
       },
-      "aa_cost_per_task_usd": 8.513333333333334,
-      "price_status": "current",
-      "price_checked": "2026-12-15",
-      "release_family": "xai/grok-4.7"
+      "aa_cost_per_task_usd": 10.15804127931016
     },
     {
       "id": "claude-haiku-5-5",
       "name": "Claude Haiku 5.5",
       "vendor": "Anthropic",
       "region": "US",
-      "ai_index": 29.2,
+      "ai_index": 26.159168621261905,
       "multi": 85,
       "eco": 96,
       "price": {
@@ -2794,10 +2874,10 @@
         "text"
       ],
       "arena_text_legacy": 1397.829955735574,
-      "arena": 1097.464144,
+      "arena": 1100.4648658527653,
       "arena_source": "agent_capability",
       "arena_config": "Claude Haiku 5.5 (High)",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "coding": {
         "model": "Claude Haiku 5.5",
         "tool": "Claude Code",
@@ -2807,37 +2887,37 @@
         "score": 30,
         "source": "https://artificialanalysis.ai/agents/coding-agents?agents=claude-code-claude-haiku-5-5-max#artificial-analysis-coding-agent-index-chart",
         "version": "2.1",
-        "checked": "2026-12-15"
+        "checked": "2026-12-19"
       },
       "aa_slug": "claude-haiku-5-5",
       "aa_effort": "mean",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
+      "aa_checked": "2026-12-19",
+      "price_status": "current",
+      "price_checked": "2026-12-18",
+      "release_family": "anthropic/claude-haiku-5.5",
       "aa_variants": {
-        "high": 30.0,
-        "low": 19.0,
-        "max": 37.0,
-        "medium": 25.0,
-        "xhigh": 35.0
+        "high": 26.2634377735964,
+        "low": 17.1695616775473,
+        "max": 34.0514162343535,
+        "medium": 22.1049688065803,
+        "xhigh": 31.206458614232
       },
       "aa_task_variants": {
-        "high": 0.66,
-        "low": 0.12,
-        "max": 1.87,
-        "medium": 0.34,
-        "xhigh": 1.09
+        "high": 0.8364541133045714,
+        "low": 0.18442353256215013,
+        "max": 2.2806311846579312,
+        "medium": 0.46256959898253514,
+        "xhigh": 1.3288692979632148
       },
-      "aa_cost_per_task_usd": 0.8160000000000001,
-      "price_status": "current",
-      "price_checked": "2026-12-15",
-      "release_family": "anthropic/claude-haiku-5.5"
+      "aa_cost_per_task_usd": 1.0185895454940805
     },
     {
       "id": "gpt-6-luna",
       "name": "GPT-6 Luna",
       "vendor": "OpenAI",
       "region": "US",
-      "ai_index": 18.166666666666668,
+      "ai_index": 16.32109444567426,
       "multi": 85,
       "eco": 96,
       "price": {
@@ -2862,10 +2942,10 @@
         "text"
       ],
       "arena_text_legacy": 1390.579664131676,
-      "arena": 1054.2420743333332,
+      "arena": 1053.0405095658527,
       "arena_source": "agent_capability",
       "arena_config": "GPT-6 Luna",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "coding": {
         "model": "GPT-6 Luna",
         "tool": "Codex",
@@ -2875,37 +2955,37 @@
         "score": 26,
         "source": "https://artificialanalysis.ai/agents/coding-agents?agents=codex-gpt-6-luna-max#artificial-analysis-coding-agent-index-chart",
         "version": "2.1",
-        "checked": "2026-12-15"
+        "checked": "2026-12-19"
       },
       "aa_slug": "gpt-6-luna",
       "arena_variants": {
-        "GPT-6 Luna (Low)": 1009.18109,
-        "GPT-6 Luna (Max)": 1095.919573,
-        "GPT-6 Luna (Medium)": 1057.62556
+        "GPT-6 Luna (Low)": 1016.5242749255002,
+        "GPT-6 Luna (Max)": 1091.672311692326,
+        "GPT-6 Luna (Medium)": 1050.924942079732
       },
       "aa_effort": "mean",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
+      "aa_checked": "2026-12-19",
+      "price_status": "current",
+      "price_checked": "2026-12-18",
+      "release_family": "openai/gpt-6-luna",
       "aa_variants": {
-        "high": 21.0,
-        "low": 10.0,
-        "max": 28.0,
-        "medium": 18.0,
-        "non-reasoning": 9.0,
-        "xhigh": 23.0
+        "high": 18.7714935364878,
+        "low": 8.92492523894711,
+        "max": 24.3862418614957,
+        "medium": 16.2768997184439,
+        "non-reasoning": 8.99641589286335,
+        "xhigh": 20.5705904258077
       },
       "aa_task_variants": {
-        "high": 0.0845,
-        "low": 0.0056,
-        "max": 0.2,
-        "medium": 0.0459,
-        "non-reasoning": 0.0985,
-        "xhigh": 0.14
+        "high": 0.10592468312255197,
+        "low": 0.00483402428209745,
+        "max": 0.26957120690112585,
+        "medium": 0.052368066757022366,
+        "non-reasoning": 0.1602645343151088,
+        "xhigh": 0.16002329633276635
       },
-      "aa_cost_per_task_usd": 0.09575,
-      "price_status": "current",
-      "price_checked": "2026-12-15",
-      "release_family": "openai/gpt-6-luna"
+      "aa_cost_per_task_usd": 0.12549763528511212
     },
     {
       "id": "muse-glimmer",
@@ -2917,9 +2997,9 @@
       "eco": 75,
       "price": {
         "currency": "USD",
-        "input": 0.13,
-        "output": 0.9,
-        "cache_read": 0.02,
+        "input": 0.3,
+        "output": 1.2,
+        "cache_read": 0.04,
         "cache_write": -1
       },
       "price_source": "openrouter",
@@ -2930,6 +3010,7 @@
       "auto_price": true,
       "slug": "muse-glimmer",
       "board_missing": [
+        "aa",
         "arena"
       ],
       "status": "candidate",
@@ -2948,7 +3029,7 @@
       "aa_checked": "2026-12-15",
       "aa_cost_per_task_usd": 0.15,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "meta/muse-glimmer-30b"
     },
     {
@@ -2973,23 +3054,25 @@
       "note": "雙榜收錄 · release 2026-08-06 · OR modalities text; multi/eco are coarse estimates",
       "auto_price": true,
       "slug": "solar-pro4",
-      "board_missing": [],
-      "status": "verified",
+      "board_missing": [
+        "aa"
+      ],
+      "status": "prior_aa",
       "modalities": [
         "text"
       ],
       "arena_text_legacy": 1388.3321790220261,
-      "arena": 827.809047,
+      "arena": 817.3889361154094,
       "arena_source": "agent_capability",
       "arena_config": "Solar Pro 4",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "aa_slug": "solar-pro-4",
       "aa_effort": "default",
       "aa_source": "leaderboard",
       "aa_checked": "2026-12-15",
       "aa_cost_per_task_usd": 1.33,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "upstage/solar-pro-4"
     },
     {
@@ -3059,6 +3142,7 @@
       "slug": "gpt-oss-120b",
       "released": "2025-08-05",
       "board_missing": [
+        "aa",
         "arena"
       ],
       "status": "candidate",
@@ -3076,7 +3160,7 @@
       "aa_checked": "2026-12-15",
       "aa_cost_per_task_usd": 0.35,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "openai/gpt-oss-120b"
     },
     {
@@ -3084,14 +3168,14 @@
       "name": "Inkling 2 Mini",
       "vendor": "thinky",
       "region": "US",
-      "ai_index": 20.1,
+      "ai_index": 19.0080106895478,
       "multi": 70,
       "eco": 0,
       "price": {
         "currency": "USD",
-        "input": 0.075,
-        "output": 0.3,
-        "cache_read": 0.015,
+        "input": 0.02475,
+        "output": 0.099,
+        "cache_read": 0.01176,
         "cache_write": -1
       },
       "price_source": "openrouter",
@@ -3108,25 +3192,25 @@
       ],
       "status": "verified",
       "arena_text_legacy": 1343.6829566726776,
-      "arena": 1028.546988,
+      "arena": 1003.1260004443216,
       "arena_source": "agent_capability",
       "arena_config": "Inkling 2 Mini",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "aa_slug": "inkling-2-mini",
       "aa_effort": "default",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
-      "aa_cost_per_task_usd": 0.59,
+      "aa_checked": "2026-12-19",
       "price_status": "current",
-      "price_checked": "2026-12-15",
-      "release_family": "thinky/inkling-2-mini"
+      "price_checked": "2026-12-18",
+      "release_family": "thinky/inkling-2-mini",
+      "aa_cost_per_task_usd": 0.7087971353076685
     },
     {
       "id": "command-a-plus",
       "name": "Command A+",
       "vendor": "Cohere",
       "region": "US",
-      "ai_index": 6.2,
+      "ai_index": 5.90826133642644,
       "multi": 70,
       "eco": 90,
       "price": {
@@ -3143,9 +3227,7 @@
       "auto_price": true,
       "slug": "command-a-plus",
       "released": "2026-05-20",
-      "aa_cost_per_task_usd": 0.0,
       "board_missing": [
-        "aa",
         "arena"
       ],
       "status": "candidate",
@@ -3159,10 +3241,13 @@
       "arena_config": "Command A (03-2025)",
       "arena_publish_date": null,
       "aa_slug": "command-a-plus",
-      "aa_source": "saved",
+      "aa_source": "leaderboard",
       "price_status": "current",
-      "price_checked": "2026-12-15",
-      "release_family": "cohere/command-a+"
+      "price_checked": "2026-12-18",
+      "release_family": "cohere/command-a+",
+      "aa_effort": "default",
+      "aa_checked": "2026-12-19",
+      "aa_cost_per_task_usd": 0.0
     },
     {
       "id": "nemotron-3-5-lightning",
@@ -3174,9 +3259,9 @@
       "eco": 95,
       "price": {
         "currency": "USD",
-        "input": 0.03,
-        "output": 0.15,
-        "cache_read": 0.006,
+        "input": 0.02,
+        "output": 0.096,
+        "cache_read": 0.01,
         "cache_write": -1
       },
       "price_source": "openrouter",
@@ -3187,6 +3272,7 @@
       "slug": "nemotron-3-5-lightning",
       "released": "2026-08-11",
       "board_missing": [
+        "aa",
         "arena"
       ],
       "status": "candidate",
@@ -3204,7 +3290,7 @@
       "aa_checked": "2026-12-15",
       "aa_cost_per_task_usd": 0.24,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "nvidia/nemotron-3.5-lightning"
     },
     {
@@ -3212,7 +3298,7 @@
       "name": "GPT-6.3 Astra",
       "vendor": "OpenAI",
       "region": "US",
-      "ai_index": 58.333333333333336,
+      "ai_index": 54.066936229721975,
       "modalities": [
         "audio",
         "file",
@@ -3232,10 +3318,10 @@
       "slug": "gpt-6-3-astra",
       "board_missing": [],
       "multi": 95,
-      "arena": 1385.469085,
+      "arena": 1354.095523148359,
       "arena_source": "agent_capability",
-      "arena_config": "GPT-6.3 Astra (Max)",
-      "arena_publish_date": "2026-12-12",
+      "arena_config": "GPT-6.3 Astra",
+      "arena_publish_date": "2026-12-17",
       "coding": {
         "model": "GPT-6.3 Astra",
         "tool": "Codex",
@@ -3245,7 +3331,7 @@
         "score": 49.4,
         "source": "https://artificialanalysis.ai/agents/coding-agents?agents=codex-gpt-6-3-astra-high,codex-gpt-6-3-astra-low,codex-gpt-6-3-astra-max,codex-gpt-6-3-astra-medium,codex-gpt-6-3-astra-xhigh#artificial-analysis-coding-agent-index-chart",
         "version": "2.1",
-        "checked": "2026-12-15",
+        "checked": "2026-12-19",
         "variants": {
           "high": 54,
           "low": 34,
@@ -3259,34 +3345,36 @@
       "aa_slug": "gpt-6-3-astra",
       "aa_effort": "mean",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
+      "aa_checked": "2026-12-19",
+      "price_status": "current",
+      "price_checked": "2026-12-18",
+      "release_family": "openai/gpt-6.3-astra",
+      "arena_variants": {
+        "GPT-6.3 Astra (Max)": 1394.2890602596997,
+        "GPT-6.3 Astra (Medium)": 1313.901986037018
+      },
       "aa_variants": {
-        "high": 61.0,
-        "low": 43.0,
-        "max": 64.0,
-        "medium": 57.0,
-        "persistent": 63.0,
-        "xhigh": 62.0
+        "high": 57.6399601431962,
+        "low": 38.6282534911332,
+        "max": 61.4582919833131,
+        "medium": 53.6787721354343,
+        "xhigh": 58.9294033955331
       },
       "aa_task_variants": {
-        "high": 1.95,
-        "low": 0.39,
-        "max": 6.13,
-        "medium": 1.01,
-        "persistent": 18.53,
-        "xhigh": 2.74
+        "high": 2.391622841671564,
+        "low": 0.4077149403594932,
+        "max": 8.064724848786053,
+        "medium": 1.2046366794000396,
+        "xhigh": 3.366666878696268
       },
-      "aa_cost_per_task_usd": 5.125,
-      "price_status": "current",
-      "price_checked": "2026-12-15",
-      "release_family": "openai/gpt-6.3-astra"
+      "aa_cost_per_task_usd": 3.0870732377826835
     },
     {
       "id": "minimax-m4",
       "name": "MiniMax M4",
       "vendor": "MiniMax",
       "region": "CN",
-      "ai_index": 42.0,
+      "ai_index": 39.797259347959454,
       "modalities": [
         "image",
         "text",
@@ -3305,41 +3393,35 @@
       "slug": "minimax-m4",
       "board_missing": [],
       "multi": 85,
-      "arena": 1186.656728,
+      "arena": 1211.2676558302826,
       "arena_source": "agent_capability",
       "arena_config": "MiniMax-M4",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "status": "verified",
       "openrouter_id": "minimax/minimax-m4",
       "aa_slug": "minimax-m4",
       "aa_effort": "mean",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
+      "aa_checked": "2026-12-19",
+      "price_status": "current",
+      "price_checked": "2026-12-18",
+      "release_family": "minimax/minimax-m4",
       "aa_variants": {
-        "high": 40.0,
-        "low": 40.0,
-        "max": 47.0,
-        "medium": 41.0,
-        "xhigh": 42.0
+        "low": 36.8818465772362,
+        "max": 42.7126721186827
       },
       "aa_task_variants": {
-        "high": 1.57,
-        "low": 1.32,
-        "max": 1.74,
-        "medium": 1.43,
-        "xhigh": 1.81
+        "low": 1.4928543856768544,
+        "max": 1.9069976887688869
       },
-      "aa_cost_per_task_usd": 1.574,
-      "price_status": "current",
-      "price_checked": "2026-12-15",
-      "release_family": "minimax/minimax-m4"
+      "aa_cost_per_task_usd": 1.6999260372228706
     },
     {
       "id": "qwen4-max",
       "name": "Qwen4 Max",
       "vendor": "Alibaba",
       "region": "CN",
-      "ai_index": 43.0,
+      "ai_index": 39.2375112348723,
       "modalities": [
         "image",
         "text",
@@ -3358,27 +3440,27 @@
       "slug": "qwen4-max",
       "board_missing": [],
       "multi": 85,
-      "arena": 1155.284705,
+      "arena": 1166.1728319141291,
       "arena_source": "agent_capability",
       "arena_config": "Qwen4-Max (xHigh)",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "status": "verified",
       "openrouter_id": "qwen/qwen4-max",
       "aa_slug": "qwen4-max",
       "aa_effort": "default",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
-      "aa_cost_per_task_usd": 3.27,
+      "aa_checked": "2026-12-19",
       "price_status": "current",
-      "price_checked": "2026-12-15",
-      "release_family": "alibaba/qwen4-max"
+      "price_checked": "2026-12-18",
+      "release_family": "alibaba/qwen4-max",
+      "aa_cost_per_task_usd": 3.715347234292452
     },
     {
       "id": "glm-5-4",
       "name": "GLM-5.4",
       "vendor": "Z AI",
       "region": "CN",
-      "ai_index": 36.333333333333336,
+      "ai_index": 31.86059740157765,
       "modalities": [
         "image",
         "text",
@@ -3397,37 +3479,35 @@
       "slug": "glm-5-4",
       "board_missing": [],
       "multi": 85,
-      "arena": 1106.905062,
+      "arena": 1135.417305308045,
       "arena_source": "agent_capability",
       "arena_config": "GLM-5.4 (Max)",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "status": "verified",
       "openrouter_id": "z-ai/glm-5.4",
       "aa_slug": "glm-5-4",
       "aa_effort": "mean",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
+      "aa_checked": "2026-12-19",
+      "price_status": "current",
+      "price_checked": "2026-12-18",
+      "release_family": "z ai/glm-5.4",
       "aa_variants": {
-        "high": 36.0,
-        "low": 31.0,
-        "max": 42.0
+        "low": 26.548212711893,
+        "max": 37.1729820912623
       },
       "aa_task_variants": {
-        "high": 3.3,
-        "low": 2.71,
-        "max": 5.08
+        "low": 3.465782929704496,
+        "max": 6.624370321610778
       },
-      "aa_cost_per_task_usd": 3.6966666666666668,
-      "price_status": "current",
-      "price_checked": "2026-12-15",
-      "release_family": "z ai/glm-5.4"
+      "aa_cost_per_task_usd": 5.045076625657637
     },
     {
       "id": "muse-ember-1-1",
       "name": "Muse Ember 1.1",
       "vendor": "Meta",
       "region": "US",
-      "ai_index": 41.0,
+      "ai_index": 37.0874483926278,
       "modalities": [
         "audio",
         "file",
@@ -3437,9 +3517,9 @@
       ],
       "price": {
         "currency": "USD",
-        "input": 0.0,
-        "output": 0.0,
-        "cache_read": -1,
+        "input": 0.07,
+        "output": 0.35,
+        "cache_read": 0.002,
         "cache_write": -1
       },
       "price_source": "openrouter",
@@ -3448,10 +3528,10 @@
       "slug": "muse-ember-1-1",
       "board_missing": [],
       "multi": 100,
-      "arena": 1118.317,
+      "arena": 1135.7437686284088,
       "arena_source": "agent_capability",
       "arena_config": "Muse Ember 1.1 (Max)",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "status": "verified",
       "coding": {
         "model": "Muse Ember 1.1",
@@ -3462,32 +3542,32 @@
         "score": 46,
         "source": "https://artificialanalysis.ai/agents/coding-agents?agents=muse-code-muse-ember-1-1-max#artificial-analysis-coding-agent-index-chart",
         "version": "2.1",
-        "checked": "2026-12-15"
+        "checked": "2026-12-19"
       },
-      "openrouter_id": "meta/muse-ember-1.1:free",
+      "openrouter_id": "meta/muse-ember-1.1",
       "aa_slug": "muse-ember-1-1",
       "aa_effort": "max",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
-      "aa_cost_per_task_usd": 0.0773,
+      "aa_checked": "2026-12-19",
       "price_status": "current",
-      "price_checked": "2026-12-15",
-      "release_family": "meta/muse-ember-1.1"
+      "price_checked": "2026-12-18",
+      "release_family": "meta/muse-ember-1.1",
+      "aa_cost_per_task_usd": 0.08817109958071742
     },
     {
       "id": "amazon-ergo",
       "name": "Amazon Ergo",
       "vendor": "Amazon",
       "region": "US",
-      "ai_index": 38.0,
+      "ai_index": 34.830384422829,
       "modalities": [
         "text"
       ],
       "price": {
         "currency": "USD",
-        "input": 1.0,
-        "output": 3.0,
-        "cache_read": 0.03,
+        "input": 0.78,
+        "output": 2.34,
+        "cache_read": 0.02574,
         "cache_write": -1
       },
       "price_source": "openrouter",
@@ -3496,27 +3576,27 @@
       "slug": "amazon-ergo",
       "board_missing": [],
       "multi": 50,
-      "arena": 1060.849222,
+      "arena": 1081.9381679065764,
       "arena_source": "agent_capability",
       "arena_config": "Ergo",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "status": "verified",
       "openrouter_id": "amazon/ergo-1.0",
       "aa_slug": "amazon-ergo",
       "aa_effort": "default",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
-      "aa_cost_per_task_usd": 1.67,
+      "aa_checked": "2026-12-19",
       "price_status": "current",
-      "price_checked": "2026-12-15",
-      "release_family": "amazon/amazon-ergo"
+      "price_checked": "2026-12-18",
+      "release_family": "amazon/amazon-ergo",
+      "aa_cost_per_task_usd": 2.122195154847888
     },
     {
       "id": "tencent-hy4",
       "name": "Tencent Hy4",
       "vendor": "Tencent",
       "region": "CN",
-      "ai_index": 35.0,
+      "ai_index": 32.2165328078716,
       "modalities": [
         "image",
         "text"
@@ -3534,20 +3614,20 @@
       "slug": "tencent-hy4",
       "board_missing": [],
       "multi": 70,
-      "arena": 1157.079101,
+      "arena": 1146.248935104078,
       "arena_source": "agent_capability",
       "arena_config": "Hy4",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "status": "verified",
       "openrouter_id": "tencent/hy4",
       "aa_slug": "tencent-hy4",
       "aa_effort": "default",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
-      "aa_cost_per_task_usd": 1.03,
+      "aa_checked": "2026-12-19",
       "price_status": "current",
-      "price_checked": "2026-12-15",
-      "release_family": "tencent/tencent-hy4"
+      "price_checked": "2026-12-18",
+      "release_family": "tencent/tencent-hy4",
+      "aa_cost_per_task_usd": 1.1883478037488475
     },
     {
       "id": "minimax-m3-1-flash",
@@ -3562,22 +3642,24 @@
       ],
       "price": {
         "currency": "USD",
-        "input": 0.15,
-        "output": 0.6,
-        "cache_read": 0.015,
+        "input": 0.075,
+        "output": 0.3,
+        "cache_read": 0.0075,
         "cache_write": -1
       },
       "price_source": "openrouter",
       "auto_price": true,
       "url": "https://artificialanalysis.ai/models/minimax-m3-1-flash",
       "slug": "minimax-m3-1-flash",
-      "board_missing": [],
+      "board_missing": [
+        "aa"
+      ],
       "multi": 85,
-      "arena": 1044.103652,
+      "arena": 1045.4972699233936,
       "arena_source": "agent_capability",
       "arena_config": "MiniMax-M3.1-Flash",
-      "arena_publish_date": "2026-12-12",
-      "status": "verified",
+      "arena_publish_date": "2026-12-17",
+      "status": "prior_aa",
       "openrouter_id": "minimax/minimax-m3.1-flash",
       "aa_slug": "minimax-m3-1-flash",
       "aa_effort": "default",
@@ -3585,7 +3667,7 @@
       "aa_checked": "2026-12-15",
       "aa_cost_per_task_usd": 0.49,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "release_family": "minimax/minimax-m3.1-flash"
     },
     {
@@ -3593,7 +3675,7 @@
       "name": "Qwen4 35B A3B",
       "vendor": "Alibaba",
       "region": "CN",
-      "ai_index": 21.25,
+      "ai_index": 18.96727835771755,
       "modalities": [
         "image",
         "text",
@@ -3601,9 +3683,9 @@
       ],
       "price": {
         "currency": "USD",
-        "input": 0.024,
-        "output": 0.144,
-        "cache_read": 0.0012,
+        "input": 0.06,
+        "output": 0.36,
+        "cache_read": 0.003,
         "cache_write": -1
       },
       "price_source": "openrouter",
@@ -3612,47 +3694,43 @@
       "slug": "qwen4-35b-a3b",
       "board_missing": [],
       "multi": 85,
-      "arena": 1084.593504,
+      "arena": 1089.8960724263352,
       "arena_source": "agent_capability",
       "arena_config": "Qwen4-35B-A3B",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "status": "verified",
       "openrouter_id": "qwen/qwen4-35b-a3b",
       "aa_slug": "qwen4-35b-a3b",
       "aa_effort": "mean",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
+      "aa_checked": "2026-12-19",
+      "price_status": "current",
+      "price_checked": "2026-12-18",
+      "release_family": "alibaba/qwen4-35b-a3b",
       "aa_variants": {
-        "high": 23.0,
-        "low": 23.0,
-        "non-reasoning": 14.0,
-        "xhigh": 25.0
+        "non-reasoning": 14.0167244654815,
+        "xhigh": 23.9178322499536
       },
       "aa_task_variants": {
-        "high": 0.41,
-        "low": 0.39,
-        "non-reasoning": 0.65,
-        "xhigh": 0.55
+        "non-reasoning": 0.9419206183978739,
+        "xhigh": 0.7082548275772973
       },
-      "aa_cost_per_task_usd": 0.5,
-      "price_status": "current",
-      "price_checked": "2026-12-15",
-      "release_family": "alibaba/qwen4-35b-a3b"
+      "aa_cost_per_task_usd": 0.8250877229875856
     },
     {
       "id": "reflection-beam",
       "name": "Beam 1.0",
       "vendor": "Reflection",
       "region": "US",
-      "ai_index": 18.0,
+      "ai_index": 15.3987763518086,
       "modalities": [
         "text"
       ],
       "price": {
         "currency": "USD",
-        "input": 0.3,
-        "output": 1.0,
-        "cache_read": 0.04,
+        "input": 0.125,
+        "output": 0.4,
+        "cache_read": 0.015,
         "cache_write": -1
       },
       "price_source": "openrouter",
@@ -3661,10 +3739,10 @@
       "slug": "reflection-beam",
       "board_missing": [],
       "multi": 50,
-      "arena": 989.596126,
+      "arena": 967.8248313499371,
       "arena_source": "agent_capability",
       "arena_config": "Beam 1.0 501B A23B",
-      "arena_publish_date": "2026-12-12",
+      "arena_publish_date": "2026-12-17",
       "status": "verified",
       "coding": {
         "model": "Beam 1.0",
@@ -3675,17 +3753,17 @@
         "score": 15,
         "source": "https://artificialanalysis.ai/agents/coding-agents?agents=mirror-beam-1-0#artificial-analysis-coding-agent-index-chart",
         "version": "2.1",
-        "checked": "2026-12-15"
+        "checked": "2026-12-19"
       },
       "openrouter_id": "reflection/beam-1.0-501b-a23b",
       "aa_slug": "reflection-beam",
       "aa_effort": "default",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
-      "aa_cost_per_task_usd": 0.28,
+      "aa_checked": "2026-12-19",
       "price_status": "current",
-      "price_checked": "2026-12-15",
-      "release_family": "reflection/beam-1.0"
+      "price_checked": "2026-12-18",
+      "release_family": "reflection/beam-1.0",
+      "aa_cost_per_task_usd": 0.4061308234205052
     },
     {
       "id": "step-5",
@@ -3705,13 +3783,12 @@
       ],
       "released": "2026-11-30",
       "aa_slug": "step-5",
-      "ai_index": 40.0,
+      "ai_index": 36.4501055933518,
       "aa_effort": "default",
       "aa_source": "leaderboard",
-      "aa_checked": "2026-12-15",
-      "aa_cost_per_task_usd": 1.48,
+      "aa_checked": "2026-12-19",
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "price": {
         "currency": "USD",
         "input": 1.0,
@@ -3727,7 +3804,8 @@
         "video"
       ],
       "status": "candidate",
-      "release_family": "stepfun/step-5"
+      "release_family": "stepfun/step-5",
+      "aa_cost_per_task_usd": 1.9294790807493976
     },
     {
       "id": "claude-opus-5",
@@ -3738,11 +3816,13 @@
       "openrouter_id": "anthropic/claude-opus-5",
       "url": "https://openrouter.ai/anthropic/claude-opus-5",
       "auto_price": true,
-      "arena": 1196.5484,
+      "arena": 1199.7908147282642,
       "arena_source": "agent_capability",
       "arena_config": "Claude Opus 5 (Max)",
-      "arena_publish_date": "2026-12-12",
-      "board_missing": [],
+      "arena_publish_date": "2026-12-17",
+      "board_missing": [
+        "aa"
+      ],
       "aa_slug": "claude-opus-5",
       "ai_index": 44.0,
       "aa_effort": "max",
@@ -3750,7 +3830,7 @@
       "aa_checked": "2026-12-15",
       "aa_cost_per_task_usd": 11.82,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "price": {
         "currency": "USD",
         "input": 5.0,
@@ -3765,7 +3845,7 @@
         "image",
         "text"
       ],
-      "status": "verified",
+      "status": "prior_aa",
       "release_family": "anthropic/claude-opus-5"
     },
     {
@@ -3777,11 +3857,13 @@
       "openrouter_id": "openai/gpt-6-sol",
       "url": "https://openrouter.ai/openai/gpt-6-sol",
       "auto_price": true,
-      "arena": 1182.984535,
+      "arena": 1177.9778981745778,
       "arena_source": "agent_capability",
       "arena_config": "GPT-6 Sol (Max)",
-      "arena_publish_date": "2026-12-12",
-      "board_missing": [],
+      "arena_publish_date": "2026-12-17",
+      "board_missing": [
+        "aa"
+      ],
       "aa_slug": "gpt-6-sol",
       "ai_index": 44.0,
       "aa_effort": "max",
@@ -3789,7 +3871,7 @@
       "aa_checked": "2026-12-15",
       "aa_cost_per_task_usd": 3.28,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "price": {
         "currency": "USD",
         "input": 2.0,
@@ -3804,7 +3886,7 @@
         "image",
         "text"
       ],
-      "status": "verified",
+      "status": "prior_aa",
       "release_family": "openai/gpt-6-sol"
     },
     {
@@ -3816,11 +3898,13 @@
       "openrouter_id": "meta/muse-spark-1.3",
       "url": "https://openrouter.ai/meta/muse-spark-1.3",
       "auto_price": true,
-      "arena": 1112.251762,
+      "arena": 1114.2588371619559,
       "arena_source": "agent_capability",
       "arena_config": "Muse Spark 1.3 (Max)",
-      "arena_publish_date": "2026-12-12",
-      "board_missing": [],
+      "arena_publish_date": "2026-12-17",
+      "board_missing": [
+        "aa"
+      ],
       "aa_slug": "muse-spark-1-3",
       "ai_index": 37.0,
       "aa_effort": "max",
@@ -3828,7 +3912,7 @@
       "aa_checked": "2026-12-15",
       "aa_cost_per_task_usd": 2.39,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "price": {
         "currency": "USD",
         "input": 1.25,
@@ -3853,9 +3937,9 @@
         "score": 37,
         "source": "https://artificialanalysis.ai/agents/coding-agents?agents=muse-code-muse-spark-1-3-max#artificial-analysis-coding-agent-index-chart",
         "version": "2.1",
-        "checked": "2026-12-15"
+        "checked": "2026-12-19"
       },
-      "status": "verified",
+      "status": "prior_aa",
       "release_family": "meta/muse-spark-1.3"
     },
     {
@@ -3867,11 +3951,13 @@
       "openrouter_id": "meta/muse-ember",
       "url": "https://openrouter.ai/meta/muse-ember",
       "auto_price": true,
-      "arena": 1089.335952,
+      "arena": 1097.677160747638,
       "arena_source": "agent_capability",
-      "arena_config": "Muse Ember (Max)",
-      "arena_publish_date": "2026-12-12",
-      "board_missing": [],
+      "arena_config": "Muse Ember 1.0 (Max)",
+      "arena_publish_date": "2026-12-17",
+      "board_missing": [
+        "aa"
+      ],
       "aa_slug": "muse-ember",
       "ai_index": 35.0,
       "aa_effort": "mean",
@@ -3887,13 +3973,13 @@
       },
       "aa_cost_per_task_usd": 0.16499999999999998,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "price": {
         "currency": "USD",
         "input": 0.1,
         "output": 0.5,
         "cache_read": 0.004,
-        "cache_write": 0.125
+        "cache_write": -1
       },
       "price_source": "openrouter",
       "multi": 100,
@@ -3913,9 +3999,9 @@
         "score": 40,
         "source": "https://artificialanalysis.ai/agents/coding-agents?agents=muse-code-muse-ember-max#artificial-analysis-coding-agent-index-chart",
         "version": "2.1",
-        "checked": "2026-12-15"
+        "checked": "2026-12-19"
       },
-      "status": "verified",
+      "status": "prior_aa",
       "release_family": "meta/muse-ember"
     },
     {
@@ -3927,11 +4013,13 @@
       "openrouter_id": "x-ai/grok-4.6",
       "url": "https://openrouter.ai/x-ai/grok-4.6",
       "auto_price": true,
-      "arena": 1103.111125,
+      "arena": 1082.6403527486816,
       "arena_source": "agent_capability",
       "arena_config": "Grok 4.6 (xHigh)",
-      "arena_publish_date": "2026-12-12",
-      "board_missing": [],
+      "arena_publish_date": "2026-12-17",
+      "board_missing": [
+        "aa"
+      ],
       "aa_slug": "grok-4-6",
       "ai_index": 31.0,
       "aa_effort": "xhigh",
@@ -3939,7 +4027,7 @@
       "aa_checked": "2026-12-15",
       "aa_cost_per_task_usd": 6.26,
       "price_status": "current",
-      "price_checked": "2026-12-15",
+      "price_checked": "2026-12-18",
       "price": {
         "currency": "USD",
         "input": 2.0,
@@ -3954,716 +4042,1008 @@
         "image",
         "text"
       ],
-      "status": "verified",
+      "status": "prior_aa",
       "release_family": "xai/grok-4.6"
+    },
+    {
+      "id": "tencent-hy4-flash",
+      "name": "Tencent Hy4 Flash",
+      "vendor": "Tencent",
+      "region": "CN",
+      "slug": "tencent-hy4-flash",
+      "released": "2026-11-16",
+      "openrouter_id": "tencent/hy4-flash",
+      "url": "https://artificialanalysis.ai/models/tencent-hy4-flash",
+      "auto_price": true,
+      "arena": 1057.318892447498,
+      "arena_source": "agent_capability",
+      "arena_config": "Hy4 Flash",
+      "arena_publish_date": "2026-12-17",
+      "board_missing": [],
+      "price_status": "current",
+      "price_checked": "2026-12-18",
+      "price": {
+        "currency": "USD",
+        "input": 0.07,
+        "output": 0.281,
+        "cache_read": 0.003,
+        "cache_write": -1
+      },
+      "price_source": "openrouter",
+      "multi": 70,
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "ai_index": 22.2505986690725,
+      "aa_effort": "default",
+      "aa_slug": "tencent-hy4-flash",
+      "aa_source": "leaderboard",
+      "aa_checked": "2026-12-19",
+      "aa_cost_per_task_usd": 0.06746067351712043,
+      "release_family": "tencent/tencent-hy4-flash",
+      "status": "verified"
+    },
+    {
+      "id": "gemini-helium",
+      "name": "Gemini Helium",
+      "vendor": "Google",
+      "region": "US",
+      "slug": "gemini-helium",
+      "released": "2026-12-18",
+      "openrouter_id": "google/gemini-helium",
+      "url": "https://artificialanalysis.ai/models/gemini-helium",
+      "auto_price": true,
+      "arena": null,
+      "arena_source": "agent_capability",
+      "arena_config": "Gemini Helium",
+      "arena_publish_date": null,
+      "board_missing": [
+        "arena"
+      ],
+      "price_status": "current",
+      "price_checked": "2026-12-18",
+      "price": {
+        "currency": "USD",
+        "input": 1.5,
+        "output": 7.5,
+        "cache_read": 0.075,
+        "cache_write": -1
+      },
+      "price_source": "openrouter",
+      "multi": 100,
+      "modalities": [
+        "audio",
+        "file",
+        "image",
+        "text",
+        "video"
+      ],
+      "ai_index": 38.09689219052008,
+      "aa_effort": "mean",
+      "aa_slug": "gemini-helium",
+      "aa_source": "leaderboard",
+      "aa_checked": "2026-12-19",
+      "aa_variants": {
+        "high": 49.8110294411515,
+        "low": 25.1091515509855,
+        "medium": 39.9245351842949,
+        "minimal": 20.878648602724,
+        "xhigh": 54.7610961734445
+      },
+      "aa_task_variants": {
+        "high": 2.280243190094752,
+        "low": 0.2093064343202253,
+        "medium": 0.9090321491124984,
+        "minimal": 0.14992334719473382,
+        "xhigh": 3.7997387860125786
+      },
+      "aa_cost_per_task_usd": 1.4696487813469576,
+      "release_family": "google/gemini-helium",
+      "status": "candidate"
+    },
+    {
+      "id": "mistral-5-flash",
+      "name": "Mistral 5 Flash",
+      "vendor": "Mistral",
+      "region": "EU",
+      "slug": "mistral-5-0-flash",
+      "released": "2026-12-17",
+      "openrouter_id": "mistralai/mistral-5-flash",
+      "url": "https://artificialanalysis.ai/models/mistral-5-0-flash",
+      "auto_price": true,
+      "arena": null,
+      "arena_source": "agent_capability",
+      "arena_config": "Mistral 5 Flash",
+      "arena_publish_date": null,
+      "board_missing": [
+        "arena"
+      ],
+      "price_status": "current",
+      "price_checked": "2026-12-18",
+      "price": {
+        "currency": "USD",
+        "input": 0.084,
+        "output": 0.24,
+        "cache_read": 0.01,
+        "cache_write": -1
+      },
+      "price_source": "openrouter",
+      "multi": 70,
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "ai_index": 36.6653457101621,
+      "aa_effort": "max",
+      "aa_slug": "mistral-5-0-flash",
+      "aa_source": "leaderboard",
+      "aa_checked": "2026-12-19",
+      "aa_cost_per_task_usd": 0.9827401705819542,
+      "coding": {
+        "model": "Mistral 5 Flash",
+        "tool": "Mistral Vibe",
+        "effort": "max",
+        "config": "mistral-vibe-mistral-5-flash-max",
+        "label": "Mistral Vibe with Mistral 5 Flash (Max)",
+        "score": 43,
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=mistral-vibe-mistral-5-flash-max#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
+        "checked": "2026-12-19"
+      },
+      "release_family": "mistral/mistral-5-flash",
+      "status": "candidate"
+    },
+    {
+      "id": "mistral-5-nano",
+      "name": "Mistral 5 Nano",
+      "vendor": "Mistral",
+      "region": "EU",
+      "slug": "mistral-5-0-nano",
+      "released": "2026-12-17",
+      "openrouter_id": "mistralai/mistral-5-nano",
+      "url": "https://artificialanalysis.ai/models/mistral-5-0-nano",
+      "auto_price": true,
+      "arena": null,
+      "arena_source": "agent_capability",
+      "arena_config": "Mistral 5 Nano",
+      "arena_publish_date": null,
+      "board_missing": [
+        "arena"
+      ],
+      "price_status": "current",
+      "price_checked": "2026-12-18",
+      "price": {
+        "currency": "USD",
+        "input": 0.042,
+        "output": 0.12,
+        "cache_read": 0.005,
+        "cache_write": -1
+      },
+      "price_source": "openrouter",
+      "multi": 70,
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "ai_index": 33.2797757887012,
+      "aa_effort": "max",
+      "aa_slug": "mistral-5-0-nano",
+      "aa_source": "leaderboard",
+      "aa_checked": "2026-12-19",
+      "aa_cost_per_task_usd": 0.5622542238039617,
+      "coding": {
+        "model": "Mistral 5 Nano",
+        "tool": "Mistral Vibe",
+        "effort": "max",
+        "config": "mistral-vibe-mistral-5-nano-max",
+        "label": "Mistral Vibe with Mistral 5 Nano (Max)",
+        "score": 31,
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=mistral-vibe-mistral-5-nano-max#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
+        "checked": "2026-12-19"
+      },
+      "release_family": "mistral/mistral-5-nano",
+      "status": "candidate"
+    },
+    {
+      "id": "solar-mini-4-5",
+      "name": "Solar Mini 4.5",
+      "vendor": "Upstage",
+      "region": "KR",
+      "slug": "solar-mini-4-5",
+      "released": "2026-12-08",
+      "openrouter_id": "upstage/solar-mini-4-5",
+      "url": "https://artificialanalysis.ai/models/solar-mini-4-5",
+      "auto_price": true,
+      "arena": null,
+      "arena_source": "agent_capability",
+      "arena_config": "Solar Mini 4.5",
+      "arena_publish_date": null,
+      "board_missing": [
+        "arena"
+      ],
+      "price_status": "current",
+      "price_checked": "2026-12-18",
+      "price": {
+        "currency": "USD",
+        "input": 0.03,
+        "output": 0.12,
+        "cache_read": 0.003,
+        "cache_write": -1
+      },
+      "price_source": "openrouter",
+      "multi": 50,
+      "modalities": [
+        "text"
+      ],
+      "ai_index": 22.7055688308911,
+      "aa_effort": "default",
+      "aa_slug": "solar-mini-4-5",
+      "aa_source": "leaderboard",
+      "aa_checked": "2026-12-19",
+      "aa_cost_per_task_usd": 1.1602904127707567,
+      "release_family": "upstage/solar-mini-4.5",
+      "status": "candidate"
+    },
+    {
+      "id": "ernie-5-5-flash-preview",
+      "name": "ERNIE 5.5 Flash Preview",
+      "vendor": "Baidu",
+      "region": "CN",
+      "slug": "ernie-5-5-flash",
+      "released": "2026-11-23",
+      "openrouter_id": "baidu/ernie-5.5-flash-preview",
+      "url": "https://artificialanalysis.ai/models/ernie-5-5-flash",
+      "auto_price": true,
+      "arena": null,
+      "arena_source": "agent_capability",
+      "arena_config": "ERNIE 5.5 Flash Preview",
+      "arena_publish_date": null,
+      "board_missing": [
+        "arena"
+      ],
+      "price_status": "current",
+      "price_checked": "2026-12-18",
+      "price": {
+        "currency": "USD",
+        "input": 0.28,
+        "output": 1.13,
+        "cache_read": 0.028,
+        "cache_write": -1
+      },
+      "price_source": "openrouter",
+      "multi": 50,
+      "modalities": [
+        "text"
+      ],
+      "ai_index": 28.9112183936716,
+      "aa_effort": "default",
+      "aa_slug": "ernie-5-5-flash",
+      "aa_source": "leaderboard",
+      "aa_checked": "2026-12-19",
+      "aa_cost_per_task_usd": 1.293424390823442,
+      "coding": {
+        "model": "ERNIE 5.5 Flash Preview",
+        "tool": "Claude Code",
+        "effort": "",
+        "config": "claude-code-ernie-5-5-flash-preview",
+        "label": "Claude Code with ERNIE 5.5 Flash Preview",
+        "score": 34,
+        "source": "https://artificialanalysis.ai/agents/coding-agents?agents=claude-code-ernie-5-5-flash-preview#artificial-analysis-coding-agent-index-chart",
+        "version": "2.1",
+        "checked": "2026-12-19"
+      },
+      "release_family": "baidu/ernie-5.5-flash",
+      "status": "candidate"
     }
   ],
   "formula": "v6",
   "scores": {
     "claude-fable-5-2": {
-      "sArena": 93.6,
-      "sAI": 90.5,
-      "sCoding": 80.7,
+      "sArena": 95.2,
+      "sAI": 86.9,
+      "sCoding": 83.2,
       "sPrice": 10.0,
-      "sTask": 21.3,
+      "sTask": 18.4,
       "sMulti": 85,
-      "total": 78.1,
+      "total": 77.6,
       "_rank": 0,
       "effective_price_usd": 25.02,
       "coding_index": 54.6
     },
     "gemini-4-neon": {
-      "sArena": 81.3,
-      "sAI": 83.9,
-      "sCoding": 89.8,
-      "sPrice": 24.8,
-      "sTask": 39.6,
+      "sArena": 84.3,
+      "sAI": 79.6,
+      "sCoding": 87.9,
+      "sPrice": 23.3,
+      "sTask": 37.4,
       "sMulti": 100,
-      "total": 78.0,
+      "total": 77.2,
       "_rank": 1,
-      "effective_price_usd": 9.023333,
-      "coding_index": 59
+      "effective_price_usd": 10.016667,
+      "coding_index": 57.0
+    },
+    "gemini-4-carbon": {
+      "sArena": 80.4,
+      "sAI": 82.3,
+      "sCoding": 84.8,
+      "sPrice": 19.1,
+      "sTask": 26.3,
+      "sMulti": 100,
+      "total": 75.5,
+      "_rank": 2,
+      "effective_price_usd": 13.355556,
+      "coding_index": 55
     },
     "gpt-6-3-astra": {
-      "sArena": 88.8,
-      "sAI": 88.6,
-      "sCoding": 69.6,
+      "sArena": 85.8,
+      "sAI": 84.0,
+      "sCoding": 70.9,
       "sPrice": 10.0,
-      "sTask": 33.0,
+      "sTask": 40.3,
       "sMulti": 95,
-      "total": 77.1,
-      "_rank": 2,
+      "total": 75.3,
+      "_rank": 3,
       "effective_price_usd": 25.04,
       "coding_index": 49.4
     },
-    "gemini-4-carbon": {
-      "sArena": 79.8,
-      "sAI": 86.4,
-      "sCoding": 82.3,
-      "sPrice": 20.6,
-      "sTask": 28.1,
-      "sMulti": 100,
-      "total": 76.6,
-      "_rank": 3,
-      "effective_price_usd": 12.0575,
-      "coding_index": 55
-    },
     "claude-opus-5-5": {
-      "sArena": 82.3,
-      "sAI": 77.6,
-      "sCoding": 87.6,
+      "sArena": 82.5,
+      "sAI": 72.2,
+      "sCoding": 78.8,
       "sPrice": 20.0,
-      "sTask": 34.6,
+      "sTask": 31.8,
       "sMulti": 85,
-      "total": 73.2,
+      "total": 70.6,
       "_rank": 4,
       "effective_price_usd": 12.52,
-      "coding_index": 58
-    },
-    "gemini-4-hydrogen": {
-      "sArena": 74.7,
-      "sAI": 66.1,
-      "sCoding": 74.5,
-      "sPrice": 34.8,
-      "sTask": 50.3,
-      "sMulti": 100,
-      "total": 70.7,
-      "_rank": 5,
-      "effective_price_usd": 4.515833,
-      "coding_index": 52
+      "coding_index": 52.5
     },
     "gpt-6-2-astra": {
-      "sArena": 69.6,
-      "sAI": 87.1,
-      "sCoding": 65.1,
+      "sArena": 70.9,
+      "sAI": 88.3,
+      "sCoding": 67.6,
       "sPrice": 10.0,
       "sTask": 45.4,
       "sMulti": 85,
-      "total": 69.5,
-      "_rank": 6,
+      "total": 70.5,
+      "_rank": 5,
       "effective_price_usd": 25.04,
       "coding_index": 48.6
     },
-    "muse-ember-1-1": {
-      "sArena": 50.7,
-      "sAI": 61.6,
-      "sCoding": 61.5,
-      "sPrice": 100.0,
-      "sTask": 93.7,
-      "sMulti": 100,
-      "total": 69.5,
-      "_rank": 6,
-      "effective_price_usd": 0.0,
-      "coding_index": 46
-    },
     "gpt-6-astra": {
-      "sArena": 73.6,
-      "sAI": 80.6,
-      "sCoding": 78.0,
+      "sArena": 73.4,
+      "sAI": 81.2,
+      "sCoding": 80.5,
       "sPrice": 6.8,
       "sTask": 37.3,
       "sMulti": 85,
-      "total": 69.4,
-      "_rank": 8,
+      "total": 69.7,
+      "_rank": 6,
       "effective_price_usd": 31.35,
       "coding_index": 53
     },
     "gpt-6.1-sol": {
-      "sArena": 67.0,
-      "sAI": 73.2,
-      "sCoding": 74.5,
+      "sArena": 67.4,
+      "sAI": 73.8,
+      "sCoding": 76.4,
       "sPrice": 30.1,
       "sTask": 61.8,
       "sMulti": 85,
-      "total": 68.4,
-      "_rank": 9,
+      "total": 68.8,
+      "_rank": 7,
       "effective_price_usd": 6.26,
       "coding_index": 52
     },
+    "gemini-4-hydrogen": {
+      "sArena": 74.6,
+      "sAI": 60.7,
+      "sCoding": 73.6,
+      "sPrice": 33.3,
+      "sTask": 48.4,
+      "sMulti": 100,
+      "total": 68.7,
+      "_rank": 8,
+      "effective_price_usd": 5.008333,
+      "coding_index": 51.0
+    },
     "gemini-4-argon": {
-      "sArena": 68.6,
-      "sAI": 75.5,
-      "sCoding": 58.0,
-      "sPrice": 20.6,
+      "sArena": 68.8,
+      "sAI": 76.7,
+      "sCoding": 59.3,
+      "sPrice": 19.1,
       "sTask": 26.8,
       "sMulti": 100,
-      "total": 67.5,
-      "_rank": 10,
-      "effective_price_usd": 12.0575,
+      "total": 67.8,
+      "_rank": 9,
+      "effective_price_usd": 13.355556,
       "coding_index": 45
     },
     "gpt-6-2-sol": {
-      "sArena": 59.0,
-      "sAI": 79.9,
-      "sCoding": 59.8,
+      "sArena": 66.6,
+      "sAI": 74.8,
+      "sCoding": 61.1,
       "sPrice": 30.1,
-      "sTask": 65.0,
+      "sTask": 63.0,
       "sMulti": 85,
-      "total": 66.6,
-      "_rank": 11,
+      "total": 67.4,
+      "_rank": 10,
       "effective_price_usd": 6.26,
       "coding_index": 45.6
     },
+    "muse-ember-1-1": {
+      "sArena": 52.9,
+      "sAI": 57.4,
+      "sCoding": 62.7,
+      "sPrice": 77.7,
+      "sTask": 91.8,
+      "sMulti": 100,
+      "total": 66.7,
+      "_rank": 11,
+      "effective_price_usd": 0.233556,
+      "coding_index": 46
+    },
     "claude-fable-5-1": {
-      "sArena": 76.4,
-      "sAI": 70.1,
-      "sCoding": 74.5,
+      "sArena": 75.3,
+      "sAI": 70.7,
+      "sCoding": 76.4,
       "sPrice": 6.8,
       "sTask": 26.0,
       "sMulti": 85,
-      "total": 66.1,
+      "total": 66.2,
       "_rank": 12,
       "effective_price_usd": 31.275,
       "coding_index": 52
     },
-    "claude-sonnet-5.5": {
-      "sArena": 71.4,
-      "sAI": 60.6,
-      "sCoding": 84.5,
-      "sPrice": 30.1,
-      "sTask": 38.9,
-      "sMulti": 85,
-      "total": 65.8,
-      "_rank": 13,
-      "effective_price_usd": 6.26,
-      "coding_index": 56
-    },
-    "gpt-6-1-terra": {
-      "sArena": 64.7,
-      "sAI": 58.9,
-      "sCoding": 67.4,
-      "sPrice": 40.1,
-      "sTask": 71.9,
-      "sMulti": 85,
-      "total": 64.1,
-      "_rank": 14,
-      "effective_price_usd": 3.13,
-      "coding_index": 49
-    },
     "minimax-m4": {
-      "sArena": 62.5,
-      "sAI": 63.1,
+      "sArena": 65.3,
+      "sAI": 62.9,
       "sCoding": null,
       "sPrice": 45.7,
-      "sTask": 50.1,
+      "sTask": 49.0,
       "sMulti": 85,
-      "total": 63.8,
-      "_rank": 15,
+      "total": 64.7,
+      "_rank": 13,
       "effective_price_usd": 2.122222,
       "coding_index": null
     },
-    "gpt-6-sol": {
-      "sArena": 61.5,
-      "sAI": 67.7,
-      "sCoding": null,
-      "sPrice": 30.1,
-      "sTask": 39.4,
-      "sMulti": 85,
-      "total": 63.0,
-      "_rank": 16,
-      "effective_price_usd": 6.27,
-      "coding_index": null
-    },
-    "kimi-k3-1-pro": {
-      "sArena": 55.9,
-      "sAI": 71.5,
-      "sCoding": 67.4,
-      "sPrice": 33.3,
-      "sTask": 37.8,
-      "sMulti": 85,
-      "total": 62.9,
-      "_rank": 17,
-      "effective_price_usd": 5.028333,
-      "coding_index": 49
-    },
     "claude-fable-5": {
-      "sArena": 60.0,
-      "sAI": 76.3,
+      "sArena": 60.5,
+      "sAI": 77.5,
       "sCoding": null,
       "sPrice": 6.8,
       "sTask": 19.5,
       "sMulti": 85,
-      "total": 62.1,
-      "_rank": 18,
+      "total": 62.7,
+      "_rank": 14,
       "effective_price_usd": 31.35,
       "coding_index": null
     },
+    "gpt-6-sol": {
+      "sArena": 59.8,
+      "sAI": 68.3,
+      "sCoding": null,
+      "sPrice": 30.1,
+      "sTask": 39.4,
+      "sMulti": 85,
+      "total": 62.6,
+      "_rank": 15,
+      "effective_price_usd": 6.27,
+      "coding_index": null
+    },
+    "gpt-6-1-terra": {
+      "sArena": 63.0,
+      "sAI": 54.1,
+      "sCoding": 69.2,
+      "sPrice": 40.1,
+      "sTask": 69.9,
+      "sMulti": 85,
+      "total": 62.3,
+      "_rank": 16,
+      "effective_price_usd": 3.13,
+      "coding_index": 49
+    },
+    "claude-sonnet-5.5": {
+      "sArena": 72.4,
+      "sAI": 58.3,
+      "sCoding": 53.2,
+      "sPrice": 30.1,
+      "sTask": 36.0,
+      "sMulti": 85,
+      "total": 62.1,
+      "_rank": 17,
+      "effective_price_usd": 6.26,
+      "coding_index": 42.5
+    },
     "claude-opus-5": {
-      "sArena": 64.0,
-      "sAI": 67.7,
+      "sArena": 63.7,
+      "sAI": 68.3,
       "sCoding": null,
       "sPrice": 16.8,
       "sTask": 20.9,
       "sMulti": 85,
-      "total": 61.6,
-      "_rank": 19,
+      "total": 61.7,
+      "_rank": 18,
       "effective_price_usd": 15.675,
       "coding_index": null
     },
     "qwen4-max": {
-      "sArena": 56.5,
-      "sAI": 65.3,
+      "sArena": 58.1,
+      "sAI": 61.8,
       "sCoding": null,
       "sPrice": 41.3,
-      "sTask": 39.5,
+      "sTask": 37.6,
       "sMulti": 85,
-      "total": 61.5,
-      "_rank": 20,
+      "total": 60.7,
+      "_rank": 19,
       "effective_price_usd": 2.89275,
       "coding_index": null
     },
+    "deepseek-v4-1-flash-1214": {
+      "sArena": 56.0,
+      "sAI": 55.7,
+      "sCoding": 65.8,
+      "sPrice": 72.0,
+      "sTask": 57.0,
+      "sMulti": 70,
+      "total": 60.6,
+      "_rank": 20,
+      "effective_price_usd": 0.347056,
+      "coding_index": 48.0
+    },
+    "kimi-k3-1-pro": {
+      "sArena": 56.7,
+      "sAI": 66.5,
+      "sCoding": 56.5,
+      "sPrice": 33.3,
+      "sTask": 34.6,
+      "sMulti": 85,
+      "total": 60.4,
+      "_rank": 21,
+      "effective_price_usd": 5.024722,
+      "coding_index": 44.0
+    },
     "muse-ember": {
-      "sArena": 40.7,
-      "sAI": 52.1,
-      "sCoding": 49.0,
-      "sPrice": 73.5,
+      "sArena": 43.3,
+      "sAI": 53.0,
+      "sCoding": 47.8,
+      "sPrice": 72.5,
       "sTask": 82.7,
       "sMulti": 100,
-      "total": 59.2,
-      "_rank": 21,
-      "effective_price_usd": 0.3129,
+      "total": 60.1,
+      "_rank": 22,
+      "effective_price_usd": 0.333778,
       "coding_index": 40
     },
     "muse-wonder": {
-      "sArena": 50.0,
-      "sAI": 64.2,
-      "sCoding": 55.9,
+      "sArena": 49.8,
+      "sAI": 59.4,
+      "sCoding": 56.5,
       "sPrice": 19.1,
-      "sTask": 31.3,
+      "sTask": 29.5,
       "sMulti": 100,
-      "total": 58.3,
-      "_rank": 22,
+      "total": 56.8,
+      "_rank": 23,
       "effective_price_usd": 13.355556,
       "coding_index": 44
     },
-    "tencent-hy4": {
-      "sArena": 57.3,
-      "sAI": 52.1,
-      "sCoding": null,
-      "sPrice": 58.4,
-      "sTask": 56.2,
-      "sMulti": 70,
-      "total": 57.4,
-      "_rank": 23,
-      "effective_price_usd": 0.882361,
-      "coding_index": null
-    },
     "muse-spark-1-3": {
-      "sArena": 48.9,
-      "sAI": 55.5,
-      "sCoding": 43.1,
+      "sArena": 49.1,
+      "sAI": 56.7,
+      "sCoding": 42.5,
       "sPrice": 40.9,
       "sTask": 44.0,
       "sMulti": 95,
-      "total": 56.2,
+      "total": 56.5,
       "_rank": 24,
       "effective_price_usd": 2.961111,
       "coding_index": 37
     },
+    "tencent-hy4": {
+      "sArena": 54.5,
+      "sAI": 48.0,
+      "sCoding": null,
+      "sPrice": 58.4,
+      "sTask": 54.1,
+      "sMulti": 70,
+      "total": 54.9,
+      "_rank": 25,
+      "effective_price_usd": 0.882361,
+      "coding_index": null
+    },
     "mimo-v2-6-pro": {
-      "sArena": 45.5,
-      "sAI": 43.5,
+      "sArena": 47.9,
+      "sAI": 37.5,
       "sCoding": null,
       "sPrice": 62.8,
-      "sTask": 76.1,
+      "sTask": 73.0,
       "sMulti": 95,
-      "total": 55.5,
-      "_rank": 25,
+      "total": 54.1,
+      "_rank": 26,
       "effective_price_usd": 0.6529,
       "coding_index": null
     },
     "glm-5-4": {
-      "sArena": 47.8,
-      "sAI": 54.3,
+      "sArena": 52.3,
+      "sAI": 47.1,
       "sCoding": null,
       "sPrice": 40.2,
-      "sTask": 37.7,
-      "sMulti": 85,
-      "total": 54.4,
-      "_rank": 26,
-      "effective_price_usd": 3.106667,
-      "coding_index": null
-    },
-    "grok-4-7": {
-      "sArena": 51.6,
-      "sAI": 49.4,
-      "sCoding": 52.8,
-      "sPrice": 35.6,
-      "sTask": 25.6,
+      "sTask": 33.2,
       "sMulti": 85,
       "total": 53.2,
       "_rank": 27,
-      "effective_price_usd": 4.277778,
-      "coding_index": 42
-    },
-    "gemini-3-8-flash": {
-      "sArena": 52.5,
-      "sAI": 37.8,
-      "sCoding": null,
-      "sPrice": 43.4,
-      "sTask": 41.6,
-      "sMulti": 100,
-      "total": 53.0,
-      "_rank": 28,
-      "effective_price_usd": 2.487417,
+      "effective_price_usd": 3.106667,
       "coding_index": null
     },
     "mimo-v2-6-flash": {
-      "sArena": 38.7,
-      "sAI": 35.7,
+      "sArena": 40.0,
+      "sAI": 36.3,
       "sCoding": null,
       "sPrice": 79.2,
       "sTask": 86.2,
       "sMulti": 95,
-      "total": 52.5,
-      "_rank": 29,
+      "total": 53.2,
+      "_rank": 27,
       "effective_price_usd": 0.210311,
       "coding_index": null
     },
+    "gemini-3-8-flash": {
+      "sArena": 47.3,
+      "sAI": 39.0,
+      "sCoding": null,
+      "sPrice": 43.4,
+      "sTask": 41.6,
+      "sMulti": 100,
+      "total": 51.6,
+      "_rank": 29,
+      "effective_price_usd": 2.487417,
+      "coding_index": null
+    },
+    "grok-4-7": {
+      "sArena": 46.3,
+      "sAI": 46.3,
+      "sCoding": 51.5,
+      "sPrice": 35.6,
+      "sTask": 23.1,
+      "sMulti": 85,
+      "total": 50.4,
+      "_rank": 30,
+      "effective_price_usd": 4.277778,
+      "coding_index": 42
+    },
+    "inkling-2-small": {
+      "sArena": 45.6,
+      "sAI": 39.7,
+      "sCoding": null,
+      "sPrice": 71.8,
+      "sTask": 52.0,
+      "sMulti": 70,
+      "total": 50.1,
+      "_rank": 31,
+      "effective_price_usd": 0.350556,
+      "coding_index": null
+    },
     "claude-haiku-5-5": {
-      "sArena": 43.3,
-      "sAI": 41.6,
+      "sArena": 44.8,
+      "sAI": 35.2,
       "sCoding": 30.4,
       "sPrice": 73.4,
-      "sTask": 59.6,
+      "sTask": 56.4,
       "sMulti": 85,
-      "total": 51.6,
-      "_rank": 30,
+      "total": 49.9,
+      "_rank": 32,
       "effective_price_usd": 0.3135,
       "coding_index": 30
     },
-    "glm-5-3-flash": {
-      "sArena": 34.0,
-      "sAI": 38.5,
-      "sCoding": 43.1,
-      "sPrice": 86.3,
-      "sTask": 64.5,
+    "minimax-m3-1-flash": {
+      "sArena": 31.8,
+      "sAI": 42.0,
+      "sCoding": null,
+      "sPrice": 79.6,
+      "sTask": 67.0,
       "sMulti": 85,
-      "total": 50.7,
-      "_rank": 31,
+      "total": 49.9,
+      "_rank": 32,
+      "effective_price_usd": 0.205,
+      "coding_index": null
+    },
+    "glm-5-3-flash": {
+      "sArena": 35.4,
+      "sAI": 34.3,
+      "sCoding": 42.5,
+      "sPrice": 86.3,
+      "sTask": 59.7,
+      "sMulti": 85,
+      "total": 49.5,
+      "_rank": 34,
       "effective_price_usd": 0.128667,
       "coding_index": 37
     },
-    "inkling-2-small": {
-      "sArena": 44.7,
-      "sAI": 44.7,
-      "sCoding": null,
-      "sPrice": 61.8,
-      "sTask": 54.2,
-      "sMulti": 70,
-      "total": 50.7,
-      "_rank": 31,
-      "effective_price_usd": 0.697778,
-      "coding_index": null
-    },
-    "grok-4-6": {
-      "sArena": 46.2,
-      "sAI": 45.7,
-      "sCoding": null,
-      "sPrice": 35.6,
-      "sTask": 30.1,
-      "sMulti": 85,
-      "total": 50.0,
-      "_rank": 33,
-      "effective_price_usd": 4.277778,
-      "coding_index": null
-    },
-    "deepseek-v4-1-flash": {
-      "sArena": 42.7,
-      "sAI": 35.0,
-      "sCoding": 43.1,
-      "sPrice": 73.3,
-      "sTask": 66.8,
-      "sMulti": 70,
-      "total": 48.8,
-      "_rank": 34,
-      "effective_price_usd": 0.316667,
-      "coding_index": 37
-    },
-    "qwen4-35b-a3b": {
-      "sArena": 39.7,
-      "sAI": 27.6,
-      "sCoding": null,
-      "sPrice": 90.7,
-      "sTask": 66.7,
-      "sMulti": 85,
-      "total": 48.7,
-      "_rank": 35,
-      "effective_price_usd": 0.0948,
-      "coding_index": null
-    },
-    "minimax-m3-1-flash": {
-      "sArena": 31.7,
-      "sAI": 40.8,
-      "sCoding": null,
-      "sPrice": 69.5,
-      "sTask": 67.0,
-      "sMulti": 85,
-      "total": 48.4,
-      "_rank": 36,
-      "effective_price_usd": 0.41,
-      "coding_index": null
-    },
     "qwen3-8-max": {
-      "sArena": 41.5,
-      "sAI": 50.0,
+      "sArena": 44.1,
+      "sAI": 50.6,
       "sCoding": 34.4,
       "sPrice": 36.3,
       "sTask": 23.3,
       "sMulti": 85,
-      "total": 48.4,
-      "_rank": 36,
+      "total": 49.4,
+      "_rank": 35,
       "effective_price_usd": 4.075,
       "coding_index": 33
     },
-    "amazon-ergo": {
-      "sArena": 35.1,
-      "sAI": 57.0,
-      "sCoding": null,
-      "sPrice": 45.8,
-      "sTask": 49.2,
-      "sMulti": 50,
-      "total": 46.8,
-      "_rank": 38,
-      "effective_price_usd": 2.114444,
-      "coding_index": null
-    },
     "gpt-5-6-terra": {
-      "sArena": 36.3,
-      "sAI": 47.5,
+      "sArena": 36.4,
+      "sAI": 48.7,
       "sCoding": null,
       "sPrice": 27.7,
       "sTask": 37.0,
       "sMulti": 85,
-      "total": 46.7,
-      "_rank": 39,
+      "total": 47.2,
+      "_rank": 36,
       "effective_price_usd": 7.37,
       "coding_index": null
     },
-    "gemini-3-1-pro-preview": {
-      "sArena": 29.8,
-      "sAI": 42.7,
+    "grok-4-6": {
+      "sArena": 38.9,
+      "sAI": 45.1,
       "sCoding": null,
-      "sPrice": 28.1,
-      "sTask": 52.8,
-      "sMulti": 100,
-      "total": 45.8,
-      "_rank": 40,
-      "effective_price_usd": 7.1575,
+      "sPrice": 35.6,
+      "sTask": 30.1,
+      "sMulti": 85,
+      "total": 47.2,
+      "_rank": 36,
+      "effective_price_usd": 4.277778,
       "coding_index": null
     },
-    "glm-5-3": {
-      "sArena": 43.9,
-      "sAI": 37.0,
-      "sCoding": 49.0,
-      "sPrice": 58.4,
-      "sTask": 39.4,
+    "amazon-ergo": {
+      "sArena": 38.2,
+      "sAI": 52.3,
+      "sCoding": null,
+      "sPrice": 49.4,
+      "sTask": 45.7,
       "sMulti": 50,
-      "total": 44.5,
-      "_rank": 41,
-      "effective_price_usd": 0.882572,
-      "coding_index": 40
+      "total": 46.4,
+      "_rank": 38,
+      "effective_price_usd": 1.649527,
+      "coding_index": null
+    },
+    "qwen4-35b-a3b": {
+      "sArena": 40.8,
+      "sAI": 24.3,
+      "sCoding": null,
+      "sPrice": 77.5,
+      "sTask": 59.4,
+      "sMulti": 85,
+      "total": 46.2,
+      "_rank": 39,
+      "effective_price_usd": 0.237,
+      "coding_index": null
+    },
+    "tencent-hy4-flash": {
+      "sArena": 34.2,
+      "sAI": 28.5,
+      "sCoding": null,
+      "sPrice": 80.6,
+      "sTask": 95.7,
+      "sMulti": 70,
+      "total": 45.3,
+      "_rank": 40,
+      "effective_price_usd": 0.1915,
+      "coding_index": null
     },
     "step-5-preview": {
-      "sArena": 30.9,
-      "sAI": 39.8,
+      "sArena": 31.0,
+      "sAI": 41.0,
       "sCoding": 39.7,
       "sPrice": 47.0,
       "sTask": 36.8,
       "sMulti": 85,
-      "total": 44.5,
+      "total": 44.9,
       "_rank": 41,
       "effective_price_usd": 1.938889,
       "coding_index": 36
     },
+    "gemini-3-1-pro-preview": {
+      "sArena": 25.5,
+      "sAI": 43.3,
+      "sCoding": null,
+      "sPrice": 28.1,
+      "sTask": 52.8,
+      "sMulti": 100,
+      "total": 44.5,
+      "_rank": 42,
+      "effective_price_usd": 7.1575,
+      "coding_index": null
+    },
+    "glm-5-3": {
+      "sArena": 42.7,
+      "sAI": 38.2,
+      "sCoding": 47.8,
+      "sPrice": 58.4,
+      "sTask": 39.4,
+      "sMulti": 50,
+      "total": 44.4,
+      "_rank": 43,
+      "effective_price_usd": 0.882572,
+      "coding_index": 40
+    },
     "gpt-6-luna": {
-      "sArena": 33.3,
-      "sAI": 22.3,
+      "sArena": 33.2,
+      "sAI": 20.0,
       "sCoding": 25.4,
       "sPrice": 73.4,
-      "sTask": 90.6,
+      "sTask": 86.7,
       "sMulti": 85,
-      "total": 43.8,
-      "_rank": 43,
+      "total": 42.9,
+      "_rank": 44,
       "effective_price_usd": 0.3135,
       "coding_index": 26
     },
-    "kimi-k3": {
-      "sArena": 47.1,
-      "sAI": 20.4,
-      "sCoding": null,
-      "sPrice": 33.3,
-      "sTask": 44.1,
-      "sMulti": 85,
-      "total": 41.9,
-      "_rank": 44,
-      "effective_price_usd": 5.016667,
-      "coding_index": null
-    },
     "inkling-2-mini": {
-      "sArena": 27.9,
-      "sAI": 25.9,
+      "sArena": 24.9,
+      "sAI": 24.9,
       "sCoding": null,
-      "sPrice": 79.5,
-      "sTask": 64.3,
+      "sPrice": 95.4,
+      "sTask": 61.6,
       "sMulti": 70,
       "total": 40.5,
       "_rank": 45,
-      "effective_price_usd": 0.205833,
+      "effective_price_usd": 0.068682,
+      "coding_index": null
+    },
+    "kimi-k3": {
+      "sArena": 42.1,
+      "sAI": 21.6,
+      "sCoding": null,
+      "sPrice": 23.6,
+      "sTask": 44.1,
+      "sMulti": 85,
+      "total": 39.6,
+      "_rank": 46,
+      "effective_price_usd": 9.790222,
       "coding_index": null
     },
     "hy3": {
-      "sArena": 24.0,
+      "sArena": 24.2,
       "sAI": 33.1,
       "sCoding": null,
       "sPrice": 71.3,
       "sTask": 94.8,
       "sMulti": 50,
       "total": 39.4,
-      "_rank": 46,
+      "_rank": 47,
       "effective_price_usd": 0.363,
       "coding_index": null
     },
-    "qwen3-7-plus": {
-      "sArena": 21.1,
-      "sAI": 32.4,
-      "sCoding": null,
-      "sPrice": 59.3,
-      "sTask": 78.7,
-      "sMulti": 70,
-      "total": 39.1,
-      "_rank": 47,
-      "effective_price_usd": 0.8304,
-      "coding_index": null
-    },
     "mistral-large-4": {
-      "sArena": 26.0,
-      "sAI": 31.2,
+      "sArena": 27.3,
+      "sAI": 31.1,
       "sCoding": 38.0,
       "sPrice": 50.9,
-      "sTask": 48.7,
+      "sTask": 41.9,
       "sMulti": 70,
       "total": 39.0,
       "_rank": 48,
       "effective_price_usd": 1.485556,
       "coding_index": 35.5
     },
-    "qwen3-8-27b": {
-      "sArena": 29.0,
-      "sAI": 18.5,
+    "qwen3-7-plus": {
+      "sArena": 18.9,
+      "sAI": 32.4,
       "sCoding": null,
-      "sPrice": 57.7,
-      "sTask": 40.0,
-      "sMulti": 85,
-      "total": 37.2,
+      "sPrice": 59.3,
+      "sTask": 78.7,
+      "sMulti": 70,
+      "total": 38.3,
       "_rank": 49,
-      "effective_price_usd": 0.928333,
+      "effective_price_usd": 0.8304,
       "coding_index": null
     },
-    "deepseek-v4-pro": {
-      "sArena": 37.3,
-      "sAI": 24.3,
+    "qwen3-8-27b": {
+      "sArena": 29.9,
+      "sAI": 19.1,
       "sCoding": null,
-      "sPrice": 51.7,
-      "sTask": 54.0,
-      "sMulti": 50,
-      "total": 36.9,
+      "sPrice": 59.2,
+      "sTask": 40.0,
+      "sMulti": 85,
+      "total": 37.8,
       "_rank": 50,
-      "effective_price_usd": 1.408333,
+      "effective_price_usd": 0.838111,
       "coding_index": null
     },
     "minimax-m3": {
-      "sArena": 18.8,
+      "sArena": 17.3,
       "sAI": 23.6,
       "sCoding": null,
       "sPrice": 59.4,
       "sTask": 52.9,
       "sMulti": 85,
-      "total": 36.2,
+      "total": 35.7,
       "_rank": 51,
       "effective_price_usd": 0.823333,
       "coding_index": null
     },
+    "reflection-beam": {
+      "sArena": 20.4,
+      "sAI": 17.9,
+      "sCoding": 13.9,
+      "sPrice": 75.0,
+      "sTask": 69.7,
+      "sMulti": 50,
+      "total": 31.4,
+      "_rank": 52,
+      "effective_price_usd": 0.280833,
+      "coding_index": 15
+    },
     "nemotron-3-5-super-vl": {
-      "sArena": 11.3,
-      "sAI": 15.0,
+      "sArena": 9.9,
+      "sAI": 14.0,
       "sCoding": null,
       "sPrice": 72.6,
-      "sTask": 66.4,
+      "sTask": 58.6,
       "sMulti": 85,
-      "total": 32.6,
-      "_rank": 52,
+      "total": 31.3,
+      "_rank": 53,
       "effective_price_usd": 0.331111,
       "coding_index": null
     },
-    "reflection-beam": {
-      "sArena": 22.4,
-      "sAI": 21.5,
-      "sCoding": 13.9,
-      "sPrice": 61.8,
-      "sTask": 75.1,
-      "sMulti": 50,
-      "total": 32.0,
-      "_rank": 53,
-      "effective_price_usd": 0.698889,
-      "coding_index": 15
-    },
     "inkling-small": {
-      "sArena": 7.2,
+      "sArena": 0.0,
       "sAI": 11.3,
       "sCoding": null,
       "sPrice": 58.7,
       "sTask": 86.1,
       "sMulti": 85,
-      "total": 29.4,
+      "total": 26.9,
       "_rank": 54,
       "effective_price_usd": 0.869444,
       "coding_index": null
     },
-    "inkling": {
-      "sArena": 6.3,
-      "sAI": 13.0,
-      "sCoding": null,
-      "sPrice": 38.8,
-      "sTask": 56.9,
-      "sMulti": 85,
-      "total": 26.2,
-      "_rank": 55,
-      "effective_price_usd": 3.418889,
-      "coding_index": null
-    },
     "mistral-medium-3-5": {
-      "sArena": 15.9,
+      "sArena": 12.8,
       "sAI": 4.3,
       "sCoding": null,
       "sPrice": 31.6,
       "sTask": 56.1,
       "sMulti": 85,
-      "total": 25.8,
-      "_rank": 56,
+      "total": 24.7,
+      "_rank": 55,
       "effective_price_usd": 5.625,
       "coding_index": null
     },
+    "inkling": {
+      "sArena": 0.6,
+      "sAI": 13.0,
+      "sCoding": null,
+      "sPrice": 38.8,
+      "sTask": 56.9,
+      "sMulti": 85,
+      "total": 24.2,
+      "_rank": 56,
+      "effective_price_usd": 3.418889,
+      "coding_index": null
+    },
     "solar-pro4": {
-      "sArena": 2.6,
+      "sArena": 2.8,
       "sAI": 16.2,
       "sCoding": null,
       "sPrice": 69.5,
       "sTask": 52.5,
       "sMulti": 50,
-      "total": 23.6,
+      "total": 23.7,
       "_rank": 57,
       "effective_price_usd": 0.411667,
       "coding_index": null
     },
     "nvidia-nemotron-3-ultra-550b-a55b": {
-      "sArena": 8.3,
+      "sArena": 7.1,
       "sAI": 12.1,
       "sCoding": null,
       "sPrice": 59.4,
       "sTask": 43.4,
       "sMulti": 50,
-      "total": 22.8,
+      "total": 22.4,
       "_rank": 58,
       "effective_price_usd": 0.823333,
       "coding_index": null

@@ -12,6 +12,25 @@ def chart(pairs):
 
 
 class CodingTests(unittest.TestCase):
+    def test_distinct_default_and_repeated_headline(self):
+        for score, expected in [("49", 44), ("39", 39)]:
+            m = dict(name="Model")
+            rows = chart([("Tool - Model", score), ("Tool - Model (high)", "39")])
+            ac.apply_chart([m], rows)
+            self.assertEqual(m["coding"]["score"], expected)
+            if score == "49":
+                self.assertEqual(m["coding"]["variants"], {"standard":49, "high":39})
+            else:
+                self.assertNotIn("variants", m["coding"])
+
+    def test_dsh_short_label_preserves_tool_and_build(self):
+        m = dict(name="DeepSeek V4.1 Flash 1017", coding=dict(tool="DeepSeek Harness"))
+        rows = chart([("DSH - DeepSeek V4.1 Flash 1214 (max)", "49"),
+                      ("DSH - DeepSeek V4.1 Flash 1017 (max)", "37")])
+        self.assertEqual(ac.apply_chart([m], rows), 1)
+        self.assertEqual(m["coding"]["score"], 37)
+        self.assertEqual(m["coding"]["tool"], "DSH")
+
     def test_multi_effort_and_order(self):
         rows = chart([("Tool - Model 3 (xhigh)", "58"), ("Tool - Model 3 (max)", "49")])
         m = dict(name="Model 3", arena_config="Model 3 (Max)")

@@ -132,6 +132,8 @@ def apply_chart(models, rows):
         choices = by_model.get(model_key(name), [])
         old = m.get("coding") or {}
         tool = old.get("tool") or old.get("label", "").partition(" with ")[0]
+        if tool == "DeepSeek Harness" and any(r["tool"] == "DSH" for r in choices):
+            tool = "DSH"
         if tool:
             choices = [r for r in choices if r["tool"] == tool]
         if len({r["tool"] for r in choices}) != 1:
@@ -139,8 +141,11 @@ def apply_chart(models, rows):
         variants = {r["effort"]: r for r in choices}
         if len(variants) != len(choices):
             continue  # ambiguous tool configurations at the same effort
-        if len(variants) > 1:
-            variants.pop("", None)
+        if len(variants) > 1 and "" in variants:
+            # Keep a separately measured default, e.g. Kimi Code CLI.
+            default = variants.pop("")
+            if all(r["score"] != default["score"] for r in variants.values()):
+                variants["standard"] = default
         rows_for_model = [variants[k] for k in sorted(variants)]
         ids = [r["config"] for r in rows_for_model]
         if used.intersection(ids):
@@ -148,7 +153,7 @@ def apply_chart(models, rows):
         used.update(ids)
         item = dict(rows_for_model[0], checked=today)
         if len(ids) > 1:
-            parts = {r["effort"]: r["score"] for r in rows_for_model}
+            parts = {r["effort"] or "standard": r["score"] for r in rows_for_model}
             item.update(config=",".join(ids), variants=parts, score=fmean(parts.values()),
                         effort="mean", label=f"{item['tool']} with {name}",
                         source=f"{URL}?agents={','.join(ids)}#{CHART}")

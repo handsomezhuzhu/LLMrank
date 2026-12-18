@@ -429,11 +429,27 @@ def _parse_aa_live_page(page: str) -> list[dict] | None:
         start = text.rfind("{", 0, i)
         if start >= 0:
             nested_starts.append(start)
-    for start in flat_starts + nested_starts:
+    # A new index version can launch with many scored settings but fewer
+    # distinct releases. Only trust that case on an intact public table.
+    table = None
+    initial = re.search(r'"initialModels":\s*(?=\[)', text)
+    if initial:
         try:
-            row, _ = decoder.raw_decode(text, start)
-        except Exception:
-            continue
+            table, _ = decoder.raw_decode(text, initial.end())
+        except ValueError:
+            return None
+        if not all(isinstance(r, dict) for r in table):
+            return None
+        source_rows = table
+    else:
+        source_rows = []
+        for start in flat_starts + nested_starts:
+            try:
+                row, _ = decoder.raw_decode(text, start)
+            except ValueError:
+                continue
+            source_rows.append(row)
+    for row in source_rows:
         release = row.get("release") if isinstance(row.get("release"), dict) else {}
         slug = release.get("slug") or row.get("slug")
         score = row.get("intelligenceIndex")
@@ -456,10 +472,18 @@ def _parse_aa_live_page(page: str) -> list[dict] | None:
             "cache_write": row.get("cacheWritePrice"),
             "intelligence_index_cost_per_task": row.get("intelligenceIndexCostPerTask"),
         })
+    out = list(obs.aa_by_release(records).values())
+    if len(out) < MIN_AA_ROWS:
+        # AA v5.1 initially covers 39 releases with 90+ settings. Count
+        # distinct scored settings only after removing repeated headlines.
+        settings = sum(len(r.get("aa_variants") or {}) or 1 for r in out)
+        if (table is None or len(table) < 200 or len(out) < 30 or settings < MIN_AA_ROWS
+                or len({r.get("id") for r in table if r.get("id")}) != len(table)
+                or any("intelligenceIndex" not in r for r in table)):
+            return None
     global AA_LIVE_RELEASES
     AA_LIVE_RELEASES = releases
-    out = list(obs.aa_by_release(records).values())
-    return out if len(out) >= MIN_AA_ROWS else None
+    return out
 
 
 def fetch_aa_intelligence() -> list[dict] | None:
@@ -583,6 +607,12 @@ MODEL_MAPPING = {
     "Muse Ember 1.1": ("Muse Ember 1.1 (Max)", "muse-ember-1-1"),
     "Amazon Ergo": ("Ergo", "amazon-ergo"),
     "Tencent Hy4": ("Hy4", "tencent-hy4"),
+    "Tencent Hy4 Flash": ("Hy4 Flash", "tencent-hy4-flash"),
+    "Gemini Helium": ("Gemini Helium", "gemini-helium"),
+    "Mistral 5 Flash": ("Mistral 5 Flash", "mistral-5-0-flash"),
+    "Mistral 5 Nano": ("Mistral 5 Nano", "mistral-5-0-nano"),
+    "ERNIE 5.5 Flash Preview": ("ERNIE 5.5 Flash Preview", "ernie-5-5-flash"),
+    "Solar Mini 4.5": ("Solar Mini 4.5", "solar-mini-4-5"),
     "MiniMax M3.1 Flash": ("MiniMax-M3.1-Flash", "minimax-m3-1-flash"),
     "Qwen3.8 Flash Next": ("Qwen3.8-Flash-Next", "qwen3-8-flash-next"),
     "Qwen4 35B A3B": ("Qwen4-35B-A3B", "qwen4-35b-a3b"),
@@ -706,7 +736,7 @@ MODEL_MAPPING = {
     "Muse Wonder": ("Muse Wonder (Max)", "muse-wonder"),
     "Gemini 4 Argon": ("Gemini 4 Argon (High)", "gemini-4-argon"),
     "Step 5": ("Step 5", "step-5"),
-    "Muse Ember": ("Muse Ember (Max)", "muse-ember"),
+    "Muse Ember": ("Muse Ember 1.0 (Max)", "muse-ember"),
     "Step 5 Preview": ("Step 5 Preview", "step-5-preview"),
     "GPT-6.1 Sol": ("GPT-6.1 Sol (Max)", "gpt-6-1-sol"),
     "Claude Sonnet 5.5": ("Claude Sonnet 5.5 (Max)", "claude-sonnet-5-5"),

@@ -60,6 +60,22 @@ class MeasurementTests(unittest.TestCase):
         self.assertEqual(result[0][obs.COST],3)
         self.assertEqual(result[0]["aa_task_variants"],{"max":3})
 
+    def test_new_aa_index_requires_complete_table_and_distinct_settings(self):
+        def parse(rows, truncate=False):
+            body = json.dumps({"initialModels":rows},separators=(",",":"))
+            return u._parse_aa_live_page('self.__next_f.push([1,' +
+                                         json.dumps(body[:-2] if truncate else body) + '])')
+        rows = [dict(id=str(i), release=dict(slug=f"model-{i//2}",name=f"Model {i//2}"),
+                     suffix=("High" if i%2 else "Low"), intelligenceIndex=40 if i<70 else None)
+                for i in range(250)]
+        with patch.object(u, "AA_LIVE_RELEASES", {}):
+            self.assertEqual(len(parse(rows)),35)
+            self.assertIsNone(parse(rows[:100]))
+            self.assertIsNone(parse(rows, truncate=True))
+            self.assertIsNone(parse(rows[:-1]+[rows[0]]))
+            self.assertIsNone(parse([r | dict(suffix="High") for r in rows]))
+            self.assertIsNone(parse([r | dict(intelligenceIndex=None) for r in rows]))
+
     def test_release_boundaries(self):
         self.assertNotIn("step-5", audit_mappings.KNOWN_FIXES)
         self.assertNotEqual(new_models._normalize_name("Step 5 Preview"), new_models._normalize_name("Step 5"))
