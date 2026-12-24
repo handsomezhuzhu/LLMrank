@@ -46,6 +46,9 @@ def priced(m):
     if m.get("price_source") == "openrouter" and m.get("openrouter_id"):
         return (m.get("price_status") == "current" or
                 (m.get("price_status") == "historical" and bool(m.get("price_checked") or m.get("price_snapshot"))))
+    # A dated official list price stands in while no OpenRouter quote exists.
+    if m.get("price_source") == "official":
+        return bool(m.get("price_checked") or m.get("price_snapshot"))
     # Only explicitly migrated legacy rows can use archived manual prices.
     return m.get("price_source") == "historical" and bool(m.get("price_snapshot"))
 

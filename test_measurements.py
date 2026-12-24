@@ -116,6 +116,8 @@ class MeasurementTests(unittest.TestCase):
         for source in ("manual","artificialanalysis","unavailable"):
             self.assertFalse(v.eligible(self.m | dict(price_source=source)))
         self.assertTrue(v.eligible(self.m | dict(price_source="historical",price_snapshot="2026-12-12")))
+        self.assertTrue(v.eligible(self.m | dict(price_source="official",price_checked="2026-12-24")))
+        self.assertFalse(v.eligible(self.m | dict(price_source="official", price_checked=None, price_snapshot=None)))
         for bad in (None, float("nan"), -1, True):
             self.assertFalse(v.priced(self.m | dict(price=dict(input=bad, output=1))))
         free = dict(id="other/free",pricing=dict(prompt="0",completion="0"))

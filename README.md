@@ -28,8 +28,8 @@ Scores are **not** hand-maintained. Python computes Formula v6 during each save.
 | `tracking` | Exact Arena and AA release keys for automatically tracked dated builds |
 | `last_ranked` | Last published total, rank and snapshot time when a release leaves the main ranking |
 | `openrouter_id` | Exact release ID from the OpenRouter catalog |
-| `price_source` | `openrouter` or an explicitly migrated `historical` price |
-| `price_status` | `current` or `historical`, independent of benchmark status |
+| `price_source` | `openrouter`, a dated `official` list price, or an explicitly migrated `historical` price |
+| `price_status` | `current`, `official` or `historical`, independent of benchmark status |
 | `arena_variants`, `aa_variants`, `coding.variants` | Measured raw scores by setting when a release has several |
 | `aa_task_variants` | USD per task by setting, excluding missing task costs |
 | `aa_source`, `aa_checked` | Last confirmed source and check date, when known |
@@ -37,6 +37,8 @@ Scores are **not** hand-maintained. Python computes Formula v6 during each save.
 | `note` | Unused (kept empty for a clean UI) |
 
 Both input and output prices are required. Missing cache components use `-1` and drop out of the blend. A listed free route with two explicit zeros is valid and labeled Free. An unpriced new release is excluded from both the ranking and the published candidates. No price is copied from AA or a similar model.
+
+When both boards score a release but OpenRouter has no listing yet, its vendor's published list price may stand in: `price_source: official` with a dated `price_checked`/`price_snapshot`, `auto_price: false`, and the source named in `note`. The row ranks at that rate and is labeled **Official price**. Replace it with the catalog quote once OpenRouter lists the model.
 
 If a previously priced release disappears from a valid catalog, keep its last complete rate and mark it Historical price. The next exact match restores live pricing. A failed or incomplete catalog leaves prices and price status untouched. The legacy Kimi K2 and Kimi K2 Thinking manual rates have a dated snapshot and remain frozen.
 

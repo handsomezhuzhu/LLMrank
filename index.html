@@ -568,6 +568,7 @@
                                         <span v-if="m.pending" class="pending" :title="candidateText(m.pending)">{{ buildLabel(m.pending) || 'Final' }} pending</span>
                                         <span v-if="m.status==='prior_aa'" class="prior" :title="statusTitle(m)">Prior AA</span>
                                         <span v-if="m.price_status==='historical'" class="prior" title="Historical price">Historical price</span>
+                                        <span v-if="m.price_source==='official'" class="prior" title="Official list price standing in for a missing OpenRouter quote">Official price</span>
                                         <span v-if="m.openrouter_id?.endsWith(':free')" class="free">Free</span>
                                     </div>
                                 </div>
@@ -966,7 +967,7 @@ createApp({
             m.ai_index == null ? '' : (m.board_missing?.includes('aa') ? 'Prior AA ' : 'AA ')+Number(m.ai_index.toFixed(2))+
                 (m.aa_effort && !['mean','default'].includes(m.aa_effort) ? ' ('+m.aa_effort+')' : ''),
             m.aa_cost_per_task_usd == null ? '' : '$'+Number(m.aa_cost_per_task_usd.toFixed(4))+'/task',
-            m.price_status === 'historical' ? 'Historical price' : '',
+            m.price_status === 'historical' ? 'Historical price' : m.price_source === 'official' ? 'Official price' : '',
             'Awaiting '+[missingAgent(m) && 'Agent Capability', (m.ai_index == null || m.ai_index_imputed) && 'AA Intelligence'].filter(Boolean).join(' & ')
         ].filter(Boolean).join(' · ')
         const releaseSummary = v => {
@@ -982,6 +983,7 @@ createApp({
         const metrics = m => {
             const w = m.sCoding == null ? '35%' : '30%'
             const historical = m.price_status === 'historical'
+            const official = m.price_source === 'official'
             const prior = m.status === 'prior_aa'
             const taskCount = Object.keys(m.aa_task_variants || {}).length
             const aaCount = Object.keys(m.aa_variants || {}).length
@@ -993,9 +995,9 @@ createApp({
                 {name:'Coding', score:m.sCoding, note:m.sCoding == null ? 'Weight split' : (+m.coding_index.toFixed(2))+' · '+m.coding.tool,
                  title:m.sCoding == null ? '5% each to Agent and AI Index' : m.coding.label+' · checked '+m.coding.checked,
                  href:m.sCoding == null ? null : m.coding.source, parts:m.sCoding == null ? null : m.coding.variants},
-                {name:'Tokens', score:m.sPrice, note:'$'+fmtPrice(m.effective_price_usd)+'/M'+(historical ? ' · Historical price' : m.openrouter_id?.endsWith(':free') ? ' · Free' : ''),
+                {name:'Tokens', score:m.sPrice, note:'$'+fmtPrice(m.effective_price_usd)+'/M'+(historical ? ' · Historical price' : official ? ' · Official price' : m.openrouter_id?.endsWith(':free') ? ' · Free' : ''),
                  href:m.openrouter_id ? 'https://openrouter.ai/'+m.openrouter_id : null,
-                 title:(historical ? 'Historical price · ' : 'OpenRouter · ')+(m.price_checked || m.price_snapshot || '')},
+                 title:(historical ? 'Historical price · ' : official ? 'Official price · ' : 'OpenRouter · ')+(m.price_checked || m.price_snapshot || '')},
                 {name:'Task', score:m.sTask, note:m.sTask == null ? '' : '$'+fmtPrice(m.aa_cost_per_task_usd)+(prior ? ' · Prior AA' : '')+
                     (taskCount && taskCount < aaCount ? ' · '+taskCount+'/'+aaCount : ''),
                  parts:taskCount > 1 ? m.aa_task_variants : null},
