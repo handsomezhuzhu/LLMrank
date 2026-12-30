@@ -103,10 +103,20 @@ def read_page(page):
     return parse_chart(pairs, selected, total)
 
 
+def _launch_chromium(engine):
+    last = None
+    for kwargs in ({}, {"channel": "chrome"}, {"channel": "msedge"}):
+        try:
+            return engine.chromium.launch(headless=True, **kwargs)
+        except Exception as exc:
+            last = exc
+    raise last
+
+
 def fetch_chart():
     from playwright.sync_api import sync_playwright
     with sync_playwright() as engine:
-        browser = engine.chromium.launch(headless=True)
+        browser = _launch_chromium(engine)
         try:
             page = browser.new_page(viewport={"width": 1600, "height": 1050}, locale="en-US")
             page.set_default_timeout(10000)

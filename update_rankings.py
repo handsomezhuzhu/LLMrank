@@ -627,6 +627,7 @@ MODEL_MAPPING = {
     "Inkling": ("Inkling", "inkling"),
     "Inkling Small": ("Inkling-Small", "inkling-small"),
     "Muse Glimmer 30B": ("Muse Glimmer", "muse-glimmer"),
+    "Muse Glimmer 1.5": ("Muse Glimmer 1.5 (xhigh)", "muse-glimmer-1-5"),
     "Claude Fable 5.1": ("Claude Fable 5.1 (Max)", "claude-fable-5-1"),
     "Muse Spark 1.3": ("Muse Spark 1.3 (Max)", "muse-spark-1-3"),
     "GPT-5.6 Terra": ("GPT-5.6 Terra (xHigh)", "gpt-5-6-terra"),
@@ -734,6 +735,7 @@ MODEL_MAPPING = {
     "GPT-5.6 Sol High": ("GPT-5.6 Sol (xHigh)", "gpt-5-6-sol"),
     "Kimi K3": ("Kimi K3 (Max)", "kimi-k3"),
     "Kimi K3.1 Pro": ("Kimi K3.1 Pro (Max)", "kimi-k3-1-pro"),
+    "Kimi K3.2 Flash": ("Kimi K3.2 Flash (Max)", "kimi-k3-2-flash"),
     "Muse Wonder": ("Muse Wonder (Max)", "muse-wonder"),
     "Gemini 4 Argon": ("Gemini 4 Argon (High)", "gemini-4-argon"),
     "Step 5": ("Step 5", "step-5"),
@@ -843,7 +845,7 @@ def update_leaderboard_fields(
             m["arena_age_days"] = days
         # Absent from a fresh board: keep the last known rating untouched.
         entry = aa_map.get(aa_slug)
-        if entry:
+        if entry and not (entry.get("aa_source") == "model_page" and m.get("aa_variants")):
             old = m.get("ai_index")
             new_ii = float(entry["intelligence_index"])
             effort = entry.get("aa_effort") or "default"
@@ -1045,7 +1047,7 @@ def supplement_aa(models, rows):
     """A model outside the default table may still have a measured index."""
     from concurrent.futures import ThreadPoolExecutor
     measured = aa_releases(models, rows)
-    targets = {pair[1] for m in models if v6.priced(m) and (pair := mapping_for(m))}
+    targets = {pair[1] for m in models if v6.priced(m) and not m.get("aa_variants") and (pair := mapping_for(m))}
     def fetch(slug):
         try:
             url = "https://artificialanalysis.ai/models/" + slug

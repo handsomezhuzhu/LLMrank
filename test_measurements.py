@@ -110,6 +110,11 @@ class MeasurementTests(unittest.TestCase):
         self.assertEqual((u.model_status(m),m["aa_source"],m["ai_index"],m["aa_cost_per_task_usd"]),
                          ("verified","model_page",39.75,1.48))
         self.assertEqual(m["aa_checked"],date.today().isoformat())
+        # A single model_page headline must not overwrite a multi-effort mean.
+        multi = self.m | dict(ai_index=46.5, aa_effort="mean", aa_variants=dict(high=48, low=45))
+        u.update_leaderboard_fields([multi],[],result)
+        self.assertEqual((multi["ai_index"], multi["aa_effort"]), (46.5, "mean"))
+        self.assertEqual(multi["aa_variants"], dict(high=48, low=45))
 
     @patch.object(u,"MIN_OPENROUTER_MODELS",1)
     def test_price_policy(self):
