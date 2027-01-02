@@ -490,32 +490,17 @@ def fetch_aa_intelligence() -> list[dict] | None:
     """Fetch current AA Intelligence Index records.
 
     Order of preference:
-      1. the official Data API (`AA_API_KEY` in the environment) — authoritative,
-         carries measured values for models the rendered page leaves null;
-      2. the HTML/RSC scrape of /leaderboards/models — no key needed;
+      1. the HTML/RSC scrape of /leaderboards/models?status=all — carries full
+         floating-point precision for every score, effort variant, and task cost;
+      2. the official Data API (`AA_API_KEY` in the environment) — fallback when
+         the live page cannot be scraped (note: free API rounds scores to integers);
       3. the on-disk cache (never written back as fresh).
     """
     global AA_FETCHED_LIVE, AA_LIVE_RELEASES
     AA_FETCHED_LIVE = False
     AA_LIVE_RELEASES = {}
 
-    # 1. Official API. Imported lazily so the scraper still works without the
-    # module and so a key is never required just to run the script.
-    if os.environ.get("AA_API_KEY", "").strip():
-        try:
-            import aa_api
-            api_records = aa_api.fetch_aa_api()
-            if api_records:
-                AA_FETCHED_LIVE = True
-                AA_LIVE_RELEASES = {r["slug"]: r.get("released") for r in api_records if r.get("released")}
-                return api_records
-            print("  AA API returned nothing usable - falling back to page scrape")
-        except Exception as e:
-            print(f"  AA API unavailable ({e}) - falling back to page scrape")
-    else:
-        print("  AA_API_KEY not set - using the page scrape (set it for measured values)")
-
-    # 2. Page scrape.
+    # 1. Page scrape (full floating-point precision).
     for url in (AA_LIVE_URL, AA_LIVE_URL.split("?")[0]):
         try:
             req = urllib.request.Request(url, headers=AA_FETCH_HEADERS)
@@ -528,6 +513,20 @@ def fetch_aa_intelligence() -> list[dict] | None:
                 return live
         except Exception as exc:
             print(f"  AA live fetch failed: {type(exc).__name__}")
+
+    # 2. Official API fallback. Imported lazily so the scraper still works without
+    # the module and so a key is never required just to run the script.
+    if os.environ.get("AA_API_KEY", "").strip():
+        try:
+            import aa_api
+            api_records = aa_api.fetch_aa_api()
+            if api_records:
+                AA_FETCHED_LIVE = True
+                AA_LIVE_RELEASES = {r["slug"]: r.get("released") for r in api_records if r.get("released")}
+                return api_records
+            print("  AA API returned nothing usable - falling back to cache")
+        except Exception as e:
+            print(f"  AA API unavailable ({e}) - falling back to cache")
     try:
         if os.path.exists(AA_JSON):
             with open_text(AA_JSON) as f:
